@@ -2,8 +2,12 @@
 @section('title','FreshCut Partner')
 
 @section('content')
+<<<<<<< HEAD
 
 <div class="container-fluid">
+=======
+        <div class="container-fluid">
+>>>>>>> cc22b6e (initial commit)
           <a class="navbar-brand fw-bold" href="#">Fresh Cut</a>
           <div class="d-flex ms-auto" id="hoverDropdown">
             <div class="dropdown">
@@ -158,7 +162,11 @@
                   <div class="icon-container position-relative">
                     <div class="icon-bubble gradient-purple"></div>
                     <i
+<<<<<<< HEAD
                       class="bi bi-people icon-main fs-2 text-white position-absolute top-50 start-50 translate-middle"
+=======
+                      class="bi bi-bag icon-main fs-2 text-white position-absolute top-50 start-50 translate-middle"
+>>>>>>> cc22b6e (initial commit)
                     ></i>
                   </div>
                 </div>
@@ -167,7 +175,13 @@
                     class="d-flex justify-content-between align-items-center px-2"
                   >
                     <span class="text-start">
+<<<<<<< HEAD
                       <div class="stat-label small text-muted">Total Users</div>
+=======
+                      <div class="stat-label small text-muted">
+                        Total Orders
+                      </div>
+>>>>>>> cc22b6e (initial commit)
                     </span>
                     <h2 class="mb-0">6</h2>
                   </div>
@@ -186,7 +200,11 @@
                   <div class="icon-container position-relative">
                     <div class="icon-bubble gradient-green"></div>
                     <i
+<<<<<<< HEAD
                       class="bi bi-person-check icon-main fs-2 text-white position-absolute top-50 start-50 translate-middle"
+=======
+                      class="bi bi-bag-plus-fill icon-main fs-2 text-white position-absolute top-50 start-50 translate-middle"
+>>>>>>> cc22b6e (initial commit)
                     ></i>
                   </div>
                 </div>
@@ -196,7 +214,11 @@
                   >
                     <span class="text-start">
                       <div class="stat-label small text-muted">
+<<<<<<< HEAD
                         Active Users
+=======
+                        Today's Orders
+>>>>>>> cc22b6e (initial commit)
                       </div>
                     </span>
                     <h2 class="mb-0">6</h2>
@@ -216,7 +238,11 @@
                   <div class="icon-container position-relative">
                     <div class="icon-bubble gradient-red"></div>
                     <i
+<<<<<<< HEAD
                       class="bi bi-person-x icon-main fs-2 text-white position-absolute top-50 start-50 translate-middle"
+=======
+                      class="bi bi-bag-dash icon-main fs-2 text-white position-absolute top-50 start-50 translate-middle"
+>>>>>>> cc22b6e (initial commit)
                     ></i>
                   </div>
                 </div>
@@ -226,7 +252,11 @@
                   >
                     <span class="text-start">
                       <div class="stat-label small text-muted">
+<<<<<<< HEAD
                         Inactive Users
+=======
+                        Pending Orders
+>>>>>>> cc22b6e (initial commit)
                       </div>
                     </span>
                     <h2 class="mb-0">0</h2>
@@ -373,6 +403,7 @@
           <div class="card-body p-0">
             <div>
               <table class="table table-hover table-body align-middle mb-0">
+<<<<<<< HEAD
   <thead class="gradient-bg text-white">
     <tr>
       <th>Sr.No.</th>
@@ -386,6 +417,22 @@
     </tr>
   </thead>
   <tbody style="font-size: 0.8rem">
+=======
+                <thead class="gradient-bg text-white">
+                  <tr>
+                    <th>Sr.No.</th>
+                    <th>Reg.Date</th>
+                    <th class="ps-4">Partner Info.</th>
+                    <th>Contact</th>
+                    <!-- <th>password</th> -->
+                    <th>Store Name</th>
+                    <th>Status</th>
+
+                    <th class="text-end pe-4">Actions</th>
+                  </tr>
+                </thead>
+                 <tbody style="font-size: 0.8rem">
+>>>>>>> cc22b6e (initial commit)
     @foreach($vendors as $index => $vendor)
       <tr>
         {{-- 1. Sr.No. --}}
@@ -409,6 +456,7 @@
 
         {{-- 4. Contact --}}
         <td class="ps-4">
+<<<<<<< HEAD
           {{ $vendor->contact }}
         </td>
 
@@ -421,6 +469,18 @@
         <td>
           {{ $vendor->location ?? '—' }}
         </td>
+=======
+          {{ $vendor->phone_number }}
+        </td>
+
+        {{-- 5. Password (hashed, so usually you won’t display it— consider masking or removing) --}}
+        <td class="ps-4">
+          {{ $vendor->shop_name }}
+        </td>
+
+        {{-- 6. Location --}}
+       
+>>>>>>> cc22b6e (initial commit)
 
         {{-- 7. Status --}}
         <td>
@@ -439,9 +499,16 @@
             <ul class="dropdown-menu dropdown-menu-end">
               <!-- View -->
               <li>
+<<<<<<< HEAD
                 <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#viewModal">
                   <i class="bi bi-eye-fill me-2"></i>View
                 </a>
+=======
+               
+                <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#viewModal-{{ $vendor->id }}">
+  <i class="bi bi-eye-fill me-2"></i>View
+</a>
+>>>>>>> cc22b6e (initial commit)
               </li>
               <!-- Orders -->
               <li>
@@ -483,8 +550,12 @@
       </tr>
     @endforeach
   </tbody>
+<<<<<<< HEAD
 </table>
 
+=======
+              </table>
+>>>>>>> cc22b6e (initial commit)
             </div>
           </div>
         </div>
@@ -530,6 +601,7 @@
       </div>
     </main>
 
+<<<<<<< HEAD
     <!-- View Modal -->
     <div
       class="modal fade"
@@ -596,6 +668,103 @@
       </div>
     </div>
     <!-- Order Modal -->
+=======
+    <!--view details-->
+
+
+
+    <!-- View Modal for Vendor -->
+<div class="modal fade" id="viewModal-{{ $vendor->id }}" tabindex="-1" aria-labelledby="viewModalLabel-{{ $vendor->id }}" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="viewModalLabel-{{ $vendor->id }}">Partner Details - ID: {{ $vendor->id }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body" style="font-size: 0.8rem">
+        <!-- User details -->
+        <div class="row g-3">
+          <h6><small class="fw-bold">Partners Details</small></h6>
+          <div class="col-md-3"><h6><small>First Name:</small></h6><p class="border rounded px-3 py-2 m-0">{{ $vendor->first_name }}</p></div>
+          <div class="col-md-3"><h6><small>Last Name:</small></h6><p class="border rounded px-3 py-2 m-0">{{ $vendor->last_name }}</p></div>
+          <div class="col-md-3"><h6><small>Phone Number</small></h6><p class="border rounded px-3 py-2 m-0">{{ $vendor->phone_number }}</p></div>
+          <div class="col-md-3"><h6><small>Shop Name</small></h6><p class="border rounded px-3 py-2 m-0">{{ $vendor->shop_name }}</p></div>
+          <div class="col-md-3"><h6><small>Owner Name</small></h6><p class="border rounded px-3 py-2 m-0">{{ $vendor->owner_name }}</p></div>
+          <div class="col-md-3"><h6><small>Shop Address</small></h6><p class="border rounded px-3 py-2 m-0">{{ $vendor->shop_address }}</p></div>
+          <div class="col-md-3"><h6><small>Pin Code</small></h6><p class="border rounded px-3 py-2 m-0">{{ $vendor->pin_code }}</p></div>
+        </div>
+
+        <!-- Bank Details -->
+      <div class="row g-3 mt-3">
+  <h6><small class="fw-bold">Bank Details</small></h6>
+
+  {{-- <div class="col-md-3">
+    <h6><small>Branch:</small></h6>
+    <p class="border rounded px-3 py-2 m-0">{{$vendor->vendorBankDetail->bank_branch ?? 'N/A' }}</p>
+  </div> --}}
+
+  <div class="col-md-3">
+    <h6><small>A/C Holder Name:</small></h6>
+    <p class="border rounded px-3 py-2 m-0">{{ $vendor->vendorBankDetails->account_holder_name ?? 'N/A' }}</p>
+  </div>
+
+  <div class="col-md-3">
+    <h6><small>A/C Number:</small></h6>
+    <p class="border rounded px-3 py-2 m-0">{{ optional($vendor->vendorBankDetail)->account_number ?? 'N/A' }}</p>
+  </div>
+
+  <div class="col-md-3">
+    <h6><small>IFSC Code:</small></h6>
+    <p class="border rounded px-3 py-2 m-0">{{ optional($vendor->vendorBankDetail)->ifsc_code ?? 'N/A' }}</p>
+  </div>
+
+  <div class="col-md-3">
+    <h6><small>UPI ID:</small></h6>
+    <p class="border rounded px-3 py-2 m-0">{{ optional($vendor->vendorBankDetail)->upi_id ?? 'N/A' }}</p>
+  </div>
+</div>
+
+
+        <!-- Document Details -->
+        <div class="row g-3 mt-3">
+          <h6><small class="fw-bold">User Documents</small></h6>
+          <div class="col-md-3"><h6><small>PAN Number:</small></h6><p class="border rounded px-3 py-2 m-0">{{ $vendor->pan_number }}</p></div>
+          <div class="col-md-3"><h6><small>FSSAI License Number:</small></h6><p class="border rounded px-3 py-2 m-0">{{ $vendor->food_license_number }}</p></div>
+        </div>
+
+        <!-- Photo Section -->
+        <div class="d-flex gap-4">
+          <div>
+            <h5 class="modal-title h4 mt-3">Photo of Shop</h5>
+            <div class="d-flex flex-wrap">
+              <a href="{{ asset('storage/' . $vendor->shop_photo) }}" target="_blank" class="d-flex flex-column">
+                <img src="{{ asset('storage/' . $vendor->shop_photo) }}" alt="Shop Photo" style="height: 150px" />
+              </a>
+            </div>
+          </div>
+          <div>
+            <h5 class="modal-title h4 mt-3">Photo of Food License</h5>
+            <div class="d-flex flex-wrap">
+              <a href="{{ asset('storage/' . $vendor->food_license_photo) }}" target="_blank" class="d-flex flex-column">
+                <img src="{{ asset('storage/' . $vendor->food_license_photo) }}" alt="Food License" style="height: 150px" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="d-flex justify-content-end button mt-4">
+          <button class="btn btn-danger me-2 reject">Reject</button>
+          <button class="btn btn-success verify">Verify</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <!--Orders Modal -->
+>>>>>>> cc22b6e (initial commit)
     <div
       class="modal fade"
       id="orderModal"
@@ -603,8 +772,16 @@
       aria-labelledby="orderModalLabel"
       aria-hidden="true"
     >
+<<<<<<< HEAD
       <div class="modal-dialog modal-xl modal-dialog-centered">
         <div class="modal-content">
+=======
+      <div
+        class="modal-dialog modal-xl modal-dialog-centered"
+        style="max-width: 100vw"
+      >
+        <div class="modal-content ms-5 me-5" style="width: 100vw">
+>>>>>>> cc22b6e (initial commit)
           <div class="modal-header">
             <h5 class="modal-title h4" id="orderModalLabel">Order Service</h5>
             <button
@@ -615,27 +792,51 @@
             ></button>
           </div>
           <div class="modal-body">
+<<<<<<< HEAD
             <!-- Order Table -->
             <div class="table-responsive">
               <table class="table table-hover table-body align-middle mb-0">
+=======
+            <div class="table-responsive" style="overflow-x: unset">
+              <table
+                class="table table-hover table-body align-middle mb-0 w-100"
+              >
+>>>>>>> cc22b6e (initial commit)
                 <thead class="gradient-bg text-white">
                   <tr>
                     <th>Sr. No.</th>
                     <th>Date</th>
                     <th>Order ID</th>
+<<<<<<< HEAD
                     <th>Store</th>
                     <th>Amount</th>
                     <th>Delivery Boy</th>
                     <th>Status</th>
+=======
+                    <th>Amount</th>
+                    <th>Customer Name</th>
+                    <th>Delivery Boy</th>
+                    <th>Delivery Location</th>
+                    <th>Delivery Status</th>
+                    <th>Payment Status</th>
+>>>>>>> cc22b6e (initial commit)
                   </tr>
                 </thead>
                 <tbody style="font-size: 0.8rem">
                   <tr>
+<<<<<<< HEAD
                     <td>1</td>
+=======
+                    <!--sr.no-->
+                    <td>1</td>
+
+                    <!--Date time-->
+>>>>>>> cc22b6e (initial commit)
                     <td>
                       30 Apr 2025<br />
                       <small class="text-muted">02:41 AM</small>
                     </td>
+<<<<<<< HEAD
                     <td>
                       <div class="d-flex align-items-center">
                         <img
@@ -651,10 +852,24 @@
                             ><b>quantity: </b>3kg | 4 pieces</small
                           >
                           <br />
+=======
+
+                    <!--order info-->
+                    <td>
+                      <div class="d-flex align-items-center">
+                        <div>
+                          <small class="text-muted"
+                            ><b>ID: </b>ORDER7774468212</small
+                          >
+                          <br />
+                          <small class="text-muted">Quantity: </small>
+                          <br />
+>>>>>>> cc22b6e (initial commit)
                         </div>
                       </div>
                     </td>
 
+<<<<<<< HEAD
                     <td>
                       <small class="text-muted"><b>Vendor's: </b>abcd </small
                       ><br />
@@ -680,6 +895,45 @@
                   </tr>
 
                   <!-- You can add more rows as needed -->
+=======
+                    <!--amount-->
+                    <td>₹150.00</td>
+
+                    <td>
+                      <div class="d-flex align-items-center">
+                        <div>
+                          <span class="mb-0">User Name</span><br />
+                          <small class="text-muted"
+                            ><b>User ID:</b> ORDER7774468212</small
+                          >
+                          <br />
+                        </div>
+                      </div>
+                    </td>
+                    <!--Rider details-->
+                    <td>
+                      <div class="d-flex align-items-center">
+                        <div>
+                          <span class="mb-0">Rider Name</span><br />
+                          <small class="text-muted"
+                            ><b>Rider ID:</b> ORDER7774468212</small
+                          >
+                          <br />
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="d-flex align-items-center">
+                        <div>
+                          <span> s-21, xy colony near pqr delhi, 203445 </span>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td><span class="badge bg-success">Completed</span></td>
+                    <td><span class="badge bg-success">Paid</span></td>
+                  </tr>
+>>>>>>> cc22b6e (initial commit)
                 </tbody>
               </table>
             </div>
@@ -687,18 +941,32 @@
         </div>
       </div>
     </div>
+<<<<<<< HEAD
     <!-- Cart Model  -->
     <div
       class="modal fade"
       id="bookingModal"
       tabindex="-1"
       aria-labelledby="bookingModalLabel"
+=======
+
+    <!-- Inventory Model  -->
+    <div
+      class="modal fade"
+      id="inventoryModal"
+      tabindex="-1"
+      aria-labelledby="inventoryModalLabel"
+>>>>>>> cc22b6e (initial commit)
       aria-hidden="true"
     >
       <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
+<<<<<<< HEAD
             <h5 class="modal-title h4" id="bookingModalLabel">User Cart</h5>
+=======
+            <h5 class="modal-title h4" id="inventoryModalLabel">Inventory</h5>
+>>>>>>> cc22b6e (initial commit)
             <button
               type="button"
               class="btn-close"
@@ -707,6 +975,7 @@
             ></button>
           </div>
           <div class="modal-body">
+<<<<<<< HEAD
             <!-- Table -->
             <table class="table table-hover table-body align-middle mb-0">
               <thead class="gradient-bg text-white">
@@ -757,22 +1026,136 @@
                 <!--add more cart rows here-->
               </tbody>
             </table>
+=======
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="gradient-bg text-white text-center">
+                  <tr>
+                    <th>Sr. No.</th>
+                    <th>Date</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Unit</th>
+                    <th>Price</th>
+                    <th>Total Value</th>
+                    <!-- <th>Expiry Date</th> -->
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody style="font-size: 0.85rem" class="text-center">
+                  <!--1 data row-->
+                  <tr>
+                    <td>1</td>
+                    <td>
+                      4 May 2025<br />
+                      <small class="text-muted">02:41 AM</small>
+                    </td>
+                    <td class="text-start">
+                      <div class="d-flex align-items-center">
+                        <img
+                          src="./assets/images/img2.jpg"
+                          class="user-avatar rounded-circle me-3"
+                          alt="Product Image"
+                          width="40"
+                          height="40"
+                        />
+                        <div>
+                          <h6 class="mb-0">Chicken Breast</h6>
+                          <small class="text-muted"
+                            ><b>ID:</b> Chicken7774468212</small
+                          ><br />
+                          <small class="text-muted"
+                            ><b>Category:</b> Poultry</small
+                          >
+                        </div>
+                      </div>
+                    </td>
+                    <td>50</td>
+                    <td>Kg</td>
+                    <td>₹200</td>
+                    <td>₹10,000</td>
+                    <!-- <td>15 Jul 2025</td> -->
+                    <td>
+                      <span class="badge rounded-pill bg-success"
+                        >Available</span
+                      >
+                    </td>
+                  </tr>
+
+                  <!--2 data row-->
+                  <tr>
+                    <td>1</td>
+                    <td>
+                      4 May 2025<br />
+                      <small class="text-muted">02:41 AM</small>
+                    </td>
+                    <td class="text-start">
+                      <div class="d-flex align-items-center">
+                        <img
+                          src="./assets/images/img2.jpg"
+                          class="user-avatar rounded-circle me-3"
+                          alt="Product Image"
+                          width="40"
+                          height="40"
+                        />
+                        <div>
+                          <h6 class="mb-0">Chicken Breast</h6>
+                          <small class="text-muted"
+                            ><b>ID:</b> Chicken7774468212</small
+                          ><br />
+                          <small class="text-muted"
+                            ><b>Category:</b> Poultry</small
+                          >
+                        </div>
+                      </div>
+                    </td>
+                    <td>50</td>
+                    <td>Kg</td>
+                    <td>₹200</td>
+                    <td>₹10,000</td>
+                    <!-- <td>15 Jul 2025</td> -->
+                    <td>
+                      <span class="badge rounded-pill bg-success"
+                        >Available</span
+                      >
+                    </td>
+                  </tr>
+
+                  <!-- Add more rows here -->
+                </tbody>
+              </table>
+            </div>
+>>>>>>> cc22b6e (initial commit)
           </div>
         </div>
       </div>
     </div>
+<<<<<<< HEAD
     <!-- Payment Model  -->
     <div
       class="modal fade"
       id="walletModal"
       tabindex="-1"
       aria-labelledby="walletModalLabel"
+=======
+
+    <!-- Earning Model  -->
+    <div
+      class="modal fade"
+      id="earningModal"
+      tabindex="-1"
+      aria-labelledby="earningModalLabel"
+>>>>>>> cc22b6e (initial commit)
       aria-hidden="true"
     >
       <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
+<<<<<<< HEAD
             <h5 class="modal-title h4" id="bookingModalLabel">User Payments</h5>
+=======
+            <h5 class="modal-title h4" id="earningModalLabel">Earning</h5>
+>>>>>>> cc22b6e (initial commit)
             <button
               type="button"
               class="btn-close"
@@ -781,6 +1164,7 @@
             ></button>
           </div>
           <div class="modal-body">
+<<<<<<< HEAD
             <div class="row">
               <!-- Table -->
               <table class="table table-hover table-body align-middle mb-0">
@@ -796,6 +1180,24 @@
                 </thead>
                 <tbody style="font-size: 0.8rem">
                   <!--table row 1-->
+=======
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="gradient-bg text-white text-center">
+                  <tr>
+                    <th>Sr. No.</th>
+                    <th>Date</th>
+                    <th>Product Details</th>
+                    <th>User</th>
+                    <th>Paid Price</th>
+                    <th>Commision</th>
+                    <th>Deposite</th>
+                    <th>Earning</th>
+                  </tr>
+                </thead>
+                <tbody style="font-size: 0.85rem" class="text-center">
+                  <!--1 data row-->
+>>>>>>> cc22b6e (initial commit)
                   <tr>
                     <td>1</td>
                     <td>
@@ -803,6 +1205,7 @@
                       <small class="text-muted">02:41 AM</small>
                     </td>
                     <td>
+<<<<<<< HEAD
                       <small class="text-muted"><b>ID: </b>CAP2345654</small
                       ><br />
                       <small class="text-muted">
@@ -854,6 +1257,26 @@
                     </td>
                   </tr>
                   <!--Add more tables here-->
+=======
+                      <small class="text-muted"
+                        ><b>ProductID: </b>123qwexawe12</small
+                      >
+                    </td>
+                    <td>
+                      <small class="text-muted"
+                        ><b>ProductID: </b>123qwexawe12</small
+                      >
+                    </td>
+                    <td>₹50000</td>
+                    <td>₹500</td>
+                    <td>₹2000</td>
+                    <td>100000</td>
+                  </tr>
+
+                  <!--2nd item-->
+
+                  <!-- Add more rows here -->
+>>>>>>> cc22b6e (initial commit)
                 </tbody>
               </table>
             </div>

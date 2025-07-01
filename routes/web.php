@@ -1,9 +1,10 @@
 <?php
-use App\Models\Vendor;
+use App\Models\VendorRegistration;
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\API\VendorController;
+use App\Http\Controllers\API\VendorRegistrationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -34,10 +35,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/notification', fn() => view('freshcut.notification'));
     Route::get('/offer', fn() => view('freshcut.offer'));
     Route::get('/order', fn() => view('freshcut.order'));
-   Route::get('/partner', function () {
-    $vendors = Vendor::all();  // fetch all vendors
-    return view('freshcut.partner', compact('vendors'));
-})->middleware('auth');
+//   Route::get('/partner', function () {
+//     $vendors = VendorRegistration::all();  // fetch all vendors
+//     return view('freshcut.partner', ['vendors' => $vendors]);
+// })->middleware('auth');
+
+Route::get('/partner',[VendorRegistrationController::class,'index'])->name('partner');
+
     Route::get('/promoCode', fn() => view('freshcut.promoCode'));
     Route::get('/report', fn() => view('freshcut.report'));
     Route::get('/rider', fn() => view('freshcut.rider'));
