@@ -19,6 +19,51 @@ class VendorRegistrationController extends Controller
 
 return view('freshcut.partner', compact('vendors'));
 }
+
+
+public function updateStatus(Request $request)
+{
+    try {
+        $validated = $request->validate([
+            'vendor_id' => 'required|exists:vendor_registration,id',
+            'verification_status' => 'required|in:verify,reject',
+        ]);
+
+        $vendor = VendorRegistration::find($validated['vendor_id']);
+        $vendor->verification_status = $validated['verification_status'];
+        $vendor->save();
+
+        return redirect('/partner')->with('success', 'Vendor verification status updated successfully');
+
+    } catch (\Exception $e) {
+        return redirect('/partner')->with('error', 'Something went wrong: ' . $e->getMessage());
+    }
+}
+public function toggleStatus(Request $request)
+{
+    try {
+        $validated = $request->validate([
+            'vendor_id' => 'required|exists:vendor_registration,id',
+        ]);
+
+        $vendor = VendorRegistration::find($validated['vendor_id']);
+
+        // Toggle status
+        $vendor->status = $vendor->status === 'active' ? 'inactive' : 'active';
+        $vendor->save();
+
+        $statusText = $vendor->status === 'active' ? 'activated' : 'deactivated';
+
+        return redirect('/partner')->with('success', "Vendor has been {$statusText} successfully!");
+
+    } catch (\Exception $e) {
+        return redirect('/partner')->with('error', 'Something went wrong. Please try again.');
+    }
+}
+
+
+
+
 public function login(Request $request)
 {
     $request->validate([
@@ -124,32 +169,48 @@ public function login(Request $request)
         }
 
         $validated = $request->validate([
-            'shop_name' => 'nullable|string',
-            'owner_name' => 'nullable|string',
-            'shop_address' => 'nullable|string',
-            'pin_code' => 'nullable|string',
-            'fssai_license_number' => 'nullable|string',
-            'food_license_number' => 'nullable|string',
-            'pan_number' => 'nullable|string',
+            'shop_name'              => 'nullable|string|max:255',
+            'owner_name'             => 'nullable|string|max:255',
+            'shop_address'           => 'nullable|string|max:255',
+            'pin_code'               => 'nullable|string|max:10',
+            'fssai_license_number'   => 'nullable|string|max:50',
+            'food_license_number'    => 'nullable|string|max:50',
+            'pan_number'             => 'nullable|string|max:20',
+            'verification_status'    => 'required|in:verify,reject',
+            'shop_photo'             => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'fssai_license_photo'    => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'food_license_photo'     => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
-        $vendor->update
-        ($validated);
+        if ($request->hasFile('shop_photo')) {
+            $validated['shop_photo'] = $request->file('shop_photo')->store('shop_photos', 'public');
+        }
+
+        if ($request->hasFile('fssai_license_photo')) {
+            $validated['fssai_license_photo'] = $request->file('fssai_license_photo')->store('fssai_photos', 'public');
+        }
+
+        if ($request->hasFile('food_license_photo')) {
+            $validated['food_license_photo'] = $request->file('food_license_photo')->store('food_license_photos', 'public');
+        }
+
+        $vendor->update($validated);
 
         return response()->json([
             'message' => 'Vendor updated successfully',
-            'vendor' => $vendor,
-        ]);
+            'vendor'  => $vendor,
+        ], 200);
 
     } catch (\Exception $e) {
         return response()->json([
-            'error' => true,
+            'error'   => true,
             'message' => $e->getMessage(),
-            'line' => $e->getLine(),
-            'file' => $e->getFile(),
+            'line'    => $e->getLine(),
+            'file'    => $e->getFile(),
         ], 500);
     }
 }
+
 
 // public function Registration(Request $request)
 // {

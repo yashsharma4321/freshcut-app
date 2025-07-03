@@ -5,8 +5,12 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\API\VendorController;
 use App\Http\Controllers\API\VendorRegistrationController;
+use App\Http\Controllers\Rider\RiderApiController;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\User\API\UserApiController;
+
 
 Route::get('/login', function () {
     return view('freshcut.login');
@@ -41,14 +45,20 @@ Route::middleware('auth')->group(function () {
 // })->middleware('auth');
 
 Route::get('/partner',[VendorRegistrationController::class,'index'])->name('partner');
+//for user details
+
+
+Route::get('/users',[UserApiController::class,'index'])->name('user');
 
     Route::get('/promoCode', fn() => view('freshcut.promoCode'));
     Route::get('/report', fn() => view('freshcut.report'));
-    Route::get('/rider', fn() => view('freshcut.rider'));
+    //for rider compact
+    Route::get('/rider',[RiderApiController::class,'index'])->name('rider');
+   
     Route::get('/role', fn() => view('freshcut.role'));
     Route::get('/transaction', fn() => view('freshcut.transaction'));
 
- Route::get('/users', fn() => view('freshcut.users'));
+//  Route::get('/users', fn() => view('freshcut.users'));
 
 // Edit vendor form (returns a Blade view)
 Route::get('/vendors/{id}/edit', [VendorController::class, 'edit'])->name('vendors.edit');

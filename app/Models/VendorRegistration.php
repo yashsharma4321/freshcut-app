@@ -18,18 +18,14 @@ class VendorRegistration extends Model
         'first_name', 'last_name', 'phone_number', 'password',
         'shop_name', 'owner_name', 'shop_address', 'pin_code',
         'fssai_license_number', 'food_license_number', 'pan_number',
-        'shop_photo', 'food_license_photo',
+        'shop_photo', 'food_license_photo','verification_status',
     ];
 
     protected $hidden = [
         'password',
     ];
 
-    // Automatically hash password when set
-    // public function setPasswordAttribute($value)
-    // {
-    //     $this->attributes['password'] = Hash::make($value);
-    // }
+    
  public function vendorBankDetail()
     {
         return $this->hasOne(VendorBank::class, 'vendor_id', 'id');
