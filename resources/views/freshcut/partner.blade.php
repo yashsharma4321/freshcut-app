@@ -198,75 +198,30 @@
         </div>
 
         <!--Search details-->
-        <div class="d-flex row rounded bg-light justify-content-between" style="margin-bottom: 20px">
+        <div class="d-flex row rounded bg-light justify-content-between mb-3">
             <div class="col-md-2">
-                <input type="text" id="searchFilter" class="form-control form-control-sm rounded-pill"
-                    style="
-                width: 100%;
-
-                border-radius: 12px;
-                background: rgba(241, 245, 249, 0.6);
-                font-size: 1rem;
-                transition: all 0.3s ease;
-              "
+                <input type="text" id="searchName" class="form-control form-control-sm rounded-pill"
                     placeholder="Search" />
             </div>
             <div class="col-md-2">
-                <input type="text" id="searchFilter" class="form-control form-control-sm rounded-pill"
-                    style="
-                width: 100%;
-
-                border-radius: 12px;
-                background: rgba(241, 245, 249, 0.6);
-                font-size: 1rem;
-                transition: all 0.3s ease;
-              "
+                <input type="text" id="searchPhone" class="form-control form-control-sm rounded-pill"
                     placeholder="Mobile No." />
             </div>
             <div class="col-md-2">
-                <select id="filterService" class="form-control form-control-sm rounded-pill"
-                    style="
-                width: 100%;
-
-                border-radius: 12px;
-                background: rgba(241, 245, 249, 0.6);
-                font-size: 1rem;
-                transition: all 0.3s ease;
-              ">
+                <select id="filterStatus1" class="form-control form-control-sm rounded-pill">
                     <option value="">Status</option>
                     <option value="active">Active</option>
-
-                    <option value="Deactive">Deactive</option>
+                    <option value="inactive">Inactive</option>
                 </select>
             </div>
-
             <div class="col-md-2">
-                <input type="date" id="minDate" class="form-control form-control-sm rounded-pill" title="From Date"
-                    style="
-                width: 100%;
-
-                border-radius: 12px;
-                background: rgba(241, 245, 249, 0.6);
-                font-size: 1rem;
-                transition: all 0.3s ease;
-              " />
+                <input type="date" id="minDate" class="form-control form-control-sm rounded-pill" />
             </div>
             <div class="col-md-2">
-                <input type="date" id="maxDate" class="form-control form-control-sm rounded-pill" title="To Date"
-                    style="
-                width: 100%;
-
-                border-radius: 12px;
-                background: rgba(241, 245, 249, 0.6);
-                font-size: 1rem;
-                transition: all 0.3s ease;
-              " />
+                <input type="date" id="maxDate" class="form-control form-control-sm rounded-pill" />
             </div>
             <div class="col-md-1">
-                <button type="reset" id="resetDateFilter" class="btn btn-primary btn-sm rounded-pill"
-                    style="color: var(-lightyellow)">
-                    Reset
-                </button>
+                <button type="button" id="resetFilters" class="btn btn-sm btn-secondary rounded-pill">Reset</button>
             </div>
         </div>
 
@@ -327,10 +282,13 @@
                                     <td>
                                         <button type="button" class="btn toggle-status-btn"
                                             data-id="{{ $vendor->id }}">
-                                            <i class="fas {{ $vendor->status === 'active' ? 'fa-toggle-on text-success' : 'fa-toggle-off text-danger' }}"
+                                            <i class="fas {{ strtolower($vendor->status) === 'active' ? 'fa-toggle-on text-success' : 'fa-toggle-off text-danger' }}"
                                                 style="font-size: 1.5rem;"></i>
                                         </button>
+                                        <span class="d-none vendor-status-text">{{ strtolower($vendor->status) }}</span>
+                                        {{-- hidden actual status --}}
                                     </td>
+
 
 
 
@@ -400,10 +358,13 @@
                                         </div>
                                     </td>
 
+
+
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
+
                 </div>
             </div>
         </div>
@@ -813,6 +774,66 @@
     </div>
 @endsection
 @section('scripts')
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const nameInput = document.getElementById('searchName');
+            const phoneInput = document.getElementById('searchPhone');
+            const statusSelect = document.getElementById('filterStatus1');
+            const minDateInput = document.getElementById('minDate');
+            const maxDateInput = document.getElementById('maxDate');
+            const resetButton = document.getElementById('resetFilters');
+            const tableRows = document.querySelectorAll('table tbody tr');
+
+            function filterTable() {
+                const nameVal = nameInput.value.toLowerCase();
+                const phoneVal = phoneInput.value.toLowerCase();
+                const statusVal = statusSelect.value.trim().toLowerCase(); // FIXED
+                const minDate = new Date(minDateInput.value);
+                const maxDate = new Date(maxDateInput.value);
+
+                tableRows.forEach(row => {
+                    const regDateText = row.children[1]?.innerText.trim();
+                    const nameIDText = row.children[2]?.innerText.toLowerCase();
+                    const phoneText = row.children[3]?.innerText.toLowerCase();
+
+                    const statusIcon = row.querySelector('.toggle-status-btn i');
+                    const statusSpan = row.querySelector('.vendor-status-text');
+                    const status = statusSpan?.innerText.trim().toLowerCase() || '';
+                    console.log(status);
+                    const regDate = new Date(regDateText.split('\n')[0]);
+
+                    let match = true;
+
+                    if (nameVal && !nameIDText.includes(nameVal)) match = false;
+                    if (phoneVal && !phoneText.includes(phoneVal)) match = false;
+                    if (statusVal && status !== statusVal) match = false;
+                    if (minDateInput.value && regDate < minDate) match = false;
+                    if (maxDateInput.value && regDate > maxDate) match = false;
+
+                    row.style.display = match ? '' : 'none';
+                });
+            }
+
+            nameInput.addEventListener('input', filterTable);
+            phoneInput.addEventListener('input', filterTable);
+            statusSelect.addEventListener('change', filterTable);
+            minDateInput.addEventListener('change', filterTable);
+            maxDateInput.addEventListener('change', filterTable);
+
+            resetButton.addEventListener('click', () => {
+                nameInput.value = '';
+                phoneInput.value = '';
+                statusSelect.value = '';
+                minDateInput.value = '';
+                maxDateInput.value = '';
+                filterTable();
+            });
+        });
+    </script>
+
+
+
     @if (session('success'))
         <script>
             window.addEventListener('DOMContentLoaded', () => {

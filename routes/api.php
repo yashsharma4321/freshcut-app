@@ -8,7 +8,8 @@ use App\Http\Controllers\API\VendorBankController;
 use App\Http\Controllers\User\API\UserApiController;
 use App\Http\Controllers\Rider\RiderApiController;
 use App\Http\Controllers\Rider\RiderBankController;
-
+use App\Http\Controllers\Category\API\CategoryController;
+use App\Http\Controllers\Banner\API\BannerController;
 
 
 // for vendor login
@@ -29,8 +30,23 @@ Route::post('/rider-create',[RiderApiController::class,'store']);
 Route::post('/rider-login',[RiderApiController::class,'login']);
 
 // Protected routes
+Route::post('add/banner',[BannerController::class,'store']);
+
+
+
+
+
+
+
 Route::middleware('auth:sanctum')->group(function () {
 
+    //create Banner
+
+    
+
+    //create category
+
+    Route::post('/add-category',[CategoryController::class,'store']);
     Route::get('/user', function (Request $request) {
         return $request->user();
     });

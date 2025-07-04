@@ -398,123 +398,37 @@
                     <th class="text-end pe-4">Actions</th>
                   </tr>
                 </thead>
-                <tbody style="font-size: 0.9rem">
-                  <tr class="">
-                    <td>1</td>
-                    <td>15/may/2025</td>
-                    <td>Admin</td>
-                    <td>hr@gmsil.com</td>
-                    <td>All</td>
-                    <td class="text-end pe-4">
-                      <div class="dropdown">
-                        <button
-                          class="btn btn-action"
-                          type="button"
-                          data-bs-toggle="dropdown"
-                          aria-expanded="false"
-                        >
-                          <svg
-                            class="svg-inline--fa fa-ellipsis-vertical"
-                            aria-hidden="true"
-                            focusable="false"
-                            data-prefix="fas"
-                            data-icon="ellipsis-vertical"
-                            role="img"
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 128 512"
-                            data-fa-i2svg=""
-                          >
-                            <path
-                              fill="currentColor"
-                              d="M64 360a56 56 0 1 0 0 112 56 56 0 1 0 0-112zm0-160a56 56 0 1 0 0 112 56 56 0 1 0 0-112zM120 96A56 56 0 1 0 8 96a56 56 0 1 0 112 0z"
-                            ></path>
-                          </svg>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                          <li>
-                            <a
-                              class="dropdown-item"
-                              href="#"
-                              data-bs-toggle="modal"
-                              data-bs-target="#editModal"
-                            >
-                              <i class="fas fa-edit me-2"></i> Edit
-                            </a>
-                          </li>
-                          <!-- Delete -->
-                          <li>
-                            <a
-                              class="dropdown-item text-danger"
-                              href="#"
-                              data-bs-toggle="modal"
-                              data-bs-target="#deleteModal"
-                            >
-                              <i class="fas fa-trash-alt me-2"></i> Delete
-                            </a>
-                          </li>
-                        </ul>
-                      </div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>2</td>
-                    <td>17/may/2025</td>
-                    <td>Admin</td>
-                    <td>hr@gmsil.com</td>
-                    <td>hr</td>
-                    <td class="text-end pe-4">
-                      <div class="dropdown">
-                        <button
-                          class="btn btn-action"
-                          type="button"
-                          data-bs-toggle="dropdown"
-                          aria-expanded="false"
-                        >
-                          <svg
-                            class="svg-inline--fa fa-ellipsis-vertical"
-                            aria-hidden="true"
-                            focusable="false"
-                            data-prefix="fas"
-                            data-icon="ellipsis-vertical"
-                            role="img"
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 128 512"
-                            data-fa-i2svg=""
-                          >
-                            <path
-                              fill="currentColor"
-                              d="M64 360a56 56 0 1 0 0 112 56 56 0 1 0 0-112zm0-160a56 56 0 1 0 0 112 56 56 0 1 0 0-112zM120 96A56 56 0 1 0 8 96a56 56 0 1 0 112 0z"
-                            ></path>
-                          </svg>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                          <li>
-                            <a
-                              class="dropdown-item"
-                              href="#"
-                              data-bs-toggle="modal"
-                              data-bs-target="#editModal"
-                            >
-                              <i class="fas fa-edit me-2"></i> Edit
-                            </a>
-                          </li>
-                          <!-- Delete -->
-                          <li>
-                            <a
-                              class="dropdown-item text-danger"
-                              href="#"
-                              data-bs-toggle="modal"
-                              data-bs-target="#deleteModal"
-                            >
-                              <i class="fas fa-trash-alt me-2"></i> Delete
-                            </a>
-                          </li>
-                        </ul>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <tbody style="font-size: 0.9rem">
+    @foreach ($user as $index => $item)
+    <tr>
+        <td>{{ $index + 1 }}</td>
+        <td>{{ \Carbon\Carbon::parse($item->created_at)->format('d/M/Y') }}</td>
+        <td>{{ ucfirst($item->name) }}</td>
+        <td>{{ $item->email }}</td>
+        <td>{{ ucfirst($item->role) ?? '-' }}</td>
+        <td class="text-end pe-4">
+            <div class="dropdown">
+                <button class="btn btn-action" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#editModal">
+                            <i class="fas fa-edit me-2"></i> Edit
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                            <i class="fas fa-trash-alt me-2"></i> Delete
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </td>
+    </tr>
+    @endforeach
+</tbody>
+ </table>
             </div>
           </div>
         </div>
@@ -561,81 +475,77 @@
     </main>
 
     <!--Add Modal -->
-    <div
-      class="modal fade"
-      id="addRoleModal"
-      tabindex="-1"
-      aria-labelledby="addRoleModalLabel"
-      aria-hidden="true"
-    >
-      <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="addOrganizeTaskLabel">
-              Add Organize Task
-            </h5>
-            <button
-              type="button"
-              class="btn-close"
-              data-bs-dismiss="modal"
-              aria-label="Close"
-            ></button>
+   <div class="modal fade" id="addRoleModal" tabindex="-1" aria-labelledby="addRoleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form action="{{ route('users.createUser') }}" method="POST">
+        @csrf
+        <div class="modal-header">
+          <h5 class="modal-title" id="addRoleModalLabel">Add User Role</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Name -->
+          <div class="mb-3">
+            <label for="userName" class="form-label">User Name</label>
+            <input
+              type="text"
+              class="form-control"
+              id="userName"
+              name="name"
+              placeholder="Enter your name"
+              required
+            />
           </div>
-          <div class="modal-body">
-            <form action="">
-              <!-- Role Name Input -->
-              <div class="mb-3">
-                <label for="userName" class="form-label">User Name</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  id="userName"
-                  placeholder="Enter Your Name"
-                />
-              </div>
-              <div class="mb-3">
-                <label for="email" class="form-label"></label>
-                <input
-                  type="email"
-                  class="form-control"
-                  id="email"
-                  placeholder="hr@gmail.com"
-                />
-              </div>
-              <div class="mb-3">
-                <label for="password" class="form-label">Create Password</label>
-                <input
-                  type="password"
-                  class="form-control"
-                  id="password"
-                  placeholder="Enater password minimum 8 characters"
-                />
-              </div>
-              <div class="mb-4">
-                <label for="role" class="form-label">Role </label>
-                <select class="form-select" id="rol">
-                  <option selected disabled>--Select Role--</option>
-                  <option value="">Super Admin</option>
-                  <option value="">Admin</option>
-                  <option value="">Manager</option>
-                  <option value="">Auditor</option>
-                </select>
-              </div>
-            </form>
+
+          <!-- Email -->
+          <div class="mb-3">
+            <label for="email" class="form-label">Email Address</label>
+            <input
+              type="email"
+              class="form-control"
+              id="email"
+              name="email"
+              placeholder="e.g., hr@gmail.com"
+              required
+            />
           </div>
-          <div class="modal-footer">
-            <button
-              type="button"
-              class="btn btn-secondary"
-              data-bs-dismiss="modal"
-            >
-              Back
-            </button>
-            <button type="submit" class="btn btn-warning">Submit</button>
+
+          <!-- Password -->
+          <div class="mb-3">
+            <label for="password" class="form-label">Create Password</label>
+            <input
+              type="password"
+              class="form-control"
+              id="password"
+              name="password"
+              placeholder="Enter password (min 6 characters)"
+              required
+            />
+          </div>
+
+          <!-- Role -->
+          <div class="mb-4">
+            <label for="role" class="form-label">Role</label>
+            <select class="form-select" id="role" name="role" required>
+              <option selected disabled value="">-- Select Role --</option>
+              <option value="super admin">Super Admin</option>
+              <option value="admin">Admin</option>
+              <option value="manager">Manager</option>
+              <option value="auditor">Auditor</option>
+            </select>
           </div>
         </div>
-      </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Back</button>
+          <button type="submit" class="btn btn-warning">Submit</button>
+        </div>
+      </form>
     </div>
+  </div>
+</div>
 
   @endsection
     
