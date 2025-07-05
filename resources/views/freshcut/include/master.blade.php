@@ -10,6 +10,7 @@
 
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
 
 
     <link rel="stylesheet"
@@ -29,12 +30,14 @@
 
 <body>
     @include('freshcut.include.sidebar');
-    <main class="bg-light">
 
+    <main class="bg-light">
+  
         <nav class="navbar navbar-expand-lg bg-light shadow-sm position-sticky top-0 end-0 z-3">
+             @include('freshcut.include.navbar')
             @yield('content')
 
-
+ 
             <!-- Bootstrap 5 JS (with Popper) CDN -->
             <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
             <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"></script>
@@ -60,6 +63,48 @@
                     }
                 });
             </script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const table = document.getElementById("dataTable");
+
+    // Export to Excel
+    document.getElementById("exportExcel").addEventListener("click", function () {
+      const wb = XLSX.utils.table_to_book(table, { sheet: "Sheet1" });
+      XLSX.writeFile(wb, "data.xlsx");
+    });
+
+    // Export to PDF
+    document.getElementById("exportPdf").addEventListener("click", function () {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.autoTable({ html: "#dataTable" });
+      doc.save("data.pdf");
+    });
+
+    // Print
+    document.getElementById("printButton").addEventListener("click", function () {
+      const printContent = table.outerHTML;
+      const win = window.open('', '', 'height=700,width=900');
+      win.document.write('<html><head><title>Print Table</title>');
+      win.document.write('<style>table { width: 100%; border-collapse: collapse; } table, th, td { border: 1px solid black; padding: 5px; }</style>');
+      win.document.write('</head><body >');
+      win.document.write(printContent);
+      win.document.write('</body></html>');
+      win.document.close();
+      win.print();
+    });
+  });
+</script>
+
 
             @yield('scripts')
 </body>

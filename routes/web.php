@@ -1,108 +1,87 @@
+<!-- @php
+  $isSuperAdmin = auth()->user()->role === 'super admin';
+  $userPermissions = session('user_permissions', []);
+@endphp -->
 <?php
-use App\Models\VendorRegistration;
-
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\API\VendorController;
 use App\Http\Controllers\API\VendorRegistrationController;
 use App\Http\Controllers\Rider\RiderApiController;
 use App\Http\Controllers\Category\API\CategoryController;
 use App\Http\Controllers\Banner\API\BannerController;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\User\API\UserApiController;
+use App\Http\Controllers\Role\API\RoleApiController;
+use App\Models\VendorRegistration;
 
+// ------------------- AUTH ROUTES -------------------
 
-Route::get('/login', function () {
-    return view('freshcut.login');
-})->name('login');
+Route::get('/login', fn() => view('freshcut.login'))->name('login');
+Route::post('/login', [UserController::class, 'login']);
+Route::post('/logout', [UserController::class, 'logout'])->name('logout');
 
-Route::post('/login', function (Request $request) {
-    $credentials = $request->only('email', 'password');
+// ------------------- ROLE ROUTES -------------------
 
-    if (Auth::attempt($credentials)) {
-        $request->session()->regenerate();
-        return redirect()->intended('/');
-    }
+Route::post('/roles/store', [RoleApiController::class, 'store'])->name('roles.store');
+Route::get('/role', [RoleApiController::class, 'showall'])->name('roles');
 
-    return back()->withErrors([
-        'email' => 'Invalid email or password.',
-    ])->withInput();
-});
+// ------------------- PROTECTED ROUTES -------------------
 
 Route::middleware('auth')->group(function () {
+    
+    // Dashboard
+    Route::get('/', [UserController::class, 'index'])->name('home');
 
-    //for Admin
-    Route::get('/', [UserController::class, 'index']);
-    Route::get('/mangeadmin',[UserController::class,'showall'])->name('user');
-
+    // Admin Management
+    Route::get('/mangeadmin', [UserController::class, 'showall'])->name('user');
     Route::post('/mangeadmin', [UserController::class, 'createUser'])->name('users.createUser');
 
+    // Products
+    Route::get('/addproduct', fn() => view('freshcut.addProduct'))->middleware('permission:product');
 
-    //prducts add
-    Route::get('/addproduct', fn() => view('freshcut.addProduct'));
-    Route::get('/banner', fn() => view('freshcut.banner'));
-   
-
-    
-    Route::get('/inventory', fn() => view('freshcut.inventory'));
-   
-    Route::get('/notification', fn() => view('freshcut.notification'));
-    Route::get('/offer', fn() => view('freshcut.offer'));
-    Route::get('/order', fn() => view('freshcut.order'));
-//   Route::get('/partner', function () {
-//     $vendors = VendorRegistration::all();  // fetch all vendors
-//     return view('freshcut.partner', ['vendors' => $vendors]);
-// })->middleware('auth');
-
-    Route::get('/partner',[VendorRegistrationController::class,'index'])->name('partner');
-
-
-
-
-
-
-
-    //for user details
-    Route::get('/users',[UserApiController::class,'index'])->name('user');
-
-    Route::get('/promoCode', fn() => view('freshcut.promoCode'));
-    Route::get('/report', fn() => view('freshcut.report'));
-    //for rider compact
-    Route::get('/rider',[RiderApiController::class,'index'])->name('rider');
-
-
-
-    //for Banner
+    // Banners
+    Route::get('/banner', [BannerController::class, 'index'])->name('banners')->middleware('permission:banner');
+    Route::post('/banner', [BannerController::class, 'store'])->name('banner.store');
     Route::patch('/banners/{id}/toggle-status', [BannerController::class, 'toggleStatus'])->name('banner.toggle');
     Route::delete('/banners/{id}', [BannerController::class, 'destroy'])->name('banner.destroy');
-    Route::get('/banner',[BannerController::class,'index'])->name('banners');
-    Route::post('/banner', [BannerController::class, 'store'])->name('banner.store');
 
-    //category
-    Route::get('/category',[CategoryController::class,'index'])->name('categories');
+    // Inventory
+    Route::get('/inventory', fn() => view('freshcut.inventory'))->middleware('permission:inventory');
+
+    // Notifications & Offers
+    Route::get('/notification', fn() => view('freshcut.notification'))->middleware('permission:notification');
+    Route::get('/offer', fn() => view('freshcut.offer'))->middleware('permission:offer');
+
+    // Orders
+    Route::get('/order', fn() => view('freshcut.order'))->middleware('permission:order');
+
+    // Partners (vendors)
+    Route::get('/partner', [VendorRegistrationController::class, 'index'])->name('partner')->middleware('permission:partner');
+    Route::get('/vendors/{id}/edit', [VendorController::class, 'edit'])->name('vendors.edit');
+    Route::put('/vendors/{id}', [VendorController::class, 'update'])->name('vendors.update');
+    Route::delete('/vendors/{id}', [VendorController::class, 'destroy'])->name('vendors.destroy');
+
+    // Promo Code
+    Route::get('/promoCode', fn() => view('freshcut.promoCode'))->middleware('permission:promoCode');
+
+    // Reports
+    Route::get('/report', fn() => view('freshcut.report'))->middleware('permission:report');
+
+    // Riders
+    Route::get('/rider', [RiderApiController::class, 'index'])->middleware('permission:rider');
+
+    // Categories
+    Route::get('/category', [CategoryController::class, 'index'])->name('categories')->middleware('permission:category');
     Route::post('/categories/store', [CategoryController::class, 'store'])->name('categories.store');
 
-    Route::get('/role', fn() => view('freshcut.role'));
-    Route::get('/transaction', fn() => view('freshcut.transaction'));
+    // Transactions
+    Route::get('/transaction', fn() => view('freshcut.transaction'))->middleware('permission:transaction');
 
-//  Route::get('/users', fn() => view('freshcut.users'));
+    
+    // User API Details
+    Route::get('/users', [UserApiController::class, 'index'])->name('user')->middleware('permission:users');
+    Route::post('/users/toggle-status', [UserApiController::class, 'toggleStatus'])->name('users.toggleStatus');
 
-// Edit vendor form (returns a Blade view)
-Route::get('/vendors/{id}/edit', [VendorController::class, 'edit'])->name('vendors.edit');
-
-// Update vendor (form submission)
-Route::put('/vendors/{id}', [VendorController::class, 'update'])->name('vendors.update');
-
-// Delete vendor
-Route::delete('/vendors/{id}', [VendorController::class, 'destroy'])->name('vendors.destroy');
-
-
-    Route::post('/logout', function (Request $request) {
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return redirect('/login');
-    })->name('logout');
 });

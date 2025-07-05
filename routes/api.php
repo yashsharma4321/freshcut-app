@@ -21,8 +21,16 @@ Route::post('/vendors', [VendorRegistrationController::class, 'store']); // Regi
 
 //for store users
 Route::post('/create-accounts-user',[UserApiController::class,'store']);
- // for login  users
-Route::post('/user-login',[UserApiController::class,'login']);
+
+
+
+
+ // for login  admin
+Route::post('/admin-login',[UserController::class,'login']);
+
+
+
+
 //create rider signup
 Route::post('/rider-create',[RiderApiController::class,'store']);
 //Route for rider login
@@ -39,6 +47,11 @@ Route::post('add/banner',[BannerController::class,'store']);
 
 
 Route::middleware('auth:sanctum')->group(function () {
+
+
+    //adminlogout 
+
+    Route::post('/admin-logout', [UserController::class, 'logout']);
 
     //create Banner
 

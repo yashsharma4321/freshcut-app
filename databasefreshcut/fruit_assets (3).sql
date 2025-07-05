@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Jul 04, 2025 at 03:18 PM
+-- Generation Time: Jul 05, 2025 at 03:31 PM
 -- Server version: 10.4.28-MariaDB
 -- PHP Version: 8.2.4
 
@@ -71,7 +71,9 @@ INSERT INTO `categories` (`id`, `name`, `description`, `image`, `status`, `creat
 (1, 'Veg tables', 'this is the best', NULL, 'active', '2025-07-04 01:27:38', '2025-07-04 01:27:38'),
 (2, 'checking', 'dasd', 'category_images/B8pqutNB1PwAsKAJzcttIM4uFZxXbo9zbMT4hloE.jpg', 'active', '2025-07-04 02:03:12', '2025-07-04 02:03:12'),
 (3, 'dd', NULL, 'category_images/U2PKC21L3lDv7kwpUEbdUYpHJzO1ECkxrpHKgPzm.jpg', 'inactive', '2025-07-04 02:05:45', '2025-07-04 02:05:45'),
-(4, 'dd', NULL, 'category_images/glYeYk19gJwJsZGeslRgvC2lDLwy2xxP8NslmVAC.jpg', 'inactive', '2025-07-04 02:07:24', '2025-07-04 02:07:24');
+(4, 'dd', NULL, 'category_images/glYeYk19gJwJsZGeslRgvC2lDLwy2xxP8NslmVAC.jpg', 'inactive', '2025-07-04 02:07:24', '2025-07-04 02:07:24'),
+(5, 'vegetatrion', NULL, 'category_images/mfirBXQwuLbTzXym0qUI8trPURAShpXci79Wkm04.jpg', 'active', '2025-07-05 05:53:11', '2025-07-05 05:53:11'),
+(6, 'per', NULL, 'category_images/WkunUu16cmgpBorxEZIohqqWRyb9db6Lm6W31niG.jpg', 'active', '2025-07-05 07:51:06', '2025-07-05 07:51:06');
 
 -- --------------------------------------------------------
 
@@ -125,7 +127,9 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (27, '2025_07_04_070018_add_image_and_status_to_categories_table', 15),
 (28, '2025_07_04_092557_create_banners_table', 16),
 (29, '2025_07_04_093411_create_banners_table', 17),
-(30, '2025_07_04_121855_add_role_to_users_table', 18);
+(30, '2025_07_04_121855_add_role_to_users_table', 18),
+(31, '2025_07_05_061116_create_roles_table', 19),
+(32, '2025_07_05_063823_change_role_column_type_in_users_table', 20);
 
 -- --------------------------------------------------------
 
@@ -172,7 +176,35 @@ INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `n
 (9, 'App\\Models\\VendorRegistration', 1, 'vendor-token', 'b083c9ce798d0826d1c8263826fc1a50240f3ca76bd30e3d519f8aa0e5a384b4', '[\"*\"]', '2025-07-03 00:25:35', NULL, '2025-07-02 23:55:53', '2025-07-03 00:25:35'),
 (10, 'App\\Models\\User_Accounts', 1, 'vendor-token', '379da90bf67990daae8a10ad8abc63be02c29fe0575f61baa3a3719e3346fd63', '[\"*\"]', NULL, NULL, '2025-07-03 04:03:02', '2025-07-03 04:03:02'),
 (11, 'App\\Models\\RiderRegistration', 2, 'vendor-token', 'ff3f7dedc48e3e43244e77a90fa6f0780c0875323c0c01c30e150e5dd574f193', '[\"*\"]', '2025-07-03 06:57:19', NULL, '2025-07-03 06:26:27', '2025-07-03 06:57:19'),
-(12, 'App\\Models\\User_Accounts', 1, 'vendor-token', '23f3fd82d4ecf8f108bbda6ece83e23a25a3c625ba0c3994829c8d7f1a1027c9', '[\"*\"]', '2025-07-04 01:27:37', NULL, '2025-07-03 23:28:22', '2025-07-04 01:27:37');
+(12, 'App\\Models\\User_Accounts', 1, 'vendor-token', '23f3fd82d4ecf8f108bbda6ece83e23a25a3c625ba0c3994829c8d7f1a1027c9', '[\"*\"]', '2025-07-04 01:27:37', NULL, '2025-07-03 23:28:22', '2025-07-04 01:27:37'),
+(13, 'App\\Models\\User', 2, 'auth_token', 'a5b905ec9709b5100f1e6f42e453437ddf0b01c5f246d8f6ab2770c51ef56ef8', '[\"*\"]', NULL, NULL, '2025-07-04 23:01:39', '2025-07-04 23:01:39'),
+(14, 'App\\Models\\User', 1, 'auth_token', '8348dbcec877491dc42f19a28e3ed8aa717b68b7bbbea3f941756cad237f38db', '[\"*\"]', NULL, NULL, '2025-07-04 23:04:44', '2025-07-04 23:04:44'),
+(15, 'App\\Models\\User', 2, 'auth_token', 'da230dbb305ac8827dc44da788c1b1982ed84e8f89ace6713501c639db7fa7d4', '[\"*\"]', NULL, NULL, '2025-07-04 23:07:07', '2025-07-04 23:07:07'),
+(16, 'App\\Models\\User', 2, 'auth_token', 'e518edc75a235f67fd68d4c98327ed6495c10e7652c28f58172d0c2ed101c5e3', '[\"*\"]', NULL, NULL, '2025-07-04 23:08:30', '2025-07-04 23:08:30'),
+(17, 'App\\Models\\User', 2, 'auth_token', '30eb7c26b6c1f02067689f257b14b11477ac96cc18506e7c44c05ff89bfe7d05', '[\"*\"]', NULL, NULL, '2025-07-04 23:08:32', '2025-07-04 23:08:32'),
+(18, 'App\\Models\\User', 1, 'auth_token', '5a682958fa4bdbb92c06e42526da98b2e8e4e553f0788ace61198d882d5071e9', '[\"*\"]', NULL, NULL, '2025-07-04 23:13:21', '2025-07-04 23:13:21'),
+(19, 'App\\Models\\User', 1, 'auth_token', 'f846c46cbd2d426b0cd85251db580602eca7324fc590cb1a37e624e675df75ef', '[\"*\"]', NULL, NULL, '2025-07-04 23:13:25', '2025-07-04 23:13:25'),
+(20, 'App\\Models\\User', 2, 'auth_token', '948f86d672782758c0d2bf2a881b9e9de80a2fb0a9ead46e3c772ae0ecf5be71', '[\"*\"]', NULL, NULL, '2025-07-04 23:14:31', '2025-07-04 23:14:31'),
+(21, 'App\\Models\\User', 1, 'auth_token', '39dcb9a1511812e40b6bd1886efff9208a082ee1e6be62e5257cc793bb59b19e', '[\"*\"]', NULL, NULL, '2025-07-04 23:14:43', '2025-07-04 23:14:43'),
+(22, 'App\\Models\\User', 2, 'auth_token', '078e2f2faf9ea3f253bed5856632d160d93fea08f29dc28d1bbcdc0a5b48f0f1', '[\"*\"]', NULL, NULL, '2025-07-04 23:14:49', '2025-07-04 23:14:49'),
+(23, 'App\\Models\\User', 1, 'auth_token', '85a29cbb1540d6f728991e259655c8695297562809e48af899125bca706646bc', '[\"*\"]', NULL, NULL, '2025-07-04 23:15:33', '2025-07-04 23:15:33'),
+(24, 'App\\Models\\User', 1, 'auth_token', '884139b524f3de1c2b5d02304e0b654d8b75051e1e2709250b092523eeae1923', '[\"*\"]', NULL, NULL, '2025-07-04 23:16:15', '2025-07-04 23:16:15'),
+(25, 'App\\Models\\User', 2, 'auth_token', 'fd0b4da43e7c5c827c234ea3903eb2d89d311caa09fa3a7d32575b30d4be2888', '[\"*\"]', NULL, NULL, '2025-07-04 23:17:01', '2025-07-04 23:17:01'),
+(26, 'App\\Models\\User', 2, 'auth_token', '14b64df5559e692f11a85788e08038b34c4a64243fee9002d9de1d2ab32fcdd5', '[\"*\"]', NULL, NULL, '2025-07-04 23:20:59', '2025-07-04 23:20:59'),
+(27, 'App\\Models\\User', 2, 'auth_token', 'f393f84684e47ca16ba8b132050055622dda1285bf83e71419b934ec4147c411', '[\"*\"]', NULL, NULL, '2025-07-04 23:21:48', '2025-07-04 23:21:48'),
+(28, 'App\\Models\\User', 2, 'auth_token', 'ea708b48e87f72d382f5e4fc214cade90d9a28d9f3490e9b029b54cd7ab44249', '[\"*\"]', NULL, NULL, '2025-07-04 23:24:05', '2025-07-04 23:24:05'),
+(29, 'App\\Models\\User', 1, 'auth_token', 'beccfcde41ac1a744bf2ebd78deacaff878335bea4149946cbddb9c6e156b6e7', '[\"*\"]', NULL, NULL, '2025-07-04 23:24:28', '2025-07-04 23:24:28'),
+(30, 'App\\Models\\User', 2, 'auth_token', '940dd5e5755fd5adc12c71c6d7662d64dfdc948d5f3b69bcb17b6129239703c2', '[\"*\"]', NULL, NULL, '2025-07-04 23:26:07', '2025-07-04 23:26:07'),
+(31, 'App\\Models\\User', 2, 'auth_token', '9f2c4df5cfd63c7e68b891ea965e66ac26e13f744d48c9b9883b96b96ab437de', '[\"*\"]', NULL, NULL, '2025-07-04 23:27:16', '2025-07-04 23:27:16'),
+(32, 'App\\Models\\User', 2, 'auth_token', '5dce4a63d52cf499d7158e5eac5639e8814b07bf560ee62467faff548b70923a', '[\"*\"]', NULL, NULL, '2025-07-04 23:28:04', '2025-07-04 23:28:04'),
+(33, 'App\\Models\\User', 2, 'auth_token', '6a922743639c2f487f3b7d811600ad72e4e1fb4eb242e3f65611295a169f7afb', '[\"*\"]', NULL, NULL, '2025-07-04 23:28:15', '2025-07-04 23:28:15'),
+(34, 'App\\Models\\User', 2, 'auth_token', '6bb69c7e78868f44a77a157a26ed94bf78029ace727892ebf2695027de6ad268', '[\"*\"]', NULL, NULL, '2025-07-04 23:28:22', '2025-07-04 23:28:22'),
+(35, 'App\\Models\\User', 2, 'auth_token', '528f03157480666510eb70e024b8e2ef8e3afeddc1668b1b67e129217f9ba795', '[\"*\"]', NULL, NULL, '2025-07-04 23:28:50', '2025-07-04 23:28:50'),
+(36, 'App\\Models\\User', 2, 'user-token', '510c4d66e00bd48639b5f00c513dfb59c168e9f4c4eab29a5eaaced0b73f737b', '[\"*\"]', NULL, NULL, '2025-07-04 23:37:39', '2025-07-04 23:37:39'),
+(37, 'App\\Models\\User', 1, 'user-token', 'ef6649f88fd5f05ce934fe1f9bbffd808f3bbc1aea93cd92a07cb5beaf7eaf6e', '[\"*\"]', NULL, NULL, '2025-07-04 23:37:47', '2025-07-04 23:37:47'),
+(38, 'App\\Models\\User', 1, 'user-token', '229a9b78588fe736b71165638618aba3a78d4656ef15e12dc0149013c329aebd', '[\"*\"]', NULL, NULL, '2025-07-04 23:37:50', '2025-07-04 23:37:50'),
+(39, 'App\\Models\\User', 2, 'user-token', '36d0a8800fa02b83899ca7d5032d1f354558394b3f5e491006890549aee452f8', '[\"*\"]', NULL, NULL, '2025-07-04 23:44:12', '2025-07-04 23:44:12'),
+(40, 'App\\Models\\User', 2, 'user-token', '2517a1fa23ea1faed201759d698a2d650033e31527c8c68099f13d29fc70584c', '[\"*\"]', NULL, NULL, '2025-07-04 23:50:52', '2025-07-04 23:50:52');
 
 -- --------------------------------------------------------
 
@@ -257,6 +289,30 @@ INSERT INTO `rider_registration` (`id`, `first_name`, `last_name`, `phone_number
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `roles`
+--
+
+CREATE TABLE `roles` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `description` text DEFAULT NULL,
+  `status` enum('active','inactive') NOT NULL,
+  `permissions` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`permissions`)),
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `roles`
+--
+
+INSERT INTO `roles` (`id`, `name`, `description`, `status`, `permissions`, `created_at`, `updated_at`) VALUES
+(1, 'manager', 'ssdfasdfsdf', 'active', '[\"order\",\"rider\"]', '2025-07-05 05:40:25', '2025-07-05 05:40:25'),
+(2, 'hr', 'hr', 'active', '[\"order\",\"users\",\"rider\",\"addProduct\",\"category\"]', '2025-07-05 05:45:10', '2025-07-05 05:45:10');
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `users`
 --
 
@@ -264,7 +320,7 @@ CREATE TABLE `users` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `name` varchar(255) NOT NULL,
   `email` varchar(255) NOT NULL,
-  `role` enum('super admin','admin','manager','auditor') NOT NULL DEFAULT 'manager',
+  `role` varchar(50) NOT NULL,
   `email_verified_at` timestamp NULL DEFAULT NULL,
   `password` varchar(255) NOT NULL,
   `remember_token` varchar(100) DEFAULT NULL,
@@ -279,10 +335,9 @@ CREATE TABLE `users` (
 INSERT INTO `users` (`id`, `name`, `email`, `role`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`) VALUES
 (1, 'yash', 'ys0979727@gmail.com', 'super admin', NULL, '$2y$12$iUeJBJxyluPIvN98jRCjEOqAxpjJHFkxxOAmbfvTXC0qUBkYdBrKy', NULL, '2025-07-02 04:51:06', '2025-07-02 04:51:06'),
 (2, 'yashsharma', 'ys09797271@gmail.com', 'admin', NULL, '$2y$12$iUeJBJxyluPIvN98jRCjEOqAxpjJHFkxxOAmbfvTXC0qUBkYdBrKy', NULL, '2025-07-02 23:16:07', '2025-07-02 23:16:07'),
-(3, 'username', 'username@gmai.com', 'manager', NULL, '$2y$12$EsLoDAExBrD9eLoqwk48vevSISN4rz5UGYqA0omimPbwAuLpt2i7.', NULL, '2025-07-04 07:39:38', '2025-07-04 07:39:38'),
-(4, 'user2', 'user2@gmail.com', 'manager', NULL, '$2y$12$vUewKck5QyiaTpWeI4wENu0F/nc8pYpPpPOho0OEcqcIBveQPJkUi', NULL, '2025-07-04 07:41:33', '2025-07-04 07:41:33'),
-(5, 'user3', 'user3@gmail.com', 'manager', NULL, '$2y$12$7E7jE.ZUHLYhbKUYxufwseC/TR5QvdNPxj2esv2w9Y4Lhb7cDxYtu', NULL, '2025-07-04 07:42:38', '2025-07-04 07:42:38'),
-(6, 'user4', 'user4@gmail.com', 'manager', NULL, '$2y$12$Efu6UfkmNk3D.zPQrF1VJuulGlD7qpenWy5z41.aRQPEwzrZIKlBG', NULL, '2025-07-04 07:45:19', '2025-07-04 07:45:19');
+(11, 'hr', 'hr@gmail.com', 'hr', NULL, '$2y$12$FI5pER8GfNcN5g4cM3XQQu8yXJtMc0mdeaTfeIsWpEvLZInKYPyJi', NULL, '2025-07-05 04:26:20', '2025-07-05 04:26:20'),
+(12, 'nature', 'nature@gmail.com', 'sub admin', NULL, '$2y$12$OGuzjLsENsOYBJXDPKMTyO5pG7hgRZxtoUfQLwQTJDVWY8CFjKhey', NULL, '2025-07-05 05:04:40', '2025-07-05 05:04:40'),
+(13, 'manager', 'manager@gmail.com', 'manager', NULL, '$2y$12$/Jfmkhm35rf88L2t4q9ijO7G45XwhFIy.dyXFFAXQpdHAAx/9H03K', NULL, '2025-07-05 05:15:01', '2025-07-05 05:15:01');
 
 -- --------------------------------------------------------
 
@@ -307,7 +362,7 @@ CREATE TABLE `user_accounts` (
 --
 
 INSERT INTO `user_accounts` (`id`, `first_name`, `last_name`, `phone_number`, `password`, `referral_code`, `status`, `created_at`, `updated_at`) VALUES
-(1, 'Yash', 'Sharma', '7017026233', '$2y$12$z02lpUdPuXxciGLm6W.bPeA3dkt2uoPkZQZwzEvwRx0sf9fmrp1yq', 'REF123', 'inactive', '2025-07-03 03:59:31', '2025-07-03 03:59:31');
+(1, 'Yash', 'Sharma', '7017026233', '$2y$12$z02lpUdPuXxciGLm6W.bPeA3dkt2uoPkZQZwzEvwRx0sf9fmrp1yq', 'REF123', 'active', '2025-07-03 03:59:31', '2025-07-05 07:44:36');
 
 -- --------------------------------------------------------
 
@@ -365,7 +420,7 @@ CREATE TABLE `vendor_registration` (
 --
 
 INSERT INTO `vendor_registration` (`id`, `first_name`, `last_name`, `phone_number`, `password`, `shop_name`, `owner_name`, `shop_address`, `pin_code`, `fssai_license_number`, `food_license_number`, `pan_number`, `shop_photo`, `food_license_photo`, `created_at`, `updated_at`, `verification_status`, `status`) VALUES
-(1, 'Amit', 'sharm', '9876543200', '$2y$12$aBKt01ven/IuvKljqIFYOOJNY/VfTT/IvU6qdFHw2guA8LMxkW0S.', 'Fresh Mart', 'Ravi Sharma', '123 Main Street, Delhi', '110011', 'FSSAI1234567', 'FOODLIC890123', 'ABCDE1234FS', NULL, NULL, '2025-07-02 02:01:06', '2025-07-03 23:58:28', 'verify', 'active'),
+(1, 'Amit', 'sharm', '9876543200', '$2y$12$aBKt01ven/IuvKljqIFYOOJNY/VfTT/IvU6qdFHw2guA8LMxkW0S.', 'Fresh Mart', 'Ravi Sharma', '123 Main Street, Delhi', '110011', 'FSSAI1234567', 'FOODLIC890123', 'ABCDE1234FS', NULL, NULL, '2025-07-02 02:01:06', '2025-07-05 07:45:56', 'verify', 'inactive'),
 (4, 'yash', 'hello', '123456', '$2y$12$NhLbSc3UWhEiUCxlmX8VROPlmU7TMd9j15KoOCrhSNLwRIIDO5BqG', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2025-07-03 01:17:11', '2025-07-03 23:49:26', 'reject', 'inactive');
 
 --
@@ -435,6 +490,12 @@ ALTER TABLE `rider_registration`
   ADD UNIQUE KEY `rider_registration_email_unique` (`email`);
 
 --
+-- Indexes for table `roles`
+--
+ALTER TABLE `roles`
+  ADD PRIMARY KEY (`id`);
+
+--
 -- Indexes for table `users`
 --
 ALTER TABLE `users`
@@ -475,7 +536,7 @@ ALTER TABLE `banners`
 -- AUTO_INCREMENT for table `categories`
 --
 ALTER TABLE `categories`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `failed_jobs`
@@ -487,13 +548,13 @@ ALTER TABLE `failed_jobs`
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=31;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
 
 --
 -- AUTO_INCREMENT for table `personal_access_tokens`
 --
 ALTER TABLE `personal_access_tokens`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
 
 --
 -- AUTO_INCREMENT for table `products`
@@ -514,10 +575,16 @@ ALTER TABLE `rider_registration`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
+-- AUTO_INCREMENT for table `roles`
+--
+ALTER TABLE `roles`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT for table `user_accounts`

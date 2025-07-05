@@ -9,14 +9,25 @@ use App\Models\User_Accounts;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
 
+
 class UserApiController extends Controller
 {
     //
+//this is for users
+public function toggleStatus(Request $request)
+{
+    $user = User_Accounts::findOrFail($request->user_id);
 
+    $user->status = $user->status === 'active' ? 'inactive' : 'active';
+    $user->save();
+
+    return back()->with('success', 'User status updated.');
+}
 
 public function index()
-{
-    $users = User_Accounts::all();
+{   
+    $users = User_Accounts::paginate(6);
+   
     $totalUsers = $users->count();
 $activeUsers = User_Accounts::where('status', 'active')->count();
 $inactiveUsers = User_Accounts::where('status', 'inactive')->count();

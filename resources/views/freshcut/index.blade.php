@@ -3,74 +3,7 @@
   
     @section('content')
 
-        <div class="container-fluid">
-          <a class="navbar-brand fw-bold" href="#"
-            >Welcome <span class="text-warning">!</span></a
-          >
-          <div class="d-flex ms-auto" id="hoverDropdown">
-            <div class="dropdown">
-              <div
-                class="d-flex align-items-center gap-2 p-1"
-                type="button"
-                id="userDropdown"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-              >
-                <div class="online">
-                  <img
-                    src="./assets/images/profile-pic.png"
-                    alt="Admin"
-                    class="rounded-circle"
-                    width="40"
-                    height="40"
-                  />
-                </div>
-              </div>
-              <ul
-                class="dropdown-menu dropdown-menu-end"
-                aria-labelledby="userDropdown"
-                style="min-width: 250px"
-              >
-                <li class="d-flex align-items-center gap-2 px-3 py-2">
-                  <img
-                    src="./assets/images/profile-pic.png"
-                    alt="Admin"
-                    class="rounded-circle"
-                    width="35"
-                    height="35"
-                  />
-                  <div>
-                    <h6 class="mb-0">Adil Hussain</h6>
-                    <small class="text-muted">adil@example.com</small>
-                  </div>
-                </li>
-                <li><hr class="dropdown-divider" /></li>
-                <li>
-                  <span class="dropdown-item-text text-muted small"
-                    >adil@example.com</span
-                  >
-                </li>
-                <li><hr class="dropdown-divider" /></li>
-                <li>
-                  <a class="dropdown-item" href="#"
-                    ><i class="bi bi-gear me-2"></i>Settings</a
-                  >
-                </li>
-                <li>
-  <a class="dropdown-item text-danger" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-    <i class="bi bi-box-arrow-right me-2"></i>Logout
-  </a>
-
-  <form id="logout-form" action="/logout" method="POST" style="display: none;">
-    @csrf
-  </form>
-</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </nav>
-
+       
       <!--main-section-->
       <div class="p-4">
         <!-- Header Section -->

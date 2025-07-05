@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\API;
+use App\Models\Role;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -15,15 +16,42 @@ class UserController extends Controller
 
 
     
-  public function showall()
+   public function login(Request $request)
 {
-    $user = User::where('role', '!=', 'super admin')->get();
-    return view('freshcut.mangeadmin', compact('user')); // ✅ spelling fixed
+    $credentials = $request->only('email', 'password');
+
+    if (Auth::attempt($credentials)) {
+        $request->session()->regenerate();
+
+        return redirect()->intended('/'); // Redirect to intended page or '/'
+    }
+
+    return back()->withErrors([
+        'email' => 'Invalid email or password.',
+    ])->withInput();
 }
 
 
+public function logout(Request $request){
 
-    //for login
+ Auth::logout();
+$request->session()->invalidate();
+$request->session()->regenerateToken();
+return redirect('/login');
+
+    
+}
+
+
+ public function showall()
+{
+    $user = User::where('role', '!=', 'super admin')->get(); // ✅ Simple query
+$roles = Role::where('name', '!=', 'super admin')->get(['id', 'name', 'permissions']);
+return view('freshcut.mangeadmin', compact('user', 'roles'));
+
+}
+
+
     public function index()
     {
         if (!Auth::check()) {
@@ -39,13 +67,12 @@ class UserController extends Controller
     public function createUser(Request $request)
     {
         // Validate incoming data
-       $validator = Validator::make($request->all(), [
-        'name'     => 'required|string|max:255',
-        'email'    => 'required|string|email|max:255|unique:users',
-        'password' => 'required|string|min:6',
-        'role'     => 'nullable|in:super admin,admin,manager,auditor',
-]);
-
+        $validator = Validator::make($request->all(), [
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:6',
+            'role'=> 'required|string'
+        ]);
 
         if ($validator->fails()) {
             return response()->json([
@@ -60,14 +87,13 @@ class UserController extends Controller
             'name'     => $request->name,
             'email'    => $request->email,
             'password' => Hash::make($request->password),
+            'role' => $request->role,
         ]);
 
-    return response()->json([
-    'status'   => true,
-    'message'  => 'User created successfully',
-   
-    'redirect' => url('/mangeadmin')  // ✅ returns full URL like http://localhost:8000/mangeadmin
-]);
-
-}
+        return response()->json([
+            'status'  => true,
+            'message' => 'User created successfully',
+            'user'    => $user
+        ]);
+    }
 }
