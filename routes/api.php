@@ -10,6 +10,14 @@ use App\Http\Controllers\Rider\RiderApiController;
 use App\Http\Controllers\Rider\RiderBankController;
 use App\Http\Controllers\Category\API\CategoryController;
 use App\Http\Controllers\Banner\API\BannerController;
+use App\Http\Controllers\Products\API\ProdcutsApiController;
+
+
+//for create products api
+
+Route::post('/products', [ProductsApiController::class, 'store']);
+
+
 
 
 // for vendor login

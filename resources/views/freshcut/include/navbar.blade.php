@@ -69,11 +69,30 @@
       </nav>
 
 
+@php
+    // Get the first segment from the URL
+    $routeSegment = Request::segment(1);
+
+    // Define custom readable labels for each route
+    $labels = [
+        'users' => 'User',
+        'vendor' => 'Vendor',
+        'rider' => 'Rider',
+        'partner' => 'Partner',
+        'order' => 'Order',
+        'category' => 'Category',
+        'addproduct' => 'Product',
+        // add more as needed
+    ];
+
+    // Fallback to using the segment itself if no label is defined
+    $label = $labels[$routeSegment] ?? ucfirst($routeSegment);
+@endphp
 
     <div class="p-4">
         <!-- Header Section -->
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h4 fw-bold text-dark mb-0">User Details</h1>
+        <h1 class="h4 fw-bold text-dark mb-0">{{ $label }} Details</h1>
 
             <div class="d-flex col-md-3 justify-content-end">
                 <button class="btn mr-1 rounded-circle btn-icon me-2" style="color: var(--excel)" id="exportExcel"

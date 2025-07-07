@@ -14,6 +14,9 @@ use App\Http\Controllers\Category\API\CategoryController;
 use App\Http\Controllers\Banner\API\BannerController;
 use App\Http\Controllers\User\API\UserApiController;
 use App\Http\Controllers\Role\API\RoleApiController;
+
+use App\Http\Controllers\Products\API\ProdcutsApiController;
+
 use App\Models\VendorRegistration;
 
 // ------------------- AUTH ROUTES -------------------
@@ -39,7 +42,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/mangeadmin', [UserController::class, 'createUser'])->name('users.createUser');
 
     // Products
-    Route::get('/addproduct', fn() => view('freshcut.addProduct'))->middleware('permission:product');
+    // Route::get('/addproduct', fn() => view('freshcut.addProduct'))->middleware('permission:product');
+    Route::get('/addproduct', [ProdcutsApiController::class, 'index']);
+    Route::post('/addproduct',[ProdcutsApiController::class,'store'])->name('addproduct.store');
+    Route::put('/products/{id}/update', [ProdcutsApiController::class, 'update'])->name('products.update');
+    Route::delete('/products/{id}', [ProdcutsApiController::class, 'destroy'])->name('products.destroy');
+
 
     // Banners
     Route::get('/banner', [BannerController::class, 'index'])->name('banners')->middleware('permission:banner');

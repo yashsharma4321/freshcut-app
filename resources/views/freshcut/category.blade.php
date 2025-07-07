@@ -277,7 +277,7 @@
         </div>
 
         <!-- Pagination -->
-        <div class="d-flex justify-content-between align-items-center mt-4">
+        {{-- <div class="d-flex justify-content-between align-items-center mt-4">
             <div class="text-muted">
                 Page <strong>1</strong> of <strong>3</strong> — Showing
                 <strong>1–6</strong> of <strong>6</strong> entries
@@ -306,7 +306,46 @@
                 </ul>
             </nav>
         </div>
+    </div> --}}
+
+     <div class="d-flex justify-content-between align-items-center mt-4">
+    <div class="text-muted">
+        Page <strong>{{ $categories->currentPage() }}</strong> of <strong>{{ $categories->lastPage() }}</strong> —
+        Showing <strong>{{ $categories->firstItem() }}–{{ $categories->lastItem() }}</strong> of
+        <strong>{{ $categories->total() }}</strong> entries
     </div>
+
+    <nav aria-label="Page navigation">
+        <ul class="pagination mb-0 gap-1">
+            {{-- Previous Page Link --}}
+            <li class="page-item {{ $categories->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link px-3 rounded-pill"
+                    href="{{ $categories->previousPageUrl() ?? '#' }}"
+                    aria-label="Previous">
+                    <i class="bi bi-arrow-left-circle-fill me-1"></i> Prev
+                </a>
+            </li>
+
+            {{-- Page Number Links --}}
+            @for ($page = 1; $page <= $categories->lastPage(); $page++)
+                <li class="page-item {{ $page == $categories->currentPage() ? 'active' : '' }}">
+                    <a class="page-link px-3 rounded-pill"
+                        href="{{ $categories->url($page) }}">{{ $page }}</a>
+                </li>
+            @endfor
+
+            {{-- Next Page Link --}}
+            <li class="page-item {{ !$categories->hasMorePages() ? 'disabled' : '' }}">
+                <a class="page-link px-3 rounded-pill"
+                    href="{{ $categories->nextPageUrl() ?? '#' }}"
+                    aria-label="Next">
+                    Next <i class="bi bi-arrow-right-circle-fill ms-1"></i>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
     </main>
 
     <!-- Edit Modal-->
@@ -424,55 +463,58 @@
 @endsection
 
 @section('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const nameInput = document.getElementById('searchFilter'); // Category search
+        const categoryInput = document.getElementById('searchFilter1'); // Another input filter
+        const statusSelect = document.getElementById('filterService'); // Status dropdown
+        const minDateInput = document.getElementById('minDate'); // From date
+        const maxDateInput = document.getElementById('maxDate'); // To date
+        const resetButton = document.getElementById('resetDateFilter'); // Reset button
+        const tableRows = document.querySelectorAll('table tbody tr'); // Table rows
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const nameInput = document.getElementById('searchFilter'); // Category search
-            const statusSelect = document.getElementById('filterService'); // Status dropdown
-            const minDateInput = document.getElementById('minDate'); // From date
-            const maxDateInput = document.getElementById('maxDate'); // To date
-            const resetButton = document.getElementById('resetDateFilter'); // Reset button
-            const tableRows = document.querySelectorAll('table tbody tr'); // Table rows
+        function filterTable() {
+            const nameVal = nameInput.value.toLowerCase().trim();
+            const categoryVal = categoryInput.value.toLowerCase().trim();
+            const statusVal = statusSelect.value.trim().toLowerCase();
+            const minDate = new Date(minDateInput.value);
+            const maxDate = new Date(maxDateInput.value);
 
-            function filterTable() {
-                const nameVal = nameInput.value.toLowerCase();
-                const statusVal = statusSelect.value.trim().toLowerCase();
-                const minDate = new Date(minDateInput.value);
-                const maxDate = new Date(maxDateInput.value);
+            tableRows.forEach(row => {
+                const regDateText = row.children[1]?.innerText.trim(); // Joined date
+                const categoryText = row.children[2]?.innerText.toLowerCase().trim(); // Category name
+                const statusText = row.querySelector('.vendor-status-text')?.innerText.toLowerCase().trim() || '';
+                const regDate = new Date(regDateText.split('\n')[0]);
 
-                tableRows.forEach(row => {
-                    const regDateText = row.children[1]?.innerText.trim(); // Date column
-                    const categoryText = row.children[2]?.innerText.toLowerCase(); // Category name
-                    const statusSpan = row.querySelector('.vendor-status-text');
-                    const statusText = statusSpan?.innerText.trim().toLowerCase(); // Hidden status
+                let match = true;
 
-                    const regDate = new Date(regDateText.split('\n')[0]);
+                if (nameVal && !categoryText.includes(nameVal)) match = false;
+                if (categoryVal && !categoryText.includes(categoryVal)) match = false;
+                if (statusVal && statusText !== statusVal) match = false;
+                if (minDateInput.value && regDate < minDate) match = false;
+                if (maxDateInput.value && regDate > maxDate) match = false;
 
-                    let match = true;
-
-                    if (nameVal && !categoryText.includes(nameVal)) match = false;
-                    if (statusVal && statusText !== statusVal) match = false;
-                    if (minDateInput.value && regDate < minDate) match = false;
-                    if (maxDateInput.value && regDate > maxDate) match = false;
-
-                    row.style.display = match ? '' : 'none';
-                });
-            }
-
-            nameInput.addEventListener('input', filterTable);
-            statusSelect.addEventListener('change', filterTable);
-            minDateInput.addEventListener('change', filterTable);
-            maxDateInput.addEventListener('change', filterTable);
-
-            resetButton.addEventListener('click', () => {
-                nameInput.value = '';
-                statusSelect.value = '';
-                minDateInput.value = '';
-                maxDateInput.value = '';
-                filterTable();
+                row.style.display = match ? '' : 'none';
             });
+        }
+
+        nameInput.addEventListener('input', filterTable);
+        categoryInput.addEventListener('input', filterTable);
+        statusSelect.addEventListener('change', filterTable);
+        minDateInput.addEventListener('change', filterTable);
+        maxDateInput.addEventListener('change', filterTable);
+
+        resetButton.addEventListener('click', () => {
+            nameInput.value = '';
+            categoryInput.value = '';
+            statusSelect.value = '';
+            minDateInput.value = '';
+            maxDateInput.value = '';
+            filterTable();
         });
-    </script>
+    });
+</script>
+
 
 
 

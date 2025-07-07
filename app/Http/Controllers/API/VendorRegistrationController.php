@@ -15,10 +15,11 @@ class VendorRegistrationController extends Controller
      */
   public function index()
 {
-    $vendors = VendorRegistration::with('vendorBankDetail')->get();
+    $vendors = VendorRegistration::with('vendorBankDetail')->paginate(10); // or any number per page
 
-return view('freshcut.partner', compact('vendors'));
+    return view('freshcut.partner', compact('vendors'));
 }
+
 
 
 public function updateStatus(Request $request)

@@ -13,7 +13,7 @@ class CategoryController extends Controller
 
      public function index()
 {
-    $categories = Category::get();  // corrected model and variable name
+    $categories = Category::paginate(5);  // corrected model and variable name
 
     return view('freshcut.category', compact('categories'));  // match the variable name
 }

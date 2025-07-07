@@ -26,7 +26,7 @@ public function toggleStatus(Request $request)
 
 public function index()
 {   
-    $users = User_Accounts::paginate(6);
+    $users = User_Accounts::paginate(5);
    
     $totalUsers = $users->count();
 $activeUsers = User_Accounts::where('status', 'active')->count();

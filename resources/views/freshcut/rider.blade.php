@@ -122,7 +122,7 @@
                     placeholder="Search" />
             </div>
             <div class="col-md-2">
-                <input type="text" id="searchFilter" class="form-control form-control-sm rounded-pill"
+                <input type="text" id="searchFilter1" class="form-control form-control-sm rounded-pill"
                     style="
                 width: 100%;
                 border-radius: 12px;
@@ -143,7 +143,7 @@
               ">
                     <option value="">Status</option>
                     <option value="active">Active</option>
-                    <option value="Deactive">Deactive</option>
+                    <option value="inactive">Deactive</option>
                 </select>
             </div>
 
@@ -213,6 +213,9 @@
                                         <span class="badge bg-{{ $user->status === 'active' ? 'success' : 'danger' }}">
                                             {{ ucfirst($user->status) }}
                                         </span>
+
+                                    <span class="d-none user-status-text">{{ strtolower($user->status) }}</span>
+
                                     </td>
 
                                     <td class="availability">
@@ -302,35 +305,43 @@
 
         <!-- Pagination -->
         <div class="d-flex justify-content-between align-items-center mt-4">
-            <div class="text-muted">
-                Page <strong>1</strong> of <strong>3</strong> — Showing
-                <strong>1–6</strong> of <strong>6</strong> entries
-            </div>
-            <nav aria-label="Page navigation">
-                <ul class="pagination mb-0 gap-1">
-                    <li class="page-item disabled">
-                        <a class="page-link px-3 rounded-pill" href="#" aria-label="Previous">
-                            <i class="bi bi-arrow-left-circle-fill me-1"></i> Prev
-                        </a>
-                    </li>
-                    <li class="page-item active">
-                        <a class="page-link px-3 rounded-pill" href="#">1</a>
-                    </li>
-                    <li class="page-item">
-                        <a class="page-link px-3 rounded-pill" href="#">2</a>
-                    </li>
-                    <li class="page-item">
-                        <a class="page-link px-3 rounded-pill" href="#">3</a>
-                    </li>
-                    <li class="page-item">
-                        <a class="page-link px-3 rounded-pill" href="#" aria-label="Next">
-                            Next <i class="bi bi-arrow-right-circle-fill ms-1"></i>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
-        </div>
+    <div class="text-muted">
+        Page <strong>{{ $rider->currentPage() }}</strong> of <strong>{{ $rider->lastPage() }}</strong> —
+        Showing <strong>{{ $rider->firstItem() }}–{{ $rider->lastItem() }}</strong> of
+        <strong>{{ $rider->total() }}</strong> entries
     </div>
+
+    <nav aria-label="Page navigation">
+        <ul class="pagination mb-0 gap-1">
+            {{-- Previous Page Link --}}
+            <li class="page-item {{ $rider->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link px-3 rounded-pill"
+                    href="{{ $rider->previousPageUrl() ?? '#' }}"
+                    aria-label="Previous">
+                    <i class="bi bi-arrow-left-circle-fill me-1"></i> Prev
+                </a>
+            </li>
+
+            {{-- Page Number Links --}}
+            @for ($page = 1; $page <= $rider->lastPage(); $page++)
+                <li class="page-item {{ $page == $rider->currentPage() ? 'active' : '' }}">
+                    <a class="page-link px-3 rounded-pill"
+                        href="{{ $rider->url($page) }}">{{ $page }}</a>
+                </li>
+            @endfor
+
+            {{-- Next Page Link --}}
+            <li class="page-item {{ !$rider->hasMorePages() ? 'disabled' : '' }}">
+                <a class="page-link px-3 rounded-pill"
+                    href="{{ $rider->nextPageUrl() ?? '#' }}"
+                    aria-label="Next">
+                    Next <i class="bi bi-arrow-right-circle-fill ms-1"></i>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
     </main>
 
     <!--view details-->
@@ -603,5 +614,65 @@
 @endsection
 
 @section('scripts')
+
+<script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const nameInput = document.getElementById('searchFilter'); // Name/ID Search
+            const phoneInput = document.getElementById('searchFilter1'); // Mobile No.
+            const statusSelect = document.getElementById('filterService'); // Status dropdown
+            const minDateInput = document.getElementById('minDate'); // From Date
+            const maxDateInput = document.getElementById('maxDate'); // To Date
+            const resetButton = document.getElementById('resetDateFilter'); // Reset button
+
+            const tableRows = document.querySelectorAll('table tbody tr'); // All table rows
+
+            function filterTable() {
+                const nameVal = nameInput.value.toLowerCase().trim();
+                const phoneVal = phoneInput.value.toLowerCase().trim();
+                const statusVal = statusSelect.value.toLowerCase().trim();
+                console.log(statusVal);
+                const minDate = new Date(minDateInput.value);
+                const maxDate = new Date(maxDateInput.value);
+
+                tableRows.forEach(row => {
+                    const regDateText = row.children[7]?.innerText.trim(); // Date is in second column
+                    const nameIDText = row.children[1]?.innerText.toLowerCase().trim(); // Third column
+                    const phoneText = row.children[2]?.innerText.toLowerCase().trim(); // Fourth column
+                    const statusText = row.querySelector('.user-status-text')?.innerText.toLowerCase()
+                        .trim() || '';
+
+                    let regDate = new Date(regDateText?.split('\n')[0]); // Extract date only
+
+                    let match = true;
+
+                    // Filters
+                    if (nameVal && !nameIDText.includes(nameVal)) match = false;
+                    if (phoneVal && !phoneText.includes(phoneVal)) match = false;
+                    if (statusVal && statusText !== statusVal) match = false;
+                    if (minDateInput.value && regDate < minDate) match = false;
+                    if (maxDateInput.value && regDate > maxDate) match = false;
+
+                    row.style.display = match ? '' : 'none';
+                });
+            }
+
+            // Event listeners
+            nameInput.addEventListener('input', filterTable);
+            phoneInput.addEventListener('input', filterTable);
+            statusSelect.addEventListener('change', filterTable);
+            minDateInput.addEventListener('change', filterTable);
+            maxDateInput.addEventListener('change', filterTable);
+
+            resetButton.addEventListener('click', () => {
+                nameInput.value = '';
+                phoneInput.value = '';
+                statusSelect.value = '';
+                minDateInput.value = '';
+                maxDateInput.value = '';
+                filterTable();
+            });
+        });
+    </script>
+
 
 @endsection

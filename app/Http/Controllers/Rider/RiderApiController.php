@@ -12,12 +12,12 @@ class RiderApiController extends Controller
 {
 
 
-     public function index()
+    public function index()
 {
-    $rider = RiderRegistration::with('riderBankDetail')->get();
-
-return view('freshcut.rider', compact('rider'));
+    $rider = RiderRegistration::with('riderBankDetail')->paginate(5); // 10 per page
+    return view('freshcut.rider', compact('rider'));
 }
+
 
 public function login(Request $request)
 {

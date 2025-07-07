@@ -287,36 +287,44 @@
         </div>
 
         <!-- Pagination -->
-        <div class="d-flex justify-content-between align-items-center mt-4">
-            <div class="text-muted">
-                Page <strong>1</strong> of <strong>3</strong> — Showing
-                <strong>1–6</strong> of <strong>6</strong> entries
-            </div>
-            <nav aria-label="Page navigation">
-                <ul class="pagination mb-0 gap-1">
-                    <li class="page-item disabled">
-                        <a class="page-link px-3 rounded-pill" href="#" aria-label="Previous">
-                            <i class="bi bi-arrow-left-circle-fill me-1"></i> Prev
-                        </a>
-                    </li>
-                    <li class="page-item active">
-                        <a class="page-link px-3 rounded-pill" href="#">1</a>
-                    </li>
-                    <li class="page-item">
-                        <a class="page-link px-3 rounded-pill" href="#">2</a>
-                    </li>
-                    <li class="page-item">
-                        <a class="page-link px-3 rounded-pill" href="#">3</a>
-                    </li>
-                    <li class="page-item">
-                        <a class="page-link px-3 rounded-pill" href="#" aria-label="Next">
-                            Next <i class="bi bi-arrow-right-circle-fill ms-1"></i>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
-        </div>
+       <div class="d-flex justify-content-between align-items-center mt-4">
+    <div class="text-muted">
+        Page <strong>{{ $vendors->currentPage() }}</strong> of <strong>{{ $vendors->lastPage() }}</strong> —
+        Showing <strong>{{ $vendors->firstItem() }}–{{ $vendors->lastItem() }}</strong> of
+        <strong>{{ $vendors->total() }}</strong> entries
     </div>
+
+    <nav aria-label="Page navigation">
+        <ul class="pagination mb-0 gap-1">
+            {{-- Previous Page Link --}}
+            <li class="page-item {{ $vendors->onFirstPage() ? 'disabled' : '' }}">
+                <a class="page-link px-3 rounded-pill"
+                   href="{{ $vendors->previousPageUrl() ?? '#' }}"
+                   aria-label="Previous">
+                    <i class="bi bi-arrow-left-circle-fill me-1"></i> Prev
+                </a>
+            </li>
+
+            {{-- Page Number Links --}}
+            @for ($page = 1; $page <= $vendors->lastPage(); $page++)
+                <li class="page-item {{ $page == $vendors->currentPage() ? 'active' : '' }}">
+                    <a class="page-link px-3 rounded-pill"
+                       href="{{ $vendors->url($page) }}">{{ $page }}</a>
+                </li>
+            @endfor
+
+            {{-- Next Page Link --}}
+            <li class="page-item {{ !$vendors->hasMorePages() ? 'disabled' : '' }}">
+                <a class="page-link px-3 rounded-pill"
+                   href="{{ $vendors->nextPageUrl() ?? '#' }}"
+                   aria-label="Next">
+                    Next <i class="bi bi-arrow-right-circle-fill ms-1"></i>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
     </main>
 
     <!--view details-->
