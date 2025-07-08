@@ -7,12 +7,97 @@ use Illuminate\Http\Request;
 use App\Models\VendorRegistration;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
+use App\Models\Order;
+use App\Models\RiderRegistration;
 
 class VendorRegistrationController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
+
+ public function acceptOrder($orderId)
+{
+    $vendor = auth()->user();
+    if (!$vendor) {
+        return response()->json(['error' => 'Unauthorized'], 401);
+    }
+
+    $order = Order::where('id', $orderId)
+        ->where('vendor_id', $vendor->id)
+        ->first();
+
+    if (!$order) {
+        return response()->json(['error' => 'Order not found or unauthorized'], 404);
+    }
+
+    $order->status = 'accepted';
+    $order->save();
+    $order = Order::where('id', $orderId)
+        ->where('vendor_id', $vendor->id)
+        ->first();
+    // ✅ Use vendor's shop coordinates
+    $latitude = $vendor->latitude;
+    $longitude = $vendor->longitude;
+
+    // ✅ Find nearest available rider within 4 KM of vendor
+    // Dump and die BEFORE the query
+
+$nearestRider = DB::table('rider_registration')
+    ->select('id', 'latitude', 'longitude')
+    ->selectRaw(
+        "(6371 * acos(cos(radians(?)) * cos(radians(latitude)) * cos(radians(longitude) - radians(?)) + sin(radians(?)) * sin(radians(latitude)))) AS distance",
+        [$latitude, $longitude, $latitude]
+    )
+    ->where('status', 'active')
+    ->where('availability', 'available')
+    ->whereNotNull('latitude')
+    ->whereNotNull('longitude')
+    ->having('distance', '<=',40)
+
+    ->orderBy('distance')
+    ->first();
+
+         // Check karo yeh values proper hain
+
+    if (!$nearestRider) {
+        return response()->json(['message' => 'No available rider found nearby'], 404);
+    }
+
+    // ✅ Assign rider to order
+    $order->rider_id = $nearestRider->id;
+    $order->save();
+
+    // ✅ Mark rider as unavailable
+    \App\Models\RiderRegistration::where('id', $nearestRider->id)->update([
+        'availability' => 'unavailable'
+    ]);
+
+    return response()->json([
+        'message' => 'Order accepted and rider assigned successfully',
+        'order_id' => $order->id,
+        'rider_id' => $nearestRider->id
+    ]);
+}
+
+     // show orders
+
+public function showorders()
+{
+    $vendor = auth()->user(); // Get the authenticated vendor
+
+    if (!$vendor) {
+        return response()->json(['error' => 'Unauthorized'], 401);
+    }
+
+    // Just fetch and return the orders
+    $orders = $vendor->orders; // uses the orders() relation
+
+    return response()->json($orders);
+}
+
+
   public function index()
 {
     $vendors = VendorRegistration::with('vendorBankDetail')->paginate(10); // or any number per page
@@ -20,7 +105,38 @@ class VendorRegistrationController extends Controller
     return view('freshcut.partner', compact('vendors'));
 }
 
+public function updateLocation(Request $request)
+{
+    $validator = Validator::make($request->all(), [
+        'latitude' => 'required|numeric',
+        'longitude' => 'required|numeric',
+    ]);
 
+    if ($validator->fails()) {
+        return response()->json([
+            'error' => 'Validation failed',
+            'messages' => $validator->errors()
+        ], 422);
+    }
+
+    $vendor = auth()->user();
+
+    if (!$vendor) {
+        return response()->json(['error' => 'Unauthorized'], 401);
+    }
+
+    $vendor->latitude = $request->latitude;
+    $vendor->longitude = $request->longitude;
+    $vendor->save();
+
+    return response()->json([
+        'message' => 'Vendor location updated successfully',
+        'data' => [
+            'latitude' => $vendor->latitude,
+            'longitude' => $vendor->longitude,
+        ]
+    ]);
+}
 
 public function updateStatus(Request $request)
 {

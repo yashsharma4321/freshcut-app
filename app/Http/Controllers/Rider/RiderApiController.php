@@ -40,6 +40,27 @@ public function login(Request $request)
         'vendor' => $vendor,
     ]);
 }
+
+
+public function updateLocation(Request $request)
+{
+    $request->validate([
+        'latitude' => 'required|numeric',
+        'longitude' => 'required|numeric',
+        'availability' => 'required|in:available,unavailable'
+    ]);
+
+    $rider = auth()->user(); // assuming rider uses sanctum
+    $rider->update([
+        'latitude' => $request->latitude,
+        'longitude' => $request->longitude,
+        'availability' => $request->availability
+    ]);
+
+    return response()->json(['message' => 'Location updated successfully']);
+}
+
+
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [

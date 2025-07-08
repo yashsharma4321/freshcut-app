@@ -30,6 +30,7 @@ class RiderRegistration extends Model
         'orders_delivered',
         'status',
         'availability',
+        'latitude', 'longitude',
     ];
 
     protected $hidden = [

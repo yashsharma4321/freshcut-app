@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Category\API;
 
+use App\Models\Products;
 use App\Models\Category;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -11,11 +12,32 @@ class CategoryController extends Controller
 {
     //
 
-     public function index()
+    public function index()
 {
-    $categories = Category::paginate(5);  // corrected model and variable name
+    // Paginated categories for the view
+    $categories = Category::paginate(5); 
 
-    return view('freshcut.category', compact('categories'));  // match the variable name
+    // Categories that have at least 1 product
+    $categorycount = Category::withCount('products')
+        ->having('products_count', '>', 0)
+        ->count();
+
+    // Total number of categories
+    $totalCategories = Category::count();
+
+    // Total number of products
+    $totalProducts = \App\Models\Products::count();
+
+    // Inactive categories
+    $inactiveCategories = Category::where('status', 'inactive')->count();
+
+    return view('freshcut.category', compact(
+        'categories',
+        'categorycount',
+        'totalCategories',
+        'totalProducts',
+        'inactiveCategories'
+    ));
 }
 
 //store category

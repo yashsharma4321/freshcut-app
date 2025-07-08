@@ -24,7 +24,7 @@
                                         Top Categories
                                     </div>
                                 </span>
-                                <h2 class="mb-0">6</h2>
+                                <h2 class="mb-0">{{ $categorycount}}</h2>
                             </div>
                         </div>
                     </div>
@@ -49,7 +49,7 @@
                                         Total Products
                                     </div>
                                 </span>
-                                <h2 class="mb-0">6</h2>
+                                <h2 class="mb-0">{{$totalProducts}}</h2>
                             </div>
                         </div>
                     </div>
@@ -74,7 +74,7 @@
                                         Total Category
                                     </div>
                                 </span>
-                                <h2 class="mb-0">0</h2>
+                                <h2 class="mb-0">{{$totalCategories}}</h2>
                             </div>
                         </div>
                     </div>
@@ -99,7 +99,7 @@
                                         Inactive Categories
                                     </div>
                                 </span>
-                                <h2 class="mb-0">5</h2>
+                                <h2 class="mb-0">{{$inactiveCategories}}</h2>
                             </div>
                         </div>
                     </div>

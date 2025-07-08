@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Jul 07, 2025 at 03:35 PM
+-- Generation Time: Jul 08, 2025 at 03:24 PM
 -- Server version: 10.4.28-MariaDB
 -- PHP Version: 8.2.4
 
@@ -133,7 +133,137 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (33, '2025_07_07_080431_create_products_table', 21),
 (34, '2025_07_07_105033_add_piece_to_products_table', 22),
 (35, '2025_07_07_115728_add_status_to_products_table', 23),
-(36, '2025_07_07_115958_add_product_code_to_products_table', 24);
+(36, '2025_07_07_115958_add_product_code_to_products_table', 24),
+(37, '2025_07_08_054816_create_orders_table', 25),
+(38, '2025_07_08_054852_create_order_items_table', 26),
+(39, '2025_07_08_073618_fix_orders_user_foreign_key', 27),
+(40, '2025_07_08_075754_add_location_to_orders_table', 28),
+(41, '2025_07_08_082301_add_location_to_rider_registration_table', 29),
+(42, '2025_07_08_091552_add_lat_long_to_orders_table', 30),
+(43, '2025_07_08_091911_add_rider_id_to_orders_table', 31),
+(44, '2025_07_08_094553_add_lat_long_to_vendor_registration_table', 32),
+(45, '2025_07_08_095935_add_availability_to_vendor_registration_table', 33),
+(46, '2025_07_08_101009_add_vendor_id_to_orders_table', 34),
+(47, '2025_07_08_104607_add_order_columns_to_vendor_registration_table', 35);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `orders`
+--
+
+CREATE TABLE `orders` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` bigint(20) UNSIGNED NOT NULL,
+  `vendor_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `rider_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `total_amount` decimal(10,2) NOT NULL,
+  `status` varchar(255) NOT NULL DEFAULT 'pending',
+  `location` varchar(255) DEFAULT NULL,
+  `latitude` decimal(10,7) DEFAULT NULL,
+  `longitude` decimal(10,7) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `orders`
+--
+
+INSERT INTO `orders` (`id`, `user_id`, `vendor_id`, `rider_id`, `total_amount`, `status`, `location`, `latitude`, `longitude`, `created_at`, `updated_at`) VALUES
+(1, 1, NULL, NULL, 44.00, 'pending', NULL, NULL, NULL, '2025-07-08 00:37:15', '2025-07-08 00:37:15'),
+(2, 1, NULL, NULL, 44.00, 'pending', NULL, NULL, NULL, '2025-07-08 00:39:27', '2025-07-08 00:39:27'),
+(3, 1, NULL, NULL, 44.00, 'pending', NULL, NULL, NULL, '2025-07-08 00:45:01', '2025-07-08 00:45:01'),
+(4, 1, NULL, NULL, 44.00, 'pending', NULL, NULL, NULL, '2025-07-08 01:56:55', '2025-07-08 01:56:55'),
+(5, 1, NULL, NULL, 44.00, 'pending', NULL, NULL, NULL, '2025-07-08 01:59:09', '2025-07-08 01:59:09'),
+(6, 1, NULL, NULL, 44.00, 'pending', NULL, NULL, NULL, '2025-07-08 01:59:38', '2025-07-08 01:59:38'),
+(8, 1, NULL, NULL, 44.00, 'pending', NULL, NULL, NULL, '2025-07-08 02:02:35', '2025-07-08 02:02:35'),
+(10, 2, NULL, NULL, 44.00, 'pending', NULL, NULL, NULL, '2025-07-08 02:03:32', '2025-07-08 02:03:32'),
+(12, 3, NULL, NULL, 44.00, 'pending', NULL, NULL, NULL, '2025-07-08 02:07:17', '2025-07-08 02:07:17'),
+(13, 3, NULL, NULL, 110.00, 'pending', NULL, NULL, NULL, '2025-07-08 02:14:19', '2025-07-08 02:14:19'),
+(14, 3, NULL, NULL, 66.00, 'pending', 'Mumbai, Maharashtra', NULL, NULL, '2025-07-08 02:33:18', '2025-07-08 02:33:18'),
+(15, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 03:55:07', '2025-07-08 03:55:07'),
+(16, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:03:43', '2025-07-08 04:03:43'),
+(17, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:09:22', '2025-07-08 04:09:22'),
+(18, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:09:46', '2025-07-08 04:09:46'),
+(19, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:27:41', '2025-07-08 04:27:41'),
+(20, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:30:35', '2025-07-08 04:30:35'),
+(21, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:32:40', '2025-07-08 04:32:40'),
+(22, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:38:05', '2025-07-08 04:38:05'),
+(23, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:41:29', '2025-07-08 04:41:29'),
+(24, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:42:26', '2025-07-08 04:42:26'),
+(25, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:44:28', '2025-07-08 04:44:28'),
+(26, 3, 1, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:46:01', '2025-07-08 04:46:01'),
+(27, 3, 1, NULL, 66.00, 'accepted', 'Sector 62, Noida', 28.6139000, NULL, '2025-07-08 04:47:29', '2025-07-08 06:09:13'),
+(28, 3, 1, 1, 66.00, 'accepted', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-08 04:47:46', '2025-07-08 06:17:11'),
+(29, 3, 1, 1, 66.00, 'accepted', 'Sector 62, Noida', 28.6270000, 77.3670000, '2025-07-08 05:43:43', '2025-07-08 06:37:25'),
+(30, 3, 1, 1, 66.00, 'accepted', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-08 07:26:06', '2025-07-08 07:29:58');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `order_items`
+--
+
+CREATE TABLE `order_items` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `order_id` bigint(20) UNSIGNED NOT NULL,
+  `product_id` bigint(20) UNSIGNED NOT NULL,
+  `quantity` int(11) NOT NULL,
+  `price` decimal(10,2) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `order_items`
+--
+
+INSERT INTO `order_items` (`id`, `order_id`, `product_id`, `quantity`, `price`, `created_at`, `updated_at`) VALUES
+(1, 1, 10, 2, 22.00, '2025-07-08 00:37:15', '2025-07-08 00:37:15'),
+(2, 2, 10, 2, 22.00, '2025-07-08 00:39:27', '2025-07-08 00:39:27'),
+(3, 3, 10, 2, 22.00, '2025-07-08 00:45:01', '2025-07-08 00:45:01'),
+(4, 4, 10, 2, 22.00, '2025-07-08 01:56:55', '2025-07-08 01:56:55'),
+(5, 5, 10, 2, 22.00, '2025-07-08 01:59:09', '2025-07-08 01:59:09'),
+(6, 6, 10, 2, 22.00, '2025-07-08 01:59:38', '2025-07-08 01:59:38'),
+(7, 8, 10, 2, 22.00, '2025-07-08 02:02:35', '2025-07-08 02:02:35'),
+(8, 10, 10, 2, 22.00, '2025-07-08 02:03:32', '2025-07-08 02:03:32'),
+(9, 12, 10, 2, 22.00, '2025-07-08 02:07:17', '2025-07-08 02:07:17'),
+(10, 13, 10, 5, 22.00, '2025-07-08 02:14:19', '2025-07-08 02:14:19'),
+(11, 14, 10, 2, 22.00, '2025-07-08 02:33:18', '2025-07-08 02:33:18'),
+(12, 14, 12, 1, 22.00, '2025-07-08 02:33:18', '2025-07-08 02:33:18'),
+(13, 15, 10, 2, 22.00, '2025-07-08 03:55:07', '2025-07-08 03:55:07'),
+(14, 15, 12, 1, 22.00, '2025-07-08 03:55:07', '2025-07-08 03:55:07'),
+(15, 16, 10, 2, 22.00, '2025-07-08 04:03:43', '2025-07-08 04:03:43'),
+(16, 16, 12, 1, 22.00, '2025-07-08 04:03:43', '2025-07-08 04:03:43'),
+(17, 17, 10, 2, 22.00, '2025-07-08 04:09:22', '2025-07-08 04:09:22'),
+(18, 17, 12, 1, 22.00, '2025-07-08 04:09:22', '2025-07-08 04:09:22'),
+(19, 18, 10, 2, 22.00, '2025-07-08 04:09:46', '2025-07-08 04:09:46'),
+(20, 18, 12, 1, 22.00, '2025-07-08 04:09:46', '2025-07-08 04:09:46'),
+(21, 19, 10, 2, 22.00, '2025-07-08 04:27:41', '2025-07-08 04:27:41'),
+(22, 19, 12, 1, 22.00, '2025-07-08 04:27:41', '2025-07-08 04:27:41'),
+(23, 20, 10, 2, 22.00, '2025-07-08 04:30:35', '2025-07-08 04:30:35'),
+(24, 20, 12, 1, 22.00, '2025-07-08 04:30:35', '2025-07-08 04:30:35'),
+(25, 21, 10, 2, 22.00, '2025-07-08 04:32:40', '2025-07-08 04:32:40'),
+(26, 21, 12, 1, 22.00, '2025-07-08 04:32:40', '2025-07-08 04:32:40'),
+(27, 22, 10, 2, 22.00, '2025-07-08 04:38:05', '2025-07-08 04:38:05'),
+(28, 22, 12, 1, 22.00, '2025-07-08 04:38:05', '2025-07-08 04:38:05'),
+(29, 23, 10, 2, 22.00, '2025-07-08 04:41:29', '2025-07-08 04:41:29'),
+(30, 23, 12, 1, 22.00, '2025-07-08 04:41:29', '2025-07-08 04:41:29'),
+(31, 24, 10, 2, 22.00, '2025-07-08 04:42:26', '2025-07-08 04:42:26'),
+(32, 24, 12, 1, 22.00, '2025-07-08 04:42:26', '2025-07-08 04:42:26'),
+(33, 25, 10, 2, 22.00, '2025-07-08 04:44:28', '2025-07-08 04:44:28'),
+(34, 25, 12, 1, 22.00, '2025-07-08 04:44:28', '2025-07-08 04:44:28'),
+(35, 26, 10, 2, 22.00, '2025-07-08 04:46:01', '2025-07-08 04:46:01'),
+(36, 26, 12, 1, 22.00, '2025-07-08 04:46:01', '2025-07-08 04:46:01'),
+(37, 27, 10, 2, 22.00, '2025-07-08 04:47:29', '2025-07-08 04:47:29'),
+(38, 27, 12, 1, 22.00, '2025-07-08 04:47:29', '2025-07-08 04:47:29'),
+(39, 28, 10, 2, 22.00, '2025-07-08 04:47:46', '2025-07-08 04:47:46'),
+(40, 28, 12, 1, 22.00, '2025-07-08 04:47:46', '2025-07-08 04:47:46'),
+(41, 29, 10, 2, 22.00, '2025-07-08 05:43:43', '2025-07-08 05:43:43'),
+(42, 29, 12, 1, 22.00, '2025-07-08 05:43:43', '2025-07-08 05:43:43'),
+(43, 30, 10, 2, 22.00, '2025-07-08 07:26:06', '2025-07-08 07:26:06'),
+(44, 30, 12, 1, 22.00, '2025-07-08 07:26:06', '2025-07-08 07:26:06');
 
 -- --------------------------------------------------------
 
@@ -209,7 +339,22 @@ INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `n
 (38, 'App\\Models\\User', 1, 'user-token', '229a9b78588fe736b71165638618aba3a78d4656ef15e12dc0149013c329aebd', '[\"*\"]', NULL, NULL, '2025-07-04 23:37:50', '2025-07-04 23:37:50'),
 (39, 'App\\Models\\User', 2, 'user-token', '36d0a8800fa02b83899ca7d5032d1f354558394b3f5e491006890549aee452f8', '[\"*\"]', NULL, NULL, '2025-07-04 23:44:12', '2025-07-04 23:44:12'),
 (40, 'App\\Models\\User', 2, 'user-token', '2517a1fa23ea1faed201759d698a2d650033e31527c8c68099f13d29fc70584c', '[\"*\"]', NULL, NULL, '2025-07-04 23:50:52', '2025-07-04 23:50:52'),
-(41, 'App\\Models\\RiderRegistration', 11, 'vendor-token', 'aa61d519eb5adc55cae6c2f83eae85dda56f6e0673bdb49f90838abd48e65c0e', '[\"*\"]', '2025-07-06 23:59:18', NULL, '2025-07-06 23:59:01', '2025-07-06 23:59:18');
+(41, 'App\\Models\\RiderRegistration', 11, 'vendor-token', 'aa61d519eb5adc55cae6c2f83eae85dda56f6e0673bdb49f90838abd48e65c0e', '[\"*\"]', '2025-07-06 23:59:18', NULL, '2025-07-06 23:59:01', '2025-07-06 23:59:18'),
+(42, 'App\\Models\\User_Accounts', 6, 'vendor-token', '25f30494067a137b11baea065c6b6e7d86bd392e4834ca33d72793bcf5a1b6f9', '[\"*\"]', NULL, NULL, '2025-07-08 00:35:50', '2025-07-08 00:35:50'),
+(43, 'App\\Models\\User_Accounts', 1, 'vendor-token', 'f7a9e3ce1f123565c7fd248781baef76a01342d590e14b05c7e21758781de253', '[\"*\"]', NULL, NULL, '2025-07-08 00:39:12', '2025-07-08 00:39:12'),
+(44, 'App\\Models\\User_Accounts', 1, 'vendor-token', 'be6f2333baa813b26810166248638ceb18969a6b219fef28ad6b8f53389c634b', '[\"*\"]', '2025-07-08 00:56:24', NULL, '2025-07-08 00:42:22', '2025-07-08 00:56:24'),
+(45, 'App\\Models\\User_Accounts', 1, 'vendor-token', 'dff1aefa60982a3013beabfd64ae75aea700e752d31a56bc64bef198700b1561', '[\"*\"]', '2025-07-08 01:03:23', NULL, '2025-07-08 00:58:42', '2025-07-08 01:03:23'),
+(46, 'App\\Models\\User_Accounts', 1, 'vendor-token', '9a4a0c4aaf6a4f21261ba712d023c31d15ba44d155926f667a64e5d97bd3a1c0', '[\"*\"]', '2025-07-08 01:03:56', NULL, '2025-07-08 01:03:35', '2025-07-08 01:03:56'),
+(47, 'App\\Models\\User_Accounts', 1, 'vendor-token', '3a0f93a26cc797256d5efb1a819366b0806b472c0f6241ddcfb8aea0f81bba74', '[\"*\"]', '2025-07-08 01:30:37', NULL, '2025-07-08 01:06:09', '2025-07-08 01:30:37'),
+(48, 'App\\Models\\User_Accounts', 1, 'vendor-token', '83868bc7922a14c1e571fdd267e3db90eccdf72e8879cdad2364514918dc0f29', '[\"*\"]', '2025-07-08 01:59:38', NULL, '2025-07-08 01:22:51', '2025-07-08 01:59:38'),
+(49, 'App\\Models\\User_Accounts', 1, 'vendor-token', '8c74c3e38e56f06894386e274fa64dbd614458c645d125e8323672ef64bf003c', '[\"*\"]', NULL, NULL, '2025-07-08 01:56:51', '2025-07-08 01:56:51'),
+(50, 'App\\Models\\User_Accounts', 3, 'vendor-token', 'f76d760da4ac183cbb8e66b9458dcd68c53657c53fbc14c5454a9c04b39d5751', '[\"*\"]', '2025-07-08 02:01:51', NULL, '2025-07-08 02:01:00', '2025-07-08 02:01:51'),
+(51, 'App\\Models\\User_Accounts', 1, 'vendor-token', 'eefad12ed25bde479fc5f01c988df6f754ae1251e25fbd87c3e3cc6898f5ad19', '[\"*\"]', '2025-07-08 02:02:35', NULL, '2025-07-08 02:02:26', '2025-07-08 02:02:35'),
+(52, 'App\\Models\\User_Accounts', 3, 'vendor-token', '37464153e592a770ce0ed60d0019bce3a7d2b31023ffe130750420c1f9fedfd7', '[\"*\"]', '2025-07-08 02:03:03', NULL, '2025-07-08 02:02:52', '2025-07-08 02:03:03'),
+(53, 'App\\Models\\User_Accounts', 2, 'vendor-token', 'a8839d4dfa7f4501b0c4a2ae69e0e2e66bdb2956489ac358ac89ecf2e4423ebd', '[\"*\"]', '2025-07-08 02:03:32', NULL, '2025-07-08 02:03:23', '2025-07-08 02:03:32'),
+(54, 'App\\Models\\User_Accounts', 3, 'vendor-token', 'aebda50b0010b0f872e3ed344a84cdecfa24180de31b121fb6faad2a67048e73', '[\"*\"]', '2025-07-08 07:26:06', NULL, '2025-07-08 02:04:17', '2025-07-08 07:26:06'),
+(55, 'App\\Models\\RiderRegistration', 1, 'vendor-token', '27b6c2f6962f9facb56d33a679a345f0b0738de9583732a4c8a707d190cc8cd5', '[\"*\"]', '2025-07-08 06:31:59', NULL, '2025-07-08 04:01:40', '2025-07-08 06:31:59'),
+(56, 'App\\Models\\VendorRegistration', 1, 'vendor-token', '3ba7a125b00a040003383ed69172481a9183ea482d92bb6dc5953d4bd4f52653', '[\"*\"]', '2025-07-08 07:29:58', NULL, '2025-07-08 04:19:22', '2025-07-08 07:29:58');
 
 -- --------------------------------------------------------
 
@@ -241,16 +386,11 @@ CREATE TABLE `products` (
 --
 
 INSERT INTO `products` (`id`, `category_id`, `category_name`, `product_image`, `product_name`, `product_variant`, `quantity`, `unit`, `piece`, `mrp`, `selling_price`, `save_offer`, `status`, `product_code`, `created_at`, `updated_at`) VALUES
-(4, 5, 'vegetatrion', '1751885980.png', 'ED', NULL, 22, 'kg', 'DD', 66.00, 77.00, '77', 'active', NULL, '2025-07-07 05:29:40', '2025-07-07 05:29:40'),
-(5, 5, 'vegetatrion', '1751886567.png', 'ED', NULL, 22, 'kg', 'DD', 66.00, 77.00, '77', 'active', NULL, '2025-07-07 05:39:27', '2025-07-07 05:39:27'),
-(6, 2, 'checking', '1751886631.png', '33', NULL, 333, 'kg', '33', 33.00, 33.00, '33', 'active', NULL, '2025-07-07 05:40:31', '2025-07-07 05:40:31'),
-(7, 2, 'checking', '1751886783.png', '33', NULL, 333, 'kg', '33', 33.00, 33.00, '33', 'active', NULL, '2025-07-07 05:43:03', '2025-07-07 05:43:03'),
-(8, 5, 'vegetatrion', '1751889787.jpg', 'chicken', NULL, 700, 'kg', '34', 23.00, 23.00, '23', 'active', NULL, '2025-07-07 06:33:07', '2025-07-07 06:33:07'),
-(9, 5, 'vegetatrion', '1751889841.jpg', 'chicken', NULL, 700, 'kg', '34', 23.00, 23.00, '23', 'active', NULL, '2025-07-07 06:34:01', '2025-07-07 06:34:01'),
 (10, 2, 'checking', '1751891095.png', 'ED', NULL, 222, 'kg', '22', 22.00, 22.00, '22', 'active', 'PD321', '2025-07-07 06:54:55', '2025-07-07 06:54:55'),
 (11, 2, 'checking', '1751891120.png', 'ED', NULL, 222, 'kg', '22', 22.00, 22.00, '22', 'active', 'PD885', '2025-07-07 06:55:20', '2025-07-07 06:55:20'),
 (12, 2, 'checking', '1751891189.png', 'ED', NULL, 222, 'kg', '22', 22.00, 22.00, '22', 'active', 'PD681', '2025-07-07 06:56:29', '2025-07-07 06:56:29'),
-(16, 6, 'per', '1751891666.png', 'plaza', NULL, 22, 'kg', '2', 22.00, 22.00, '22', 'active', 'PD187', '2025-07-07 07:04:26', '2025-07-07 07:04:26');
+(16, 6, 'per', '1751891666.png', 'plaza', NULL, 22, 'kg', '2', 22.00, 22.00, '22', 'active', 'PD187', '2025-07-07 07:04:26', '2025-07-07 07:04:26'),
+(17, 1, 'Veg tables', '1751951446.png', 'class', NULL, 200, 'kg', '33', 33.00, 33.00, '33', 'active', 'PD500', '2025-07-07 23:40:46', '2025-07-07 23:40:46');
 
 -- --------------------------------------------------------
 
@@ -301,6 +441,8 @@ CREATE TABLE `rider_registration` (
   `orders_delivered` int(11) NOT NULL DEFAULT 0,
   `status` enum('active','inactive') NOT NULL DEFAULT 'inactive',
   `availability` enum('available','unavailable') NOT NULL DEFAULT 'unavailable',
+  `latitude` decimal(10,6) DEFAULT NULL,
+  `longitude` decimal(10,6) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -309,18 +451,18 @@ CREATE TABLE `rider_registration` (
 -- Dumping data for table `rider_registration`
 --
 
-INSERT INTO `rider_registration` (`id`, `first_name`, `last_name`, `phone_number`, `email`, `password`, `date_of_birth`, `address`, `pincode`, `pan_number`, `driving_licence_number`, `driving_licence_photo`, `profile_photo`, `orders_delivered`, `status`, `availability`, `created_at`, `updated_at`) VALUES
-(1, 'shubh', 'sharma', '1234567890', 'ys0979727@gmail.com', '$2y$12$XOxTEtqYcB8U99kytFXW2OJ98.FTC9E9UIKxs.UQ06wHcZao4yAB6', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'active', 'available', '2025-07-03 05:53:58', '2025-07-03 05:53:58'),
-(2, 'shubh', 'sharma', '1234567891', 'rider123@example.com', '$2y$12$p5WjDQZM9yrKsQobc02wxeHXtzH8arJem37MJKWEw9O06zKUATsKa', '1995-06-15', '123 Rider Street, Block A', '110011', 'ABCDE1234F', 'DL-042022-1234567', NULL, NULL, 0, 'active', 'available', '2025-07-03 05:54:12', '2025-07-03 06:27:44'),
-(3, 'rider2', 'fully', '9873503732', NULL, '$2y$12$Iig4lqaKrEyzYrx5c6qrkuWIYKzvKYpsd.DkFpsuX37o2UIgQXa8m', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'active', 'available', '2025-07-06 23:47:27', '2025-07-06 23:47:27'),
-(4, 'rider2', 'fully', '9873503731', NULL, '$2y$12$PIsGXEv6RBvXjgl7o93vl.0Art89FswQDeaQvbtDpXQziyVwPD19S', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'inactive', 'available', '2025-07-06 23:51:28', '2025-07-06 23:51:28'),
-(5, 'rider2', 'fully', '9873503733', NULL, '$2y$12$OValSLh2UlwTFYufez8ePO0H7SKsfRXTvULEYSYAekAWlME1AYlIm', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'inactive', 'unavailable', '2025-07-06 23:52:04', '2025-07-06 23:52:04'),
-(6, 'rider2', 'fully', '987350', NULL, '$2y$12$yaPhvyGjivuc67UUDFZd8.jbWeOV48M0WarSKeEixstgi2oiujwbG', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'inactive', 'unavailable', '2025-07-06 23:54:18', '2025-07-06 23:54:18'),
-(7, 'rider2', 'fully', '9870', NULL, '$2y$12$egoSgBMKNfycsnsDir1T6.dVgVESd3RkHdAzSePvmywprkwXC2s/a', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'inactive', 'unavailable', '2025-07-06 23:54:23', '2025-07-06 23:54:23'),
-(8, 'rider2', 'fully', '1234567810', NULL, '$2y$12$EJ4rQCpX7A9vit6CpVwwMuGVSf6gnqpJ3MQnYVLN8O9vKxPxG0iFi', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'inactive', 'unavailable', '2025-07-06 23:54:42', '2025-07-06 23:54:42'),
-(9, 'rider2', 'fully', '1234567812', NULL, '$2y$12$zXRdMdHWphvjFVOcFkM8a.BE7X.6wweH4syTRcM9yX6kiDdr31AoW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'inactive', 'unavailable', '2025-07-06 23:54:48', '2025-07-06 23:54:48'),
-(10, 'rider2', 'fully', '1234567818', NULL, '$2y$12$qEBYPe.z.Zp/fhAx54cyneTEBaQu3aCuhm/Baz7STaGtOkQfXGPxa', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'inactive', 'unavailable', '2025-07-06 23:55:00', '2025-07-06 23:55:00'),
-(11, 'rider2', 'fully', '1234567822', NULL, '$2y$12$YHikUiLl9vUhG7F.3P.ASOCcm.QTCD6rWCQCNfGYGzpwt7.qeHete', NULL, 'Greator Noida', NULL, NULL, NULL, NULL, NULL, 0, 'inactive', 'unavailable', '2025-07-06 23:55:17', '2025-07-06 23:59:19');
+INSERT INTO `rider_registration` (`id`, `first_name`, `last_name`, `phone_number`, `email`, `password`, `date_of_birth`, `address`, `pincode`, `pan_number`, `driving_licence_number`, `driving_licence_photo`, `profile_photo`, `orders_delivered`, `status`, `availability`, `latitude`, `longitude`, `created_at`, `updated_at`) VALUES
+(1, 'shubh', 'sharma', '1234567890', 'ys0979727@gmail.com', '$2y$12$XOxTEtqYcB8U99kytFXW2OJ98.FTC9E9UIKxs.UQ06wHcZao4yAB6', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'active', 'unavailable', 0.000000, 0.000000, '2025-07-03 05:53:58', '2025-07-08 07:29:58'),
+(2, 'shubh', 'sharma', '1234567891', 'rider123@example.com', '$2y$12$p5WjDQZM9yrKsQobc02wxeHXtzH8arJem37MJKWEw9O06zKUATsKa', '1995-06-15', '123 Rider Street, Block A', '110011', 'ABCDE1234F', 'DL-042022-1234567', NULL, NULL, 0, 'active', 'available', 28.627000, 28.627000, '2025-07-03 05:54:12', '2025-07-03 06:27:44'),
+(3, 'rider2', 'fully', '9873503732', NULL, '$2y$12$Iig4lqaKrEyzYrx5c6qrkuWIYKzvKYpsd.DkFpsuX37o2UIgQXa8m', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'active', 'available', NULL, NULL, '2025-07-06 23:47:27', '2025-07-06 23:47:27'),
+(4, 'rider2', 'fully', '9873503731', NULL, '$2y$12$PIsGXEv6RBvXjgl7o93vl.0Art89FswQDeaQvbtDpXQziyVwPD19S', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'inactive', 'available', NULL, NULL, '2025-07-06 23:51:28', '2025-07-06 23:51:28'),
+(5, 'rider2', 'fully', '9873503733', NULL, '$2y$12$OValSLh2UlwTFYufez8ePO0H7SKsfRXTvULEYSYAekAWlME1AYlIm', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'inactive', 'unavailable', NULL, NULL, '2025-07-06 23:52:04', '2025-07-06 23:52:04'),
+(6, 'rider2', 'fully', '987350', NULL, '$2y$12$yaPhvyGjivuc67UUDFZd8.jbWeOV48M0WarSKeEixstgi2oiujwbG', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'inactive', 'unavailable', NULL, NULL, '2025-07-06 23:54:18', '2025-07-06 23:54:18'),
+(7, 'rider2', 'fully', '9870', NULL, '$2y$12$egoSgBMKNfycsnsDir1T6.dVgVESd3RkHdAzSePvmywprkwXC2s/a', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'inactive', 'unavailable', NULL, NULL, '2025-07-06 23:54:23', '2025-07-06 23:54:23'),
+(8, 'rider2', 'fully', '1234567810', NULL, '$2y$12$EJ4rQCpX7A9vit6CpVwwMuGVSf6gnqpJ3MQnYVLN8O9vKxPxG0iFi', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'inactive', 'unavailable', NULL, NULL, '2025-07-06 23:54:42', '2025-07-06 23:54:42'),
+(9, 'rider2', 'fully', '1234567812', NULL, '$2y$12$zXRdMdHWphvjFVOcFkM8a.BE7X.6wweH4syTRcM9yX6kiDdr31AoW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'inactive', 'unavailable', NULL, NULL, '2025-07-06 23:54:48', '2025-07-06 23:54:48'),
+(10, 'rider2', 'fully', '1234567818', NULL, '$2y$12$qEBYPe.z.Zp/fhAx54cyneTEBaQu3aCuhm/Baz7STaGtOkQfXGPxa', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'inactive', 'unavailable', NULL, NULL, '2025-07-06 23:55:00', '2025-07-06 23:55:00'),
+(11, 'rider2', 'fully', '1234567822', NULL, '$2y$12$YHikUiLl9vUhG7F.3P.ASOCcm.QTCD6rWCQCNfGYGzpwt7.qeHete', NULL, 'Greator Noida', NULL, NULL, NULL, NULL, NULL, 0, 'inactive', 'unavailable', NULL, NULL, '2025-07-06 23:55:17', '2025-07-06 23:59:19');
 
 -- --------------------------------------------------------
 
@@ -453,16 +595,22 @@ CREATE TABLE `vendor_registration` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   `verification_status` enum('verify','reject') DEFAULT 'reject',
-  `status` enum('active','inactive') DEFAULT 'inactive'
+  `status` enum('active','inactive') DEFAULT 'inactive',
+  `availability` enum('available','unavailable') NOT NULL DEFAULT 'available',
+  `latitude` decimal(10,7) DEFAULT NULL,
+  `longitude` decimal(10,7) DEFAULT NULL,
+  `order_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `accept_status` enum('pending','accepted','ignored') NOT NULL DEFAULT 'pending',
+  `vendor_code` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `vendor_registration`
 --
 
-INSERT INTO `vendor_registration` (`id`, `first_name`, `last_name`, `phone_number`, `password`, `shop_name`, `owner_name`, `shop_address`, `pin_code`, `fssai_license_number`, `food_license_number`, `pan_number`, `shop_photo`, `food_license_photo`, `created_at`, `updated_at`, `verification_status`, `status`) VALUES
-(1, 'Amit', 'sharm', '9876543200', '$2y$12$aBKt01ven/IuvKljqIFYOOJNY/VfTT/IvU6qdFHw2guA8LMxkW0S.', 'Fresh Mart', 'Ravi Sharma', '123 Main Street, Delhi', '110011', 'FSSAI1234567', 'FOODLIC890123', 'ABCDE1234FS', NULL, NULL, '2025-07-02 02:01:06', '2025-07-07 02:07:40', 'verify', 'inactive'),
-(4, 'yash', 'hello', '123456', '$2y$12$NhLbSc3UWhEiUCxlmX8VROPlmU7TMd9j15KoOCrhSNLwRIIDO5BqG', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2025-07-03 01:17:11', '2025-07-03 23:49:26', 'reject', 'inactive');
+INSERT INTO `vendor_registration` (`id`, `first_name`, `last_name`, `phone_number`, `password`, `shop_name`, `owner_name`, `shop_address`, `pin_code`, `fssai_license_number`, `food_license_number`, `pan_number`, `shop_photo`, `food_license_photo`, `created_at`, `updated_at`, `verification_status`, `status`, `availability`, `latitude`, `longitude`, `order_id`, `accept_status`, `vendor_code`) VALUES
+(1, 'Amit', 'sharm', '9876543200', '$2y$12$aBKt01ven/IuvKljqIFYOOJNY/VfTT/IvU6qdFHw2guA8LMxkW0S.', 'Fresh Mart', 'Ravi Sharma', '123 Main Street, Delhi', '110011', 'FSSAI1234567', 'FOODLIC890123', 'ABCDE1234FS', NULL, NULL, '2025-07-02 02:01:06', '2025-07-08 04:26:31', 'verify', 'active', 'available', 28.6135000, 77.3770000, NULL, 'pending', NULL),
+(4, 'yash', 'hello', '123456', '$2y$12$NhLbSc3UWhEiUCxlmX8VROPlmU7TMd9j15KoOCrhSNLwRIIDO5BqG', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2025-07-03 01:17:11', '2025-07-03 23:49:26', 'reject', 'inactive', 'available', NULL, NULL, NULL, 'pending', NULL);
 
 --
 -- Indexes for dumped tables
@@ -492,6 +640,23 @@ ALTER TABLE `failed_jobs`
 --
 ALTER TABLE `migrations`
   ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `orders`
+--
+ALTER TABLE `orders`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `orders_user_id_foreign` (`user_id`),
+  ADD KEY `orders_rider_id_foreign` (`rider_id`),
+  ADD KEY `orders_vendor_id_foreign` (`vendor_id`);
+
+--
+-- Indexes for table `order_items`
+--
+ALTER TABLE `order_items`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `order_items_order_id_foreign` (`order_id`),
+  ADD KEY `order_items_product_id_foreign` (`product_id`);
 
 --
 -- Indexes for table `password_reset_tokens`
@@ -561,7 +726,8 @@ ALTER TABLE `vendor_bank_details`
 -- Indexes for table `vendor_registration`
 --
 ALTER TABLE `vendor_registration`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `vendor_registration_vendor_code_unique` (`vendor_code`);
 
 --
 -- AUTO_INCREMENT for dumped tables
@@ -589,19 +755,31 @@ ALTER TABLE `failed_jobs`
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=37;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=48;
+
+--
+-- AUTO_INCREMENT for table `orders`
+--
+ALTER TABLE `orders`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=31;
+
+--
+-- AUTO_INCREMENT for table `order_items`
+--
+ALTER TABLE `order_items`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=45;
 
 --
 -- AUTO_INCREMENT for table `personal_access_tokens`
 --
 ALTER TABLE `personal_access_tokens`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=42;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=57;
 
 --
 -- AUTO_INCREMENT for table `products`
 --
 ALTER TABLE `products`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- AUTO_INCREMENT for table `rider_bank_details`
@@ -648,6 +826,21 @@ ALTER TABLE `vendor_registration`
 --
 -- Constraints for dumped tables
 --
+
+--
+-- Constraints for table `orders`
+--
+ALTER TABLE `orders`
+  ADD CONSTRAINT `orders_rider_id_foreign` FOREIGN KEY (`rider_id`) REFERENCES `rider_registration` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `orders_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `user_accounts` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `orders_vendor_id_foreign` FOREIGN KEY (`vendor_id`) REFERENCES `vendor_registration` (`id`) ON DELETE SET NULL;
+
+--
+-- Constraints for table `order_items`
+--
+ALTER TABLE `order_items`
+  ADD CONSTRAINT `order_items_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `order_items_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `products`

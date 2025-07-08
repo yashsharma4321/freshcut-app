@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
 use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\API\VendorRegistrationController;
 use App\Http\Controllers\API\VendorBankController;
@@ -10,86 +11,75 @@ use App\Http\Controllers\Rider\RiderApiController;
 use App\Http\Controllers\Rider\RiderBankController;
 use App\Http\Controllers\Category\API\CategoryController;
 use App\Http\Controllers\Banner\API\BannerController;
-use App\Http\Controllers\Products\API\ProdcutsApiController;
+use App\Http\Controllers\Products\API\ProductsApiController; // ✅ typo fixed
+use App\Http\Controllers\Order\API\OrderApiController;
+use App\Http\Controllers\Order\API\OrderItemApiController;
 
+// ------------------ Public Routes ------------------
 
-//for create products api
+// Vendor
+Route::post('/vendor-login', [VendorRegistrationController::class, 'login']);
+Route::post('/vendors', [VendorRegistrationController::class, 'store']);
+Route::middleware('auth:sanctum')->post('/vendor/update-location', [VendorRegistrationController::class, 'updateLocation']);
+Route::middleware('auth:sanctum')->get('/vendor/showorders', [VendorRegistrationController::class, 'showorders']);
+Route::post('/vendor/order/accept/{orderId}', [VendorRegistrationController::class, 'acceptOrder'])->middleware('auth:sanctum');
 
+// Admin
+Route::post('/create-user', [UserController::class, 'createUser']);
+Route::post('/admin-login', [UserController::class, 'login']);
+
+// Rider
+Route::post('/rider-create', [RiderApiController::class, 'store']);
+Route::post('/rider-login', [RiderApiController::class, 'login']);
+Route::middleware('auth:sanctum')->post('/rider/update-location', [RiderApiController::class, 'updateLocation']);
+
+// Users
+Route::post('/create-accounts-user', [UserApiController::class, 'store']);
+Route::post('/user-login', [UserApiController::class, 'login']);
+
+// Products (store product - public access for now, consider protecting later)
 Route::post('/products', [ProductsApiController::class, 'store']);
 
+// Order APIs — make these 🔐 protected!
+
+Route::get('/order-items', [OrderItemApiController::class, 'index']);
+Route::get('/order-items/{id}', [OrderItemApiController::class, 'show']);
 
 
-
-// for vendor login
-Route::post('/vendor-login', [VendorRegistrationController::class, 'login']);
-// for create admin
-Route::post('/create-user', [UserController::class, 'createUser']);
-//for create vendors
-Route::post('/vendors', [VendorRegistrationController::class, 'store']); // Register new vendor
-
-//for store users
-Route::post('/create-accounts-user',[UserApiController::class,'store']);
-
-
-
-
- // for login  admin
-Route::post('/admin-login',[UserController::class,'login']);
-
-
-
-
-//create rider signup
-Route::post('/rider-create',[RiderApiController::class,'store']);
-//Route for rider login
-
-Route::post('/rider-login',[RiderApiController::class,'login']);
-
-// Protected routes
-Route::post('add/banner',[BannerController::class,'store']);
-
-
-
-
-
-
+// ------------------ Protected Routes (auth:sanctum) ------------------
 
 Route::middleware('auth:sanctum')->group(function () {
-
-
-    //adminlogout 
-
+Route::post('/orders', [OrderApiController::class, 'store']);
+Route::post('/order-items', [OrderItemApiController::class, 'store']);
+    // Logout
     Route::post('/admin-logout', [UserController::class, 'logout']);
+    Route::post('/vendor-logout', [VendorRegistrationController::class, 'logout']);
 
-    //create Banner
+    // Banner
+    Route::post('/add/banner', [BannerController::class, 'store']);
 
-    
+    // Category
+    Route::post('/add-category', [CategoryController::class, 'store']);
 
-    //create category
+    // Rider Bank
+    Route::post('/rider-bank-details', [RiderBankController::class ,'store']);
 
-    Route::post('/add-category',[CategoryController::class,'store']);
+    // Vendor
+    Route::post('/vendor-update', [VendorRegistrationController::class, 'Registration']);
+    Route::post('/vendors/update-status', [VendorRegistrationController::class, 'updateStatus'])->name('vendors.updateStatus');
+    Route::post('/vendors/toggle-status', [VendorRegistrationController::class, 'toggleStatus'])->name('vendors.toggleStatus');
+    Route::post('/vendor-bank', [VendorBankController::class, 'store']);
+    Route::get('/vendor/bank-details', [VendorBankController::class, 'show']);
+
+    // Rider update
+    Route::post('/rider-update', [RiderApiController::class, 'Registration']);
+
+    // Authenticated user info
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
-//Rider Bank details
-Route::post('/rider-bank-details',[RiderBankController::class ,'store']);
 
-//for vendor update
-Route::post('/vendor-update', [VendorRegistrationController::class, 'Registration']);
-
-//for rider update Registration
-
-Route::post('/rider-update', [RiderApiController::class, 'Registration']);
-//for vendor update status
-Route::post('/vendors/update-status', [VendorRegistrationController::class, 'updateStatus'])->name('vendors.updateStatus');
-// In routes/api.php or web.php
-Route::post('/vendors/toggle-status', [VendorRegistrationController::class, 'toggleStatus'])->name('vendors.toggleStatus');
-
-   //vendor - update
-//vendor logout
-Route::post('/vendor-logout', [VendorRegistrationController::class, 'logout']);
-    // Bank details
-Route::post('/vendor-bank', [VendorBankController::class, 'store']);
-Route::get('/vendor/bank-details', [VendorBankController::class, 'show']);
-
+    // ✅ (Optional) Move order + order-items APIs inside this group for auth protection
+    // Route::post('/orders', [OrderApiController::class, 'store']);
+    // Route::post('/order-items', [OrderItemApiController::class, 'store']);
 });

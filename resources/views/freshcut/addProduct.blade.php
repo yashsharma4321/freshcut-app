@@ -191,7 +191,7 @@
     <div class="rounded-3 border-0">
         <div class="card-body p-0">
             <div>
-               <table class="table table-hover table-body align-middle mb-0">
+<table class="table table-hover table-body align-middle mb-0">
     <thead class="gradient-bg text-white">
         <tr>
             <th>SR.NO.</th>
@@ -212,6 +212,7 @@
                         <div>
                             <span>{{ $product->product_name }}</span><br />
                             <small class="text-muted"><b>ID: </b>{{ $product->product_code }}</small>
+                            <span class="d-none product-idval-text">{{ strtolower($product->product_code) }}</span>
                         </div>
                     </div>
                 </td>
@@ -219,10 +220,11 @@
                 <td>{{ $product->category_name }}</td>
 
                 <td>
-                    <span class="badge bg-success">Active</span>
+                    <span class="badge {{ $product->status === 'active' ? 'bg-success' : 'bg-danger' }}">
+                        {{ ucfirst($product->status) }}
+                    </span>
                     <span class="d-none product-status-text">{{ strtolower($product->status) }}</span>
-
-                    <span class="d-none product-status-date">{{ strtolower($product->created_at) }}</span>
+                    <span class="d-none product-status-date">{{ \Carbon\Carbon::parse($product->created_at)->format('Y-m-d') }}</span>
                 </td>
 
                 <td class="text-end pe-4">
@@ -536,36 +538,32 @@
 @section('scripts')
    <script>
     document.addEventListener('DOMContentLoaded', function () {
-        const nameInput = document.getElementById('searchFilter');       // Product name filter
-        const categoryInput = document.getElementById('searchFilter1');  // Category filter
-        const statusSelect = document.getElementById('filterService');   // Status dropdown
-        const minDateInput = document.getElementById('minDate');         // From date
-        const maxDateInput = document.getElementById('maxDate');         // To date
-        const resetButton = document.getElementById('resetDateFilter');  // Reset button
-        const tableRows = document.querySelectorAll('table tbody tr');   // All table rows
+        const nameInput = document.getElementById('searchFilter');        // Product name filter
+        const productInput = document.getElementById('searchFilter1');    // Product code filter
+        const statusSelect = document.getElementById('filterService');    // Status dropdown
+        const minDateInput = document.getElementById('minDate');          // From date
+        const maxDateInput = document.getElementById('maxDate');          // To date
+        const resetButton = document.getElementById('resetDateFilter');   // Reset button
+        const tableRows = document.querySelectorAll('table tbody tr');    // All table rows
 
         function filterTable() {
             const nameVal = nameInput.value.toLowerCase().trim();
-            const categoryVal = categoryInput.value.toLowerCase().trim();
+            const productval = productInput.value.toLowerCase().trim();
             const statusVal = statusSelect.value.trim().toLowerCase();
-
             const minDate = new Date(minDateInput.value);
-            console.log(minDate);
             const maxDate = new Date(maxDateInput.value);
 
             tableRows.forEach(row => {
-                const productName = row.children[1]?.innerText.toLowerCase().trim();   // adjust index if needed
-                const categoryText = row.children[2]?.innerText.toLowerCase().trim();
+                const productName = row.children[1]?.innerText.toLowerCase().trim();
+                const categoryText = row.querySelector('.product-idval-text')?.innerText.trim();
                 const statusText = row.querySelector('.product-status-text')?.innerText.toLowerCase().trim() || '';
-                
                 const dateText = row.querySelector('.product-status-date')?.innerText.trim();
                 const regDate = new Date(dateText);
-                console.log(regDate);
 
                 let match = true;
 
                 if (nameVal && !productName.includes(nameVal)) match = false;
-                if (categoryVal && !categoryText.includes(categoryVal)) match = false;
+                if (productval && !categoryText.includes(productval)) match = false;
                 if (statusVal && statusText !== statusVal) match = false;
 
                 if (!isNaN(regDate)) {
@@ -577,23 +575,23 @@
             });
         }
 
-        // Add event listeners
         nameInput.addEventListener('input', filterTable);
-        categoryInput.addEventListener('input', filterTable);
+        productInput.addEventListener('input', filterTable);
         statusSelect.addEventListener('change', filterTable);
         minDateInput.addEventListener('change', filterTable);
         maxDateInput.addEventListener('change', filterTable);
 
         resetButton.addEventListener('click', () => {
             nameInput.value = '';
-            categoryInput.value = '';
+            productInput.value = '';
             statusSelect.value = '';
             minDateInput.value = '';
             maxDateInput.value = '';
-            filterTable(); // re-apply filter
+            filterTable();
         });
     });
 </script>
+
 
 
 
