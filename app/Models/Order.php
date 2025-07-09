@@ -23,7 +23,9 @@ class Order extends Model
         'status',
         'location', // <-- add this
         'latitude',
-        'longitude'
+        'longitude',
+        'order_code',
+        'payment_status'
     ];
 
     // ✅ Each order belongs to a user
@@ -46,5 +48,13 @@ class Order extends Model
 public function rider()
 {
     return $this->belongsTo(RiderRegistration::class, 'rider_id');
+
+
 }
+
+// public function user()
+// {
+//     return $this->belongsTo(\App\Models\UserAccount::class, 'user_id');
+// }
+
 }

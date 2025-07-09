@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Jul 08, 2025 at 03:24 PM
+-- Generation Time: Jul 09, 2025 at 03:33 PM
 -- Server version: 10.4.28-MariaDB
 -- PHP Version: 8.2.4
 
@@ -144,7 +144,12 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (44, '2025_07_08_094553_add_lat_long_to_vendor_registration_table', 32),
 (45, '2025_07_08_095935_add_availability_to_vendor_registration_table', 33),
 (46, '2025_07_08_101009_add_vendor_id_to_orders_table', 34),
-(47, '2025_07_08_104607_add_order_columns_to_vendor_registration_table', 35);
+(47, '2025_07_08_104607_add_order_columns_to_vendor_registration_table', 35),
+(48, '2025_07_09_053539_create_order_status_logs_table', 36),
+(49, '2025_07_09_072856_add_order_code_to_orders_table', 37),
+(50, '2025_07_09_073641_add_user_code_to_user_accounts_table', 38),
+(51, '2025_07_09_150318_add_payment_status_to_orders_table', 39),
+(52, '2025_07_09_170828_add_location_fields_to_user_accounts_table', 40);
 
 -- --------------------------------------------------------
 
@@ -154,10 +159,12 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 
 CREATE TABLE `orders` (
   `id` bigint(20) UNSIGNED NOT NULL,
+  `order_code` varchar(255) DEFAULT NULL,
   `user_id` bigint(20) UNSIGNED NOT NULL,
   `vendor_id` bigint(20) UNSIGNED DEFAULT NULL,
   `rider_id` bigint(20) UNSIGNED DEFAULT NULL,
   `total_amount` decimal(10,2) NOT NULL,
+  `payment_status` enum('online','cash_on_delivery') NOT NULL DEFAULT 'cash_on_delivery',
   `status` varchar(255) NOT NULL DEFAULT 'pending',
   `location` varchar(255) DEFAULT NULL,
   `latitude` decimal(10,7) DEFAULT NULL,
@@ -170,34 +177,48 @@ CREATE TABLE `orders` (
 -- Dumping data for table `orders`
 --
 
-INSERT INTO `orders` (`id`, `user_id`, `vendor_id`, `rider_id`, `total_amount`, `status`, `location`, `latitude`, `longitude`, `created_at`, `updated_at`) VALUES
-(1, 1, NULL, NULL, 44.00, 'pending', NULL, NULL, NULL, '2025-07-08 00:37:15', '2025-07-08 00:37:15'),
-(2, 1, NULL, NULL, 44.00, 'pending', NULL, NULL, NULL, '2025-07-08 00:39:27', '2025-07-08 00:39:27'),
-(3, 1, NULL, NULL, 44.00, 'pending', NULL, NULL, NULL, '2025-07-08 00:45:01', '2025-07-08 00:45:01'),
-(4, 1, NULL, NULL, 44.00, 'pending', NULL, NULL, NULL, '2025-07-08 01:56:55', '2025-07-08 01:56:55'),
-(5, 1, NULL, NULL, 44.00, 'pending', NULL, NULL, NULL, '2025-07-08 01:59:09', '2025-07-08 01:59:09'),
-(6, 1, NULL, NULL, 44.00, 'pending', NULL, NULL, NULL, '2025-07-08 01:59:38', '2025-07-08 01:59:38'),
-(8, 1, NULL, NULL, 44.00, 'pending', NULL, NULL, NULL, '2025-07-08 02:02:35', '2025-07-08 02:02:35'),
-(10, 2, NULL, NULL, 44.00, 'pending', NULL, NULL, NULL, '2025-07-08 02:03:32', '2025-07-08 02:03:32'),
-(12, 3, NULL, NULL, 44.00, 'pending', NULL, NULL, NULL, '2025-07-08 02:07:17', '2025-07-08 02:07:17'),
-(13, 3, NULL, NULL, 110.00, 'pending', NULL, NULL, NULL, '2025-07-08 02:14:19', '2025-07-08 02:14:19'),
-(14, 3, NULL, NULL, 66.00, 'pending', 'Mumbai, Maharashtra', NULL, NULL, '2025-07-08 02:33:18', '2025-07-08 02:33:18'),
-(15, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 03:55:07', '2025-07-08 03:55:07'),
-(16, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:03:43', '2025-07-08 04:03:43'),
-(17, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:09:22', '2025-07-08 04:09:22'),
-(18, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:09:46', '2025-07-08 04:09:46'),
-(19, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:27:41', '2025-07-08 04:27:41'),
-(20, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:30:35', '2025-07-08 04:30:35'),
-(21, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:32:40', '2025-07-08 04:32:40'),
-(22, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:38:05', '2025-07-08 04:38:05'),
-(23, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:41:29', '2025-07-08 04:41:29'),
-(24, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:42:26', '2025-07-08 04:42:26'),
-(25, 3, NULL, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:44:28', '2025-07-08 04:44:28'),
-(26, 3, 1, NULL, 66.00, 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:46:01', '2025-07-08 04:46:01'),
-(27, 3, 1, NULL, 66.00, 'accepted', 'Sector 62, Noida', 28.6139000, NULL, '2025-07-08 04:47:29', '2025-07-08 06:09:13'),
-(28, 3, 1, 1, 66.00, 'accepted', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-08 04:47:46', '2025-07-08 06:17:11'),
-(29, 3, 1, 1, 66.00, 'accepted', 'Sector 62, Noida', 28.6270000, 77.3670000, '2025-07-08 05:43:43', '2025-07-08 06:37:25'),
-(30, 3, 1, 1, 66.00, 'accepted', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-08 07:26:06', '2025-07-08 07:29:58');
+INSERT INTO `orders` (`id`, `order_code`, `user_id`, `vendor_id`, `rider_id`, `total_amount`, `payment_status`, `status`, `location`, `latitude`, `longitude`, `created_at`, `updated_at`) VALUES
+(1, 'ORD-20250708-ABT7KQ  \n', 3, 1, 2, 44.00, 'cash_on_delivery', 'pending', NULL, NULL, NULL, '2025-07-08 00:37:15', '2025-07-08 00:37:15'),
+(2, 'ORD-20250708-MN93DZ  \n', 1, NULL, NULL, 44.00, 'cash_on_delivery', 'pending', NULL, NULL, NULL, '2025-07-08 00:39:27', '2025-07-08 00:39:27'),
+(3, 'ORD-20250708-XR5LPW  \n', 1, NULL, NULL, 44.00, 'cash_on_delivery', 'pending', NULL, NULL, NULL, '2025-07-08 00:45:01', '2025-07-08 00:45:01'),
+(4, 'ORD-20250708-JK20VM  \n', 1, NULL, NULL, 44.00, 'cash_on_delivery', 'pending', NULL, NULL, NULL, '2025-07-08 01:56:55', '2025-07-08 01:56:55'),
+(5, 'ORD-20250708-QWE7YU  \n', 1, NULL, NULL, 44.00, 'cash_on_delivery', 'pending', NULL, NULL, NULL, '2025-07-08 01:59:09', '2025-07-08 01:59:09'),
+(6, 'ORD-20250708-LZ6VXN  \n', 1, NULL, NULL, 44.00, 'cash_on_delivery', 'pending', NULL, NULL, NULL, '2025-07-08 01:59:38', '2025-07-08 01:59:38'),
+(8, 'ORD-20250708-HYP9TC  \n', 1, NULL, NULL, 44.00, 'cash_on_delivery', 'pending', NULL, NULL, NULL, '2025-07-08 02:02:35', '2025-07-08 02:02:35'),
+(10, 'ORD-20250708-ZX2JRD  \n', 2, NULL, NULL, 44.00, 'cash_on_delivery', 'pending', NULL, NULL, NULL, '2025-07-08 02:03:32', '2025-07-08 02:03:32'),
+(12, 'ORD-20250708-NT4KUG  \n', 3, NULL, NULL, 44.00, 'cash_on_delivery', 'pending', NULL, NULL, NULL, '2025-07-08 02:07:17', '2025-07-08 02:07:17'),
+(13, 'ORD-20250708-YU7MQA  \n', 3, NULL, NULL, 110.00, 'cash_on_delivery', 'pending', NULL, NULL, NULL, '2025-07-08 02:14:19', '2025-07-08 02:14:19'),
+(14, 'ORD-20250708-KL9RXP  \n', 3, NULL, NULL, 66.00, 'cash_on_delivery', 'pending', 'Mumbai, Maharashtra', NULL, NULL, '2025-07-08 02:33:18', '2025-07-08 02:33:18'),
+(15, 'ORD-20250708-PQ8NEC  \n', 3, NULL, NULL, 66.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 03:55:07', '2025-07-08 03:55:07'),
+(16, 'ORD-20250708-VB3MDY  \n', 3, NULL, NULL, 66.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:03:43', '2025-07-08 04:03:43'),
+(17, 'ORD-20250708-WX0TZK  \n', 3, NULL, NULL, 66.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:09:22', '2025-07-08 04:09:22'),
+(18, 'ORD-20250708-ER2JLM  \n', 3, NULL, NULL, 66.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:09:46', '2025-07-08 04:09:46'),
+(19, 'ORD-20250708-NM8QAZ  \n', 3, NULL, NULL, 66.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:27:41', '2025-07-08 04:27:41'),
+(20, 'ORD-20250708-BT5XCE  \n', 3, NULL, NULL, 66.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:30:35', '2025-07-08 04:30:35'),
+(21, 'ORD-20250708-DJ4WPM  \n', 3, NULL, NULL, 66.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:32:40', '2025-07-08 04:32:40'),
+(22, 'ORD-20250708-HC9KTR  \n', 3, NULL, NULL, 66.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:38:05', '2025-07-08 04:38:05'),
+(23, 'ORD-20250708-SF7ULE  \n', 3, NULL, NULL, 66.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:41:29', '2025-07-08 04:41:29'),
+(24, 'ORD-20250708-LQ6WNY  \n', 3, NULL, NULL, 66.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:42:26', '2025-07-08 04:42:26'),
+(25, 'ORD-20250708-XC1VUZ  \n', 3, NULL, NULL, 66.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:44:28', '2025-07-08 04:44:28'),
+(26, 'ORD-20250708-AY3JDM  \n', 3, 1, NULL, 66.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', NULL, NULL, '2025-07-08 04:46:01', '2025-07-08 04:46:01'),
+(27, 'ORD-20250708-ZR8KXN  \n', 3, 1, NULL, 66.00, 'cash_on_delivery', 'accepted', 'Sector 62, Noida', 28.6139000, NULL, '2025-07-08 04:47:29', '2025-07-08 06:09:13'),
+(28, 'ORD-20250708-TM5VEP  \n', 3, 1, 1, 66.00, 'cash_on_delivery', 'accepted', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-08 04:47:46', '2025-07-08 06:17:11'),
+(29, 'ORD-20250708-RY2LQK  \n', 3, 1, 1, 66.00, 'cash_on_delivery', 'accepted', 'Sector 62, Noida', 28.6270000, 77.3670000, '2025-07-08 05:43:43', '2025-07-08 06:37:25'),
+(30, 'ORD-20250708-QN7HWD  \n', 3, 1, 2, 66.00, 'cash_on_delivery', 'delivered', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-08 07:26:06', '2025-07-09 00:56:36'),
+(31, 'ORD-20250708-KA3XJM  \n', 3, 1, 2, 66.00, 'cash_on_delivery', 'delivered', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-09 00:11:06', '2025-07-09 00:55:32'),
+(32, 'ORD-20250708-VZ0TPQ  \n', 3, 1, NULL, 66.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-09 02:00:38', '2025-07-09 02:00:38'),
+(33, 'ORD-20250708-UC6LME\n', 3, 1, NULL, 66.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-09 02:04:22', '2025-07-09 02:04:22'),
+(34, 'ORD-20250709-C2OU1O', 3, 1, NULL, 66.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-09 02:04:51', '2025-07-09 02:04:51'),
+(35, 'ORD-20250709-47EDSJ', 3, 1, NULL, 66.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-09 02:24:38', '2025-07-09 02:24:38'),
+(36, 'ORD-20250709-VMZFKZ', 3, 1, NULL, 66.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-09 02:34:18', '2025-07-09 02:34:18'),
+(37, 'ORD-20250709-T0LVPN', 3, 1, NULL, 44.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-09 02:38:04', '2025-07-09 02:38:04'),
+(38, 'ORD-20250709-DZLCLN', 3, 1, NULL, 44.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-09 08:18:17', '2025-07-09 08:18:17'),
+(39, 'ORD-20250709-JLIJAF', 3, 1, NULL, 44.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-09 08:22:46', '2025-07-09 08:22:46'),
+(40, 'ORD-20250709-SIGWRX', 3, 1, NULL, 44.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-09 08:25:50', '2025-07-09 08:25:50'),
+(41, 'ORD-20250709-FTFCFI', 3, 1, NULL, 44.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-09 08:27:06', '2025-07-09 08:27:06'),
+(42, 'ORD-20250709-09EGVU', 3, 1, NULL, 44.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-09 09:36:41', '2025-07-09 09:36:41'),
+(43, 'ORD-20250709-32ZQ0X', 3, 1, NULL, 44.00, 'cash_on_delivery', 'pending', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-09 09:37:09', '2025-07-09 09:37:09'),
+(44, 'ORD-20250709-4JPBFV', 3, 4, NULL, 44.00, 'online', 'pending', 'Sector 62, Noida', 28.6139000, 77.2090000, '2025-07-09 09:39:37', '2025-07-09 09:39:37');
 
 -- --------------------------------------------------------
 
@@ -263,7 +284,41 @@ INSERT INTO `order_items` (`id`, `order_id`, `product_id`, `quantity`, `price`, 
 (41, 29, 10, 2, 22.00, '2025-07-08 05:43:43', '2025-07-08 05:43:43'),
 (42, 29, 12, 1, 22.00, '2025-07-08 05:43:43', '2025-07-08 05:43:43'),
 (43, 30, 10, 2, 22.00, '2025-07-08 07:26:06', '2025-07-08 07:26:06'),
-(44, 30, 12, 1, 22.00, '2025-07-08 07:26:06', '2025-07-08 07:26:06');
+(44, 30, 12, 1, 22.00, '2025-07-08 07:26:06', '2025-07-08 07:26:06'),
+(45, 31, 10, 2, 22.00, '2025-07-09 00:11:06', '2025-07-09 00:11:06'),
+(46, 31, 12, 1, 22.00, '2025-07-09 00:11:06', '2025-07-09 00:11:06'),
+(47, 32, 10, 2, 22.00, '2025-07-09 02:00:38', '2025-07-09 02:00:38'),
+(48, 32, 12, 1, 22.00, '2025-07-09 02:00:38', '2025-07-09 02:00:38'),
+(49, 33, 10, 2, 22.00, '2025-07-09 02:04:22', '2025-07-09 02:04:22'),
+(50, 33, 12, 1, 22.00, '2025-07-09 02:04:22', '2025-07-09 02:04:22'),
+(51, 34, 10, 2, 22.00, '2025-07-09 02:04:51', '2025-07-09 02:04:51'),
+(52, 34, 12, 1, 22.00, '2025-07-09 02:04:51', '2025-07-09 02:04:51'),
+(53, 35, 10, 2, 22.00, '2025-07-09 02:24:38', '2025-07-09 02:24:38'),
+(54, 35, 12, 1, 22.00, '2025-07-09 02:24:38', '2025-07-09 02:24:38'),
+(55, 36, 10, 2, 22.00, '2025-07-09 02:34:18', '2025-07-09 02:34:18'),
+(56, 36, 12, 1, 22.00, '2025-07-09 02:34:18', '2025-07-09 02:34:18'),
+(57, 37, 10, 2, 22.00, '2025-07-09 02:38:04', '2025-07-09 02:38:04'),
+(58, 38, 10, 2, 22.00, '2025-07-09 08:18:17', '2025-07-09 08:18:17'),
+(59, 39, 10, 2, 22.00, '2025-07-09 08:22:46', '2025-07-09 08:22:46'),
+(60, 40, 10, 2, 22.00, '2025-07-09 08:25:50', '2025-07-09 08:25:50'),
+(61, 41, 10, 2, 22.00, '2025-07-09 08:27:06', '2025-07-09 08:27:06'),
+(62, 42, 10, 2, 22.00, '2025-07-09 09:36:41', '2025-07-09 09:36:41'),
+(63, 43, 10, 2, 22.00, '2025-07-09 09:37:09', '2025-07-09 09:37:09'),
+(64, 44, 10, 2, 22.00, '2025-07-09 09:39:37', '2025-07-09 09:39:37');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `order_status_logs`
+--
+
+CREATE TABLE `order_status_logs` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `order_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `status` varchar(255) DEFAULT NULL,
+  `changed_by` varchar(255) DEFAULT NULL,
+  `changed_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -352,9 +407,10 @@ INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `n
 (51, 'App\\Models\\User_Accounts', 1, 'vendor-token', 'eefad12ed25bde479fc5f01c988df6f754ae1251e25fbd87c3e3cc6898f5ad19', '[\"*\"]', '2025-07-08 02:02:35', NULL, '2025-07-08 02:02:26', '2025-07-08 02:02:35'),
 (52, 'App\\Models\\User_Accounts', 3, 'vendor-token', '37464153e592a770ce0ed60d0019bce3a7d2b31023ffe130750420c1f9fedfd7', '[\"*\"]', '2025-07-08 02:03:03', NULL, '2025-07-08 02:02:52', '2025-07-08 02:03:03'),
 (53, 'App\\Models\\User_Accounts', 2, 'vendor-token', 'a8839d4dfa7f4501b0c4a2ae69e0e2e66bdb2956489ac358ac89ecf2e4423ebd', '[\"*\"]', '2025-07-08 02:03:32', NULL, '2025-07-08 02:03:23', '2025-07-08 02:03:32'),
-(54, 'App\\Models\\User_Accounts', 3, 'vendor-token', 'aebda50b0010b0f872e3ed344a84cdecfa24180de31b121fb6faad2a67048e73', '[\"*\"]', '2025-07-08 07:26:06', NULL, '2025-07-08 02:04:17', '2025-07-08 07:26:06'),
+(54, 'App\\Models\\User_Accounts', 3, 'vendor-token', 'aebda50b0010b0f872e3ed344a84cdecfa24180de31b121fb6faad2a67048e73', '[\"*\"]', '2025-07-09 09:39:37', NULL, '2025-07-08 02:04:17', '2025-07-09 09:39:37'),
 (55, 'App\\Models\\RiderRegistration', 1, 'vendor-token', '27b6c2f6962f9facb56d33a679a345f0b0738de9583732a4c8a707d190cc8cd5', '[\"*\"]', '2025-07-08 06:31:59', NULL, '2025-07-08 04:01:40', '2025-07-08 06:31:59'),
-(56, 'App\\Models\\VendorRegistration', 1, 'vendor-token', '3ba7a125b00a040003383ed69172481a9183ea482d92bb6dc5953d4bd4f52653', '[\"*\"]', '2025-07-08 07:29:58', NULL, '2025-07-08 04:19:22', '2025-07-08 07:29:58');
+(56, 'App\\Models\\VendorRegistration', 1, 'vendor-token', '3ba7a125b00a040003383ed69172481a9183ea482d92bb6dc5953d4bd4f52653', '[\"*\"]', '2025-07-09 00:12:01', NULL, '2025-07-08 04:19:22', '2025-07-09 00:12:01'),
+(57, 'App\\Models\\RiderRegistration', 2, 'vendor-token', 'a73c3b188bb67ec1d2e79547d33582a0826577c044eba5c8b411c00f3af99c1f', '[\"*\"]', '2025-07-09 00:58:40', NULL, '2025-07-08 23:29:37', '2025-07-09 00:58:40');
 
 -- --------------------------------------------------------
 
@@ -453,7 +509,7 @@ CREATE TABLE `rider_registration` (
 
 INSERT INTO `rider_registration` (`id`, `first_name`, `last_name`, `phone_number`, `email`, `password`, `date_of_birth`, `address`, `pincode`, `pan_number`, `driving_licence_number`, `driving_licence_photo`, `profile_photo`, `orders_delivered`, `status`, `availability`, `latitude`, `longitude`, `created_at`, `updated_at`) VALUES
 (1, 'shubh', 'sharma', '1234567890', 'ys0979727@gmail.com', '$2y$12$XOxTEtqYcB8U99kytFXW2OJ98.FTC9E9UIKxs.UQ06wHcZao4yAB6', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'active', 'unavailable', 0.000000, 0.000000, '2025-07-03 05:53:58', '2025-07-08 07:29:58'),
-(2, 'shubh', 'sharma', '1234567891', 'rider123@example.com', '$2y$12$p5WjDQZM9yrKsQobc02wxeHXtzH8arJem37MJKWEw9O06zKUATsKa', '1995-06-15', '123 Rider Street, Block A', '110011', 'ABCDE1234F', 'DL-042022-1234567', NULL, NULL, 0, 'active', 'available', 28.627000, 28.627000, '2025-07-03 05:54:12', '2025-07-03 06:27:44'),
+(2, 'shubh', 'sharma', '1234567891', 'rider123@example.com', '$2y$12$p5WjDQZM9yrKsQobc02wxeHXtzH8arJem37MJKWEw9O06zKUATsKa', '1995-06-15', '123 Rider Street, Block A', '110011', 'ABCDE1234F', 'DL-042022-1234567', NULL, NULL, 2, 'active', 'available', 28.627000, 77.209000, '2025-07-03 05:54:12', '2025-07-09 00:58:40'),
 (3, 'rider2', 'fully', '9873503732', NULL, '$2y$12$Iig4lqaKrEyzYrx5c6qrkuWIYKzvKYpsd.DkFpsuX37o2UIgQXa8m', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'active', 'available', NULL, NULL, '2025-07-06 23:47:27', '2025-07-06 23:47:27'),
 (4, 'rider2', 'fully', '9873503731', NULL, '$2y$12$PIsGXEv6RBvXjgl7o93vl.0Art89FswQDeaQvbtDpXQziyVwPD19S', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'inactive', 'available', NULL, NULL, '2025-07-06 23:51:28', '2025-07-06 23:51:28'),
 (5, 'rider2', 'fully', '9873503733', NULL, '$2y$12$OValSLh2UlwTFYufez8ePO0H7SKsfRXTvULEYSYAekAWlME1AYlIm', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 'inactive', 'unavailable', NULL, NULL, '2025-07-06 23:52:04', '2025-07-06 23:52:04'),
@@ -525,12 +581,16 @@ INSERT INTO `users` (`id`, `name`, `email`, `role`, `email_verified_at`, `passwo
 
 CREATE TABLE `user_accounts` (
   `id` bigint(20) UNSIGNED NOT NULL,
+  `user_code` varchar(255) DEFAULT NULL,
   `first_name` varchar(255) NOT NULL,
   `last_name` varchar(255) NOT NULL,
   `phone_number` varchar(255) NOT NULL,
   `password` varchar(255) NOT NULL,
   `referral_code` varchar(255) DEFAULT NULL,
   `status` enum('active','inactive') NOT NULL DEFAULT 'active',
+  `latitude` decimal(10,7) DEFAULT NULL,
+  `longitude` decimal(10,7) DEFAULT NULL,
+  `location` varchar(255) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -539,13 +599,13 @@ CREATE TABLE `user_accounts` (
 -- Dumping data for table `user_accounts`
 --
 
-INSERT INTO `user_accounts` (`id`, `first_name`, `last_name`, `phone_number`, `password`, `referral_code`, `status`, `created_at`, `updated_at`) VALUES
-(1, 'Yash', 'Sharma', '7017026233', '$2y$12$z02lpUdPuXxciGLm6W.bPeA3dkt2uoPkZQZwzEvwRx0sf9fmrp1yq', 'REF123', 'active', '2025-07-03 03:59:31', '2025-07-07 01:03:24'),
-(2, 'user2', 'click', '12345678901', '$2y$12$dYmqiequ22C7ojEpX2tSv.Klb9gISmVAqLvJRSHhQYfv/uRcnoeKe', NULL, 'active', '2025-07-07 01:00:40', '2025-07-07 01:00:40'),
-(3, 'user2', 'click', '12345678902', '$2y$12$5k2.E4iO3kYqLLGrpNn8peIgsG8/Cd9yqlkpe68.4genM05/7HEEG', NULL, 'active', '2025-07-07 01:00:49', '2025-07-07 01:00:49'),
-(4, 'user2', 'click', '12345678903', '$2y$12$bKWPWMp575yvVLLqV4FjpeeIDEKaVry2fYJnzt1EQ4IcdDrz2ul8S', NULL, 'active', '2025-07-07 01:00:54', '2025-07-07 01:00:54'),
-(5, 'user2', 'click', '12345678904', '$2y$12$L42cZlrVwsBz3aWBLchqze99Aic0Ayopi87VwyABXSShd9GFcWIxe', NULL, 'active', '2025-07-07 01:00:59', '2025-07-07 01:00:59'),
-(6, 'user2', 'click', '12345678905', '$2y$12$9vc5bBvQ7b0cCJjuk109tu3MQirQpZZCfBNLBAzATvlVqAwiIPste', NULL, 'active', '2025-07-07 01:01:04', '2025-07-07 01:01:04');
+INSERT INTO `user_accounts` (`id`, `user_code`, `first_name`, `last_name`, `phone_number`, `password`, `referral_code`, `status`, `latitude`, `longitude`, `location`, `created_at`, `updated_at`) VALUES
+(1, 'USR-K9M4QX  \n', 'Yash', 'Sharma', '7017026233', '$2y$12$z02lpUdPuXxciGLm6W.bPeA3dkt2uoPkZQZwzEvwRx0sf9fmrp1yq', 'REF123', 'active', NULL, NULL, NULL, '2025-07-03 03:59:31', '2025-07-07 01:03:24'),
+(2, 'USR-T2ZL8P  \n', 'user2', 'click', '12345678901', '$2y$12$dYmqiequ22C7ojEpX2tSv.Klb9gISmVAqLvJRSHhQYfv/uRcnoeKe', 'REF123', 'active', NULL, NULL, NULL, '2025-07-07 01:00:40', '2025-07-07 01:00:40'),
+(3, 'USR-J7D3WC  \n', 'user2', 'click', '12345678902', '$2y$12$5k2.E4iO3kYqLLGrpNn8peIgsG8/Cd9yqlkpe68.4genM05/7HEEG', 'REF123', 'active', NULL, NULL, NULL, '2025-07-07 01:00:49', '2025-07-07 01:00:49'),
+(4, 'USR-X5NQ0A  \n', 'user2', 'click', '12345678903', '$2y$12$bKWPWMp575yvVLLqV4FjpeeIDEKaVry2fYJnzt1EQ4IcdDrz2ul8S', 'REF123', 'active', NULL, NULL, NULL, '2025-07-07 01:00:54', '2025-07-07 01:00:54'),
+(5, 'USR-M1V9ZE  \n', 'user2', 'click', '12345678904', '$2y$12$L42cZlrVwsBz3aWBLchqze99Aic0Ayopi87VwyABXSShd9GFcWIxe', 'REF123', 'active', NULL, NULL, NULL, '2025-07-07 01:00:59', '2025-07-07 01:00:59'),
+(6, 'USR-R8TYKU  \n', 'user2', 'click', '12345678905', '$2y$12$9vc5bBvQ7b0cCJjuk109tu3MQirQpZZCfBNLBAzATvlVqAwiIPste', 'REF123', 'active', NULL, NULL, 'Noida 63', '2025-07-07 01:01:04', '2025-07-07 01:01:04');
 
 -- --------------------------------------------------------
 
@@ -609,8 +669,8 @@ CREATE TABLE `vendor_registration` (
 --
 
 INSERT INTO `vendor_registration` (`id`, `first_name`, `last_name`, `phone_number`, `password`, `shop_name`, `owner_name`, `shop_address`, `pin_code`, `fssai_license_number`, `food_license_number`, `pan_number`, `shop_photo`, `food_license_photo`, `created_at`, `updated_at`, `verification_status`, `status`, `availability`, `latitude`, `longitude`, `order_id`, `accept_status`, `vendor_code`) VALUES
-(1, 'Amit', 'sharm', '9876543200', '$2y$12$aBKt01ven/IuvKljqIFYOOJNY/VfTT/IvU6qdFHw2guA8LMxkW0S.', 'Fresh Mart', 'Ravi Sharma', '123 Main Street, Delhi', '110011', 'FSSAI1234567', 'FOODLIC890123', 'ABCDE1234FS', NULL, NULL, '2025-07-02 02:01:06', '2025-07-08 04:26:31', 'verify', 'active', 'available', 28.6135000, 77.3770000, NULL, 'pending', NULL),
-(4, 'yash', 'hello', '123456', '$2y$12$NhLbSc3UWhEiUCxlmX8VROPlmU7TMd9j15KoOCrhSNLwRIIDO5BqG', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2025-07-03 01:17:11', '2025-07-03 23:49:26', 'reject', 'inactive', 'available', NULL, NULL, NULL, 'pending', NULL);
+(1, 'Amit', 'sharm', '9876543200', '$2y$12$aBKt01ven/IuvKljqIFYOOJNY/VfTT/IvU6qdFHw2guA8LMxkW0S.', 'Fresh Mart', 'Ravi Sharma', '123 Main Street, Delhi', '110011', 'FSSAI1234567', 'FOODLIC890123', 'ABCDE1234FS', NULL, NULL, '2025-07-02 02:01:06', '2025-07-08 04:26:31', 'verify', 'active', 'available', 28.6135000, 77.3770000, NULL, 'pending', 'SHOP-9132\n'),
+(4, 'yash', 'hello', '123456', '$2y$12$NhLbSc3UWhEiUCxlmX8VROPlmU7TMd9j15KoOCrhSNLwRIIDO5BqG', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2025-07-03 01:17:11', '2025-07-03 23:49:26', 'reject', 'inactive', 'available', NULL, NULL, NULL, 'pending', 'SHOP-FF82\n');
 
 --
 -- Indexes for dumped tables
@@ -646,6 +706,7 @@ ALTER TABLE `migrations`
 --
 ALTER TABLE `orders`
   ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `orders_order_code_unique` (`order_code`),
   ADD KEY `orders_user_id_foreign` (`user_id`),
   ADD KEY `orders_rider_id_foreign` (`rider_id`),
   ADD KEY `orders_vendor_id_foreign` (`vendor_id`);
@@ -657,6 +718,13 @@ ALTER TABLE `order_items`
   ADD PRIMARY KEY (`id`),
   ADD KEY `order_items_order_id_foreign` (`order_id`),
   ADD KEY `order_items_product_id_foreign` (`product_id`);
+
+--
+-- Indexes for table `order_status_logs`
+--
+ALTER TABLE `order_status_logs`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `order_status_logs_order_id_foreign` (`order_id`);
 
 --
 -- Indexes for table `password_reset_tokens`
@@ -713,7 +781,8 @@ ALTER TABLE `users`
 --
 ALTER TABLE `user_accounts`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `user_accounts_phone_number_unique` (`phone_number`);
+  ADD UNIQUE KEY `user_accounts_phone_number_unique` (`phone_number`),
+  ADD UNIQUE KEY `user_accounts_user_code_unique` (`user_code`);
 
 --
 -- Indexes for table `vendor_bank_details`
@@ -755,25 +824,31 @@ ALTER TABLE `failed_jobs`
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=48;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=53;
 
 --
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=31;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=45;
 
 --
 -- AUTO_INCREMENT for table `order_items`
 --
 ALTER TABLE `order_items`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=45;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=65;
+
+--
+-- AUTO_INCREMENT for table `order_status_logs`
+--
+ALTER TABLE `order_status_logs`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `personal_access_tokens`
 --
 ALTER TABLE `personal_access_tokens`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=57;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=58;
 
 --
 -- AUTO_INCREMENT for table `products`
@@ -841,6 +916,12 @@ ALTER TABLE `orders`
 ALTER TABLE `order_items`
   ADD CONSTRAINT `order_items_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `order_items_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `order_status_logs`
+--
+ALTER TABLE `order_status_logs`
+  ADD CONSTRAINT `order_status_logs_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `products`

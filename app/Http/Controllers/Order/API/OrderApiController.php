@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use App\Models\RiderRegistration;
 
 use App\Models\VendorRegistration;
+use Illuminate\Support\Str;
+use Carbon\Carbon;
 
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -16,7 +18,8 @@ use Illuminate\Support\Facades\Auth;
 
 class OrderApiController extends Controller
 {
-    public function store(Request $request)
+   
+ public function store(Request $request)
 {
     try {
         // ✅ Validate the request
@@ -24,6 +27,8 @@ class OrderApiController extends Controller
             'location' => 'nullable|string|min:1',
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
+            'payment_status' => 'required|in:online,cash_on_delivery', // 👈 here
+
             'items' => 'required|array|min:1',
             'items.*.product_id' => 'required|exists:products,id',
             'items.*.quantity' => 'required|integer|min:1',
@@ -80,6 +85,10 @@ class OrderApiController extends Controller
             'location'     => $validated['location'] ?? null,
             'latitude'     => $validated['latitude'],
             'longitude'    => $validated['longitude'],
+            'order_code'   => 'ORD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6)),
+            'payment_status' => $request->input('payment_status', 'cash_on_delivery'), // default to COD
+
+
         ]);
 
         // ✅ Add each item to order
@@ -109,6 +118,30 @@ class OrderApiController extends Controller
         ], 500);
     }
 }
+
+public function showAllOrders()
+{
+    $today = Carbon::today();
+
+    $orders = \App\Models\Order::with(['vendor', 'rider', 'user'])
+                ->orderBy('created_at', 'desc')
+                ->paginate(25);
+
+    $todayOrdersCount = \App\Models\Order::whereDate('created_at', $today)->count();
+    $pendingCount = \App\Models\Order::where('status', 'pending')->count();
+    $deliveredCount = \App\Models\Order::where('status', 'delivered')->count();
+    $cancelledCount = \App\Models\Order::where('status', 'cancelled')->count();
+
+    return view('freshcut.Order', compact(
+        'orders',
+        'todayOrdersCount',
+        'pendingCount',
+        'deliveredCount',
+        'cancelledCount'
+    ));
+}
+
+
 
 
 

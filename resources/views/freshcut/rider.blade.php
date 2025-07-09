@@ -25,7 +25,7 @@
                                         Total Deliveries
                                     </div>
                                 </span>
-                                <h2 class="mb-0">6</h2>
+                                <h2 class="mb-0">{{$deliveredOrders}}</h2>
                             </div>
                         </div>
                     </div>
@@ -50,7 +50,7 @@
                                         Today's Deliveries
                                     </div>
                                 </span>
-                                <h2 class="mb-0">6</h2>
+                                <h2 class="mb-0">{{$todayDeliveries}}</h2>
                             </div>
                         </div>
                     </div>
@@ -75,7 +75,7 @@
                                         Pending Deliveries
                                     </div>
                                 </span>
-                                <h2 class="mb-0">0</h2>
+                                <h2 class="mb-0">{{$pendingDeliveries}}</h2>
                             </div>
                         </div>
                     </div>
@@ -100,7 +100,7 @@
                                         Total Riders
                                     </div>
                                 </span>
-                                <h2 class="mb-0">5</h2>
+                                <h2 class="mb-0">{{$totalRiders}}</h2>
                             </div>
                         </div>
                     </div>

@@ -14,6 +14,7 @@ use App\Http\Controllers\Category\API\CategoryController;
 use App\Http\Controllers\Banner\API\BannerController;
 use App\Http\Controllers\User\API\UserApiController;
 use App\Http\Controllers\Role\API\RoleApiController;
+use App\Http\Controllers\Order\API\OrderApiController;
 
 use App\Http\Controllers\Products\API\ProdcutsApiController;
 
@@ -31,6 +32,7 @@ Route::post('/roles/store', [RoleApiController::class, 'store'])->name('roles.st
 Route::get('/role', [RoleApiController::class, 'showall'])->name('roles');
 
 // ------------------- PROTECTED ROUTES -------------------
+Route::get('/allvendor',[OrderApiController::class,'showallorders']);
 
 Route::middleware('auth')->group(function () {
     
@@ -63,7 +65,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/offer', fn() => view('freshcut.offer'))->middleware('permission:offer');
 
     // Orders
-    Route::get('/order', fn() => view('freshcut.order'))->middleware('permission:order');
+Route::get('/order', [OrderApiController::class, 'showAllOrders'])->middleware('permission:order');
 
     // Partners (vendors)
     Route::get('/partner', [VendorRegistrationController::class, 'index'])->name('partner')->middleware('permission:partner');

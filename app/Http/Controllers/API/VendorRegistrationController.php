@@ -26,13 +26,14 @@ class VendorRegistrationController extends Controller
 
     $order = Order::where('id', $orderId)
         ->where('vendor_id', $vendor->id)
+        ->where('status', 'pending')
         ->first();
 
     if (!$order) {
         return response()->json(['error' => 'Order not found or unauthorized'], 404);
     }
 
-    $order->status = 'accepted';
+    $order->status = 'vendor_accepted';
     $order->save();
     $order = Order::where('id', $orderId)
         ->where('vendor_id', $vendor->id)
@@ -98,12 +99,21 @@ public function showorders()
 }
 
 
-  public function index()
+public function index()
 {
-    $vendors = VendorRegistration::with('vendorBankDetail')->paginate(10); // or any number per page
+    $vendors = VendorRegistration::with(['vendorBankDetail', 'orders'])
+        ->orderBy('created_at', 'desc')
+        ->paginate(10);
 
-    return view('freshcut.partner', compact('vendors'));
+    $orders = Order::with(['vendor', 'user', 'rider','items'])
+        ->orderBy('created_at', 'desc')
+        ->get();
+
+    $totalOrders = $orders->count();
+
+    return view('freshcut.partner', compact('vendors', 'orders', 'totalOrders'));
 }
+
 
 public function updateLocation(Request $request)
 {

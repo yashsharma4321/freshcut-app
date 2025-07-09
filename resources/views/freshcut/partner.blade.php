@@ -235,12 +235,15 @@
                                                     </a>
                                                 </li>
                                                 <!-- Orders -->
-                                                <li>
-                                                    <a class="dropdown-item" href="#" data-bs-toggle="modal"
-                                                        data-bs-target="#orderModal">
+                                                                                            <li>
+                                                    <a class="dropdown-item" href="#" 
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#orderModal-{{$vendor->id }}"
+                                                    data-id="{{ $vendor->id }}"> <!-- 👈 pass vendor/order ID here -->
                                                         <i class="bi bi-receipt me-2"></i> Orders
                                                     </a>
                                                 </li>
+
                                                 <!-- Inventory -->
                                                 <li>
                                                     <a class="dropdown-item" href="#" data-bs-toggle="modal"
@@ -466,85 +469,90 @@
         </div>
     @endforeach
     <!--Orders Modal -->
-    <div class="modal fade" id="orderModal" tabindex="-1" aria-labelledby="orderModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width: 100vw">
-            <div class="modal-content ms-5 me-5" style="width: 100vw">
+    <!-- Order Modal -->
+@foreach ($vendors as $vendor)
+    <div class="modal fade" id="orderModal-{{ $vendor->id }}" tabindex="-1" aria-labelledby="orderModalLabel-{{ $vendor->id }}" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content ms-5 me-5">
                 <div class="modal-header">
-                    <h5 class="modal-title h4" id="orderModalLabel">Order Service</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="orderModalLabel-{{ $vendor->id }}">Orders for Partner #{{ $vendor->id }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="table-responsive" style="overflow-x: unset">
-                        <table class="table table-hover table-body align-middle mb-0 w-100" id = "datatable">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-body align-middle w-100">
                             <thead class="gradient-bg text-white">
                                 <tr>
                                     <th>Sr. No.</th>
                                     <th>Date</th>
                                     <th>Order ID</th>
                                     <th>Amount</th>
-                                    <th>Customer Name</th>
-                                    <th>Delivery Boy</th>
-                                    <th>Delivery Location</th>
-                                    <th>Delivery Status</th>
-                                    <th>Payment Status</th>
+                                    <th>Customer</th>
+                                    <th>Rider</th>
+                                    <th>Location</th>
+                                    <th>Status</th>
+                                    <th>Payment</th>
                                 </tr>
                             </thead>
                             <tbody style="font-size: 0.8rem">
-                                <tr>
-                                    <!--sr.no-->
-                                    <td>1</td>
+                                @php $sr = 1; @endphp
+                                @foreach($orders as $order)
+                                    @if($order->vendor_id === $vendor->id)
+                                        <tr>
+                                            <td>{{ $sr++ }}</td>
+                                            <td>{{ \Carbon\Carbon::parse($order->created_at)->format('d M Y') }}<br>
+                                                <small class="text-muted">{{ \Carbon\Carbon::parse($order->created_at)->format('h:i A') }}</small>
+                                            </td>
+                                           <td>
+    {{-- Order ID --}}
+    <small class="text-muted"><b>ID:</b> ORDER{{ $order->order_code }}</small><br>
 
-                                    <!--Date time-->
-                                    <td>
-                                        30 Apr 2025<br />
-                                        <small class="text-muted">02:41 AM</small>
-                                    </td>
+    {{-- Total quantity --}}
+    <small class="text-muted">
+        Qty: {{ $order->items->sum('quantity') }}
+    </small><br>
 
-                                    <!--order info-->
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div>
-                                                <small class="text-muted"><b>ID: </b>ORDER7774468212</small>
-                                                <br />
-                                                <small class="text-muted">Quantity: </small>
-                                                <br />
-                                            </div>
-                                        </div>
-                                    </td>
+    {{-- Total amount --}}
+    <small class="text-muted">
+        Total: ₹{{ number_format($order->items->sum(fn($item) => $item->quantity * $item->price), 2) }}
+    </small>
 
-                                    <!--amount-->
-                                    <td>₹150.00</td>
+    {{-- Optional: List of all products in order --}}
+    @foreach ($order->items as $item)
+        <br>
+        <small class="text-muted">
+            • Product ID: {{ $item->product_id }},
+            Qty: {{ $item->quantity }},
+            ₹{{ $item->quantity * $item->price }}
+        </small>
+    @endforeach
+</td>
 
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div>
-                                                <span class="mb-0">User Name</span><br />
-                                                <small class="text-muted"><b>User ID:</b> ORDER7774468212</small>
-                                                <br />
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <!--Rider details-->
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div>
-                                                <span class="mb-0">Rider Name</span><br />
-                                                <small class="text-muted"><b>Rider ID:</b> ORDER7774468212</small>
-                                                <br />
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div>
-                                                <span> s-21, xy colony near pqr delhi, 203445 </span>
-                                            </div>
-                                        </div>
-                                    </td>
+                                            <td>₹{{ number_format($order->total_amount, 2) }}</td>
+                                            <td>
+                                                {{ $order->user->first_name ?? 'N/A' }}<br>
+                                                <small class="text-muted">USER{{ $order->user->user_code ?? '' }}</small>
+                                            </td>
+                                            <td>
+                                                {{ $order->rider->first_name ?? 'N/A' }}<br>
+                                                <small class="text-muted">RIDER{{ $order->rider->id ?? 'N/A' }}</small>
+                                            </td>
+                                            <td>{{ $order->location ?? 'N/A' }}</td>
+                                            <td><span class="badge bg-success">{{ ucfirst($order->status) }}</span></td>
+                                            <td>
+                                                <span class="badge bg-{{ $order->payment_status === 'cash_on_delivery' ? 'warning' : 'success' }}">
+                                                    {{ $order->payment_status === 'cash_on_delivery' ? 'COD' : ucfirst($order->payment_status) }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    @endif
+                                @endforeach
 
-                                    <td><span class="badge bg-success">Completed</span></td>
-                                    <td><span class="badge bg-success">Paid</span></td>
-                                </tr>
+                                @if ($sr === 1)
+                                    <tr>
+                                        <td colspan="9" class="text-center text-muted">No orders found for this vendor.</td>
+                                    </tr>
+                                @endif
                             </tbody>
                         </table>
                     </div>
@@ -552,6 +560,8 @@
             </div>
         </div>
     </div>
+@endforeach
+
 
     <!-- Inventory Model  -->
     <div class="modal fade" id="inventoryModal" tabindex="-1" aria-labelledby="inventoryModalLabel"

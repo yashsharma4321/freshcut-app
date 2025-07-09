@@ -32,6 +32,9 @@ Route::post('/admin-login', [UserController::class, 'login']);
 Route::post('/rider-create', [RiderApiController::class, 'store']);
 Route::post('/rider-login', [RiderApiController::class, 'login']);
 Route::middleware('auth:sanctum')->post('/rider/update-location', [RiderApiController::class, 'updateLocation']);
+Route::middleware('auth:sanctum')->post('/rider/order/accept/{orderId}', [RiderApiController::class, 'acceptOrder']);
+Route::middleware('auth:sanctum')->post('/rider/order/picked/{orderId}', [RiderApiController::class, 'pickupOrder']);
+Route::middleware('auth:sanctum')->post('/rider/order/deliver/{orderId}', [RiderApiController::class, 'deliverOrder']);
 
 // Users
 Route::post('/create-accounts-user', [UserApiController::class, 'store']);
@@ -44,7 +47,7 @@ Route::post('/products', [ProductsApiController::class, 'store']);
 
 Route::get('/order-items', [OrderItemApiController::class, 'index']);
 Route::get('/order-items/{id}', [OrderItemApiController::class, 'show']);
-
+Route::get('/order-details',[OrderApiController::class,'showAllOrders']);
 
 // ------------------ Protected Routes (auth:sanctum) ------------------
 

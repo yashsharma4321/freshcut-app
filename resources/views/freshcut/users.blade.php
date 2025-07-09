@@ -226,7 +226,7 @@
                                 </td>
                                 <td>
                                     <div class="d-flex flex-column">
-                                        <span>{{ $user->address ?? 'N/A' }}</span>
+                                        <span>{{ $user->location ?? 'N/A' }}</span>
                                     </div>
                                 </td>
                                 <td>

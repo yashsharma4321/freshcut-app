@@ -26,18 +26,19 @@ public function toggleStatus(Request $request)
 
 public function index()
 {   
-    $users = User_Accounts::paginate(5);
-   
-    $totalUsers = $users->count();
-$activeUsers = User_Accounts::where('status', 'active')->count();
-$inactiveUsers = User_Accounts::where('status', 'inactive')->count();
+    $users = User_Accounts::orderBy('created_at', 'desc')->paginate(5); // 🔽 latest first
 
-    return view('freshcut.users', compact('users', 'totalUsers','activeUsers','inactiveUsers'));
+    $totalUsers = User_Accounts::count(); // ✅ total count, not just current page
+    $activeUsers = User_Accounts::where('status', 'active')->count();
+    $inactiveUsers = User_Accounts::where('status', 'inactive')->count();
+
+    return view('freshcut.users', compact('users', 'totalUsers', 'activeUsers', 'inactiveUsers'));
 }
 
 
-     public function store(Request $request)
-    {
+
+public function store(Request $request)
+{
     try {
         $validator = Validator::make($request->all(), [
             'first_name'     => 'required|string|max:100',
@@ -51,18 +52,24 @@ $inactiveUsers = User_Accounts::where('status', 'inactive')->count();
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        // ✅ Prepare the data
         $data = $request->all();
-        $data['password'] = Hash::make($request->password); // secure password
+        $data['password'] = Hash::make($request->password);
 
-        $vendor = User_Accounts::create($data);
+        // ✅ Generate unique short user code
+        do {
+            $data['user_code'] = 'USR-' . strtoupper(Str::random(6));
+        } while (User_Accounts::where('user_code', $data['user_code'])->exists());
 
-               return response()->json(['message' => 'user registered successfully', 'vendor' => $vendor], 201);
+        // ✅ Create user
+        $user = User_Accounts::create($data);
 
+        return response()->json(['message' => 'User registered successfully', 'user' => $user], 201);
 
     } catch (\Exception $e) {
         return response()->json([
             'message' => 'Something went wrong. Please try again later.',
-            'error'   => $e->getMessage() // For debugging (optional, remove in production)
+            'error'   => $e->getMessage()
         ], 500);
     }
 }
@@ -90,6 +97,5 @@ public function login(Request $request)
         'vendor' => $vendor,
     ]);
 }
-
-
+ 
 }

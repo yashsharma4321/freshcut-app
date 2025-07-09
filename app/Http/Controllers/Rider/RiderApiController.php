@@ -1,10 +1,13 @@
 <?php
 
 namespace App\Http\Controllers\Rider;
+use Carbon\Carbon;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\RiderRegistration;
+use App\Models\Order;
+use App\Models\order_status_log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
 
@@ -12,10 +15,137 @@ class RiderApiController extends Controller
 {
 
 
-    public function index()
+
+public function acceptOrder($orderId)
 {
-    $rider = RiderRegistration::with('riderBankDetail')->paginate(5); // 10 per page
-    return view('freshcut.rider', compact('rider'));
+    $rider = auth()->user(); // rider logged in
+
+    if (!$rider) {
+        return response()->json(['error' => 'Unauthorized'], 401);
+    }
+
+    // Find the order assigned to this rider
+    
+    $order = Order::where('id', $orderId)
+        ->where('rider_id', $rider->id)
+        // ->where('status', 'vendor_accepted')
+        ->first();
+
+    if (!$order) {
+        return response()->json(['error' => 'Order not found or not assigned to you'], 404);
+    }
+
+    // Update order status
+    $order->status = 'rider_accepted'; // or 'in_transit'
+    $order->save();
+    
+
+   
+   
+    return response()->json([
+        'message' => 'Order accepted by rider',
+        'order_id' => $order->id,
+    ]);
+}
+
+//for order pick 
+
+public function pickupOrder($orderId)
+{    
+    // return "hello";
+
+    $rider = auth()->user(); // rider logged in
+    if (!$rider) {
+        return response()->json(['error' => 'Unauthorized'], 401);
+    }
+
+    $order = Order::where('id', $orderId)
+        ->where('rider_id', $rider->id)
+        ->where('status', 'rider_accepted')
+        ->first();
+
+    if (!$order) {
+        return response()->json(['error' => 'Order not found or unauthorized'], 404);
+    }
+
+    $order->status = 'order_picked';
+    $order->save();
+
+    return response()->json([
+        'message' => 'Order marked as picked successfully.',
+        'order_id' => $order->id
+    ]);
+}
+
+//deliver order
+
+public function deliverOrder($orderId)
+{
+    $rider = auth()->user(); // rider logged in
+
+    if (!$rider) {
+        return response()->json(['error' => 'Unauthorized'], 401);
+    }
+
+    $order = Order::where('id', $orderId)
+        ->where('rider_id', $rider->id)
+        // ->where('status', 'order_picked')
+        ->first();
+
+    if (!$order) {
+        return response()->json(['error' => 'Order not found or unauthorized'], 404);
+    }
+
+    // Update status to delivered
+    $order->status = 'delivered';
+    $order->save();
+
+    // (Optional) Log status change
+    $riderdeliver = $rider->orders_delivered;
+ 
+    $riderdeliver =$riderdeliver + 1;
+
+    $rider->orders_delivered = $riderdeliver;
+    $rider->availability = 'available';
+
+    $rider->save();
+    return response()->json([
+        'message' => 'Order marked as delivered successfully.',
+        'order_id' => $order->id
+    ]);
+}
+
+
+   public function index()
+{
+    $rider = RiderRegistration::with('riderBankDetail')
+                ->orderBy('created_at', 'desc') // 🔽 latest riders first
+                ->paginate(10);
+
+    $totalRiders = RiderRegistration::count();
+
+    $totalDeliveries = Order::whereNotNull('rider_id')->count();
+
+    $todayDeliveries = Order::whereNotNull('rider_id')
+        ->whereDate('created_at', Carbon::today())
+        ->count();
+
+    $pendingDeliveries = Order::where('status', 'pending')
+      
+        ->count();
+
+    $deliveredOrders = Order::where('status', 'delivered')
+        ->whereNotNull('rider_id')
+        ->count();
+
+    return view('freshcut.rider', compact(
+        'rider',
+        'totalRiders',
+        'totalDeliveries',
+        'todayDeliveries',
+        'pendingDeliveries',
+        'deliveredOrders'
+    ));
 }
 
 

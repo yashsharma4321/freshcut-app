@@ -14,10 +14,16 @@ class User_Accounts extends Model
      protected $table = 'user_accounts';
 
     protected $fillable = [
-        'first_name', 'last_name', 'phone_number', 'password','referral_code',  'status'
+        'first_name', 'last_name', 'phone_number', 'password','referral_code',  'status','user_code','latitude','longitude','location',
         
     ];
       protected $hidden = [
         'password',
     ];
+       
+
+public function allusers()
+{
+    return $this->hastomany(Role::class, 'id');
+}
 }
