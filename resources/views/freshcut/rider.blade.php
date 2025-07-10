@@ -200,7 +200,7 @@
 
                                     <td class="name">
                                         <span>{{ $user->first_name }} {{ $user->last_name }}</span><br />
-                                        <small class="text-muted"><b>ID:</b> {{ $user->id }}</small>
+                                        <small class="text-muted"><b>ID:</b> {{ $user->rider_code }}</small>
                                     </td>
 
                                     <td class="phone">{{ $user->phone_number }}</td>
@@ -279,18 +279,20 @@
                                                         Wallet
                                                     </a>
                                                 </li>
-                                                <li>
-                                                    <a class="dropdown-item text-danger cursor-pointer"
-                                                        onclick="toggleStatus(101, this)">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16"
-                                                            height="16" fill="currentColor"
-                                                            class="bi bi-toggle-off me-2" viewBox="0 0 16 16">
-                                                            <path
-                                                                d="M11 4a4 4 0 0 1 0 8H8a5 5 0 0 0 2-4 5 5 0 0 0-2-4zm-6 8a4 4 0 1 1 0-8 4 4 0 0 1 0 8M0 8a5 5 0 0 0 5 5h6a5 5 0 0 0 0-10H5a5 5 0 0 0-5 5" />
-                                                        </svg>
-                                                        Deactivate
-                                                    </a>
+                                               <li>
+                                                <form action="{{ route('rider.toggleStatus', $user->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to toggle the status?');">
+    @csrf
+    <button type="submit" class="dropdown-item text-danger">
+        @if ($user->status === 'active')
+            <i class="bi bi-toggle-on me-2 text-success"></i> Deactivate
+        @else
+            <i class="bi bi-toggle-off me-2 text-danger"></i> Activate
+        @endif
+    </button>
+</form>
+
                                                 </li>
+
                                             </ul>
                                         </div>
                                     </td>
@@ -397,20 +399,20 @@
                             <div class="col-md-3">
                                 <h6><small>A/C Holder Name:</small></h6>
                                 <p class="border rounded px-3 py-2 m-0">
-                                    {{ $rider->riderBank->account_holder_name ?? 'N/A' }}</p>
+                                   {{ optional($rider->riderBankDetail)->account_holder_name ?? 'N/A' }}</p>
                             </div>
                             <div class="col-md-3">
                                 <h6><small>A/C Number:</small></h6>
-                                <p class="border rounded px-3 py-2 m-0">{{ $rider->riderBank->account_number ?? 'N/A' }}
+                                <p class="border rounded px-3 py-2 m-0">{{ $rider->riderBankDetail->account_number ?? 'N/A' }}
                                 </p>
                             </div>
                             <div class="col-md-3">
                                 <h6><small>IFSC Code:</small></h6>
-                                <p class="border rounded px-3 py-2 m-0">{{ $rider->riderBank->ifsc_code ?? 'N/A' }}</p>
+                                <p class="border rounded px-3 py-2 m-0">{{ $rider->riderBankDetail->ifsc_code ?? 'N/A' }}</p>
                             </div>
                             <div class="col-md-3">
                                 <h6><small>UPI ID:</small></h6>
-                                <p class="border rounded px-3 py-2 m-0">{{ $rider->riderBank->upi_id ?? 'N/A' }}</p>
+                                <p class="border rounded px-3 py-2 m-0">{{ $rider->riderBankDetail->upi_id ?? 'N/A' }}</p>
                             </div>
                         </div>
 
@@ -614,6 +616,11 @@
 @endsection
 
 @section('scripts')
+@if(session('success'))
+    <div class="alert alert-success position-fixed top-0 end-0 m-3 z-1050 shadow" style="min-width: 250px;">
+        {{ session('success') }}
+    </div>
+@endif
 
 <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -672,7 +679,46 @@
                 filterTable();
             });
         });
-    </script>
+
+
+
+
+// function toggleStatus(riderId, currentStatus, element) {
+//     let tokenMeta = document.querySelector('meta[name="csrf-token"]');
+// let csrfToken = tokenMeta ? tokenMeta.getAttribute('content') : '';
+//     let newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+//     console.log(newStatus);
+//     console.log(riderId);
+
+//     fetch(`/api/rider/toggle-status/${riderId}`, {
+//         method: 'POST',
+//         headers: {
+//             'Content-Type': 'application/json',
+//             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+//         },
+//         body: JSON.stringify({ status: newStatus })
+//     })
+//     .then(response => response.json())
+//     .then(data => {
+//         if (data.success) {
+//             // Update text/icon without reload
+//             element.innerHTML = newStatus === 'active'
+//                 ? '<i class="bi bi-toggle-on me-2 text-success"></i> Deactivate'
+//                 : '<i class="bi bi-toggle-off me-2 text-danger"></i> Activate';
+//         } else {
+//             alert('Failed to update status');
+//         }
+//     })
+//     .catch(error => {
+//         console.error(error);
+//         alert('Something went wrong!');
+//     });
+// }
+
+
+
+</script>
+  
 
 
 @endsection

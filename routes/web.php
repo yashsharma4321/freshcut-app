@@ -1,7 +1,4 @@
-<!-- @php
-  $isSuperAdmin = auth()->user()->role === 'super admin';
-  $userPermissions = session('user_permissions', []);
-@endphp -->
+
 <?php
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
@@ -18,7 +15,7 @@ use App\Http\Controllers\Order\API\OrderApiController;
 
 use App\Http\Controllers\Products\API\ProdcutsApiController;
 
-use App\Models\VendorRegistration;
+
 
 // ------------------- AUTH ROUTES -------------------
 
@@ -40,12 +37,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/', [UserController::class, 'index'])->name('home');
 
     // Admin Management
-    Route::get('/mangeadmin', [UserController::class, 'showall'])->name('user');
+    Route::get('/mangeadmin', [UserController::class, 'showall'])->name('manageradmin');
     Route::post('/mangeadmin', [UserController::class, 'createUser'])->name('users.createUser');
 
     // Products
     // Route::get('/addproduct', fn() => view('freshcut.addProduct'))->middleware('permission:product');
-    Route::get('/addproduct', [ProdcutsApiController::class, 'index']);
+    Route::get('/addproduct', [ProdcutsApiController::class, 'index'])->name('addproduct');
     Route::post('/addproduct',[ProdcutsApiController::class,'store'])->name('addproduct.store');
     Route::put('/products/{id}/update', [ProdcutsApiController::class, 'update'])->name('products.update');
     Route::delete('/products/{id}', [ProdcutsApiController::class, 'destroy'])->name('products.destroy');
@@ -58,14 +55,14 @@ Route::middleware('auth')->group(function () {
     Route::delete('/banners/{id}', [BannerController::class, 'destroy'])->name('banner.destroy');
 
     // Inventory
-    Route::get('/inventory', fn() => view('freshcut.inventory'))->middleware('permission:inventory');
+    Route::get('/inventory', fn() => view('freshcut.inventory'))->name('inventory')->middleware('permission:inventory');
 
     // Notifications & Offers
-    Route::get('/notification', fn() => view('freshcut.notification'))->middleware('permission:notification');
-    Route::get('/offer', fn() => view('freshcut.offer'))->middleware('permission:offer');
+    Route::get('/notification', fn() => view('freshcut.notification'))->name('notification')->middleware('permission:notification');
+    Route::get('/offer', fn() => view('freshcut.offer'))->name('offer')->middleware('permission:offer');
 
     // Orders
-Route::get('/order', [OrderApiController::class, 'showAllOrders'])->middleware('permission:order');
+Route::get('/order', [OrderApiController::class, 'showAllOrders'])->name('order')->middleware('permission:order');
 
     // Partners (vendors)
     Route::get('/partner', [VendorRegistrationController::class, 'index'])->name('partner')->middleware('permission:partner');
@@ -74,20 +71,21 @@ Route::get('/order', [OrderApiController::class, 'showAllOrders'])->middleware('
     Route::delete('/vendors/{id}', [VendorController::class, 'destroy'])->name('vendors.destroy');
 
     // Promo Code
-    Route::get('/promoCode', fn() => view('freshcut.promoCode'))->middleware('permission:promoCode');
+    Route::get('/promoCode', fn() => view('freshcut.promoCode'))->name('promoCode')->middleware('permission:promoCode');
 
     // Reports
-    Route::get('/report', fn() => view('freshcut.report'))->middleware('permission:report');
+    Route::get('/report', fn() => view('freshcut.report'))->name('report')->middleware('permission:report');
 
     // Riders
-    Route::get('/rider', [RiderApiController::class, 'index'])->middleware('permission:rider');
+    Route::get('/rider', [RiderApiController::class, 'index'])->name('rider')->middleware('permission:rider');
+    Route::post('/rider/toggle-status/{id}', [RiderApiController::class, 'toggleStatus'])->name('rider.toggleStatus');
 
     // Categories
     Route::get('/category', [CategoryController::class, 'index'])->name('categories')->middleware('permission:category');
     Route::post('/categories/store', [CategoryController::class, 'store'])->name('categories.store');
 
     // Transactions
-    Route::get('/transaction', fn() => view('freshcut.transaction'))->middleware('permission:transaction');
+    Route::get('/transaction', fn() => view('freshcut.transaction'))->name('transaction')->middleware('permission:transaction');
 
     
     // User API Details

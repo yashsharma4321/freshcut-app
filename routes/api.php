@@ -35,10 +35,12 @@ Route::middleware('auth:sanctum')->post('/rider/update-location', [RiderApiContr
 Route::middleware('auth:sanctum')->post('/rider/order/accept/{orderId}', [RiderApiController::class, 'acceptOrder']);
 Route::middleware('auth:sanctum')->post('/rider/order/picked/{orderId}', [RiderApiController::class, 'pickupOrder']);
 Route::middleware('auth:sanctum')->post('/rider/order/deliver/{orderId}', [RiderApiController::class, 'deliverOrder']);
+Route::post('/rider/toggle-status/{id}', [RiderApiController::class, 'toggleStatus']);
 
 // Users
 Route::post('/create-accounts-user', [UserApiController::class, 'store']);
 Route::post('/user-login', [UserApiController::class, 'login']);
+
 
 // Products (store product - public access for now, consider protecting later)
 Route::post('/products', [ProductsApiController::class, 'store']);
@@ -49,12 +51,25 @@ Route::get('/order-items', [OrderItemApiController::class, 'index']);
 Route::get('/order-items/{id}', [OrderItemApiController::class, 'show']);
 Route::get('/order-details',[OrderApiController::class,'showAllOrders']);
 
+
+Route::post('/user/send-otp', [UserApiController::class, 'sendOtp']);
+Route::post('/user/verify-otp', [UserApiController::class, 'verifyOtp']);
+Route::post('/user/reset-password', [UserApiController::class, 'resetPassword']);
+
 // ------------------ Protected Routes (auth:sanctum) ------------------
 
 Route::middleware('auth:sanctum')->group(function () {
+
+  //user profile
+Route::get('/user/getprofile',[UserApiController::class,'getProfile']);
+Route::post('/user/logout',[UserApiController::class,'logout']);
+Route::post('/user/updateprofile',[UserApiController::class,'updateprofile']);
+
+
 Route::post('/orders', [OrderApiController::class, 'store']);
 Route::post('/order-items', [OrderItemApiController::class, 'store']);
-    // Logout
+
+    // Logout 
     Route::post('/admin-logout', [UserController::class, 'logout']);
     Route::post('/vendor-logout', [VendorRegistrationController::class, 'logout']);
 

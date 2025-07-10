@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Rider;
 use Carbon\Carbon;
-
+use Illuminate\Support\Str;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\RiderRegistration;
@@ -12,10 +12,22 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
 
 class RiderApiController extends Controller
+{public function toggleStatus(Request $request, $id)
 {
+    $rider = RiderRegistration::findOrFail($id);
+
+    // Toggle the status
+    $rider->status = $rider->status === 'active' ? 'inactive' : 'active';
+    $rider->save();
+
+    return redirect()->back()->with('success', 'Rider status updated successfully!');
+}
 
 
 
+
+
+//for accepting order
 public function acceptOrder($orderId)
 {
     $rider = auth()->user(); // rider logged in
@@ -138,6 +150,7 @@ public function deliverOrder($orderId)
         ->whereNotNull('rider_id')
         ->count();
 
+// return response()->json($rider, 200, [], JSON_PRETTY_PRINT);
     return view('freshcut.rider', compact(
         'rider',
         'totalRiders',
@@ -191,38 +204,44 @@ public function updateLocation(Request $request)
 }
 
 
-    public function store(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'first_name'             => 'required|string|max:100',
-            'last_name'              => 'required|string|max:100',
-            'phone_number'           => 'required|string|max:15|unique:rider_registration,phone_number',
-            'password'               => 'required|string|min:6|confirmed',
-            'email'                  => 'nullable|email|unique:rider_registration,email',
-            
-            'date_of_birth'          => 'nullable|date',
-            'address'                => 'nullable|string',
-            'pincode'                => 'nullable|string|max:10',
-            'pan_number'             => 'nullable|string|max:20',
-            'driving_licence_number' => 'nullable|string|max:50',
-            'driving_licence_photo'  => 'nullable|string', // handle upload if needed
-            'profile_photo'          => 'nullable|string', // handle upload if needed
-        ]);
+   public function store(Request $request)
+{
+    $validator = Validator::make($request->all(), [
+        'first_name'             => 'required|string|max:100',
+        'last_name'              => 'required|string|max:100',
+        'phone_number'           => 'required|string|max:15|unique:rider_registration,phone_number',
+        'password'               => 'required|string|min:6|confirmed',
+        'email'                  => 'nullable|email|unique:rider_registration,email',
 
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
+        'date_of_birth'          => 'nullable|date',
+        'address'                => 'nullable|string',
+        'pincode'                => 'nullable|string|max:10',
+        'pan_number'             => 'nullable|string|max:20',
+        'driving_licence_number' => 'nullable|string|max:50',
+        'driving_licence_photo'  => 'nullable|string',
+        'profile_photo'          => 'nullable|string',
+    ]);
 
-        $data = $request->all();
-        $data['password'] = Hash::make($request->password);
-
-        $rider = RiderRegistration::create($data);
-
-        return response()->json([
-            'message' => 'Rider registered successfully',
-            'rider'   => $rider
-        ], 201);
+    if ($validator->fails()) {
+        return response()->json(['errors' => $validator->errors()], 422);
     }
+
+    $data = $request->all();
+    $data['password'] = Hash::make($request->password);
+
+    // ✅ Generate unique rider_code before creation
+    do {
+        $data['rider_code'] = 'RIDER-' . strtoupper(Str::random(6));
+    } while (RiderRegistration::where('rider_code', $data['rider_code'])->exists());
+
+    // Create with rider_code directly
+    $rider = RiderRegistration::create($data);
+
+    return response()->json([
+        'message' => 'Rider registered successfully',
+        'rider'   => $rider
+    ], 201);
+}
 
 
 
