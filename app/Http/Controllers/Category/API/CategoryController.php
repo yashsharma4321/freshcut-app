@@ -73,6 +73,55 @@ class CategoryController extends Controller
 
 }
 
+public function getcategory()
+{
+    $categories = Category::with('products')->get();
+
+    // Update image paths using asset() helper
+    $categories->map(function ($category) {
+        if ($category->image) {
+            $category->image = asset('storage/' . $category->image);
+        }
+        return $category;
+    });
+
+    $inactiveCategories = Category::where('status', 'inactive')->count();
+    $totalProducts = Products::count();
+
+    return response()->json([
+        'categories' => $categories,
+        'inactive_categories' => $inactiveCategories,
+        'total_products' => $totalProducts,
+    ]);
+}
+
+
+public function getCategoryProducts($id)
+{
+    // Get all categories
+    $categories = Category::with('products')->find($id); 
+
+    // Count of inactive categories
+    $inactiveCategories = Category::where('status', 'inactive')->count();
+
+    // Total products count
+    $totalProducts = Products::count(); // no need for full namespace
+
+    return response()->json([
+        'categories' => $categories,
+        'inactive_categories' => $inactiveCategories,
+        'total_products' => $totalProducts,
+    ]);
+}
+
+
+
+
+
+
+
+
+
 
 
 }

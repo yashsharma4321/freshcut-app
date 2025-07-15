@@ -327,7 +327,10 @@ placeholder="e.g., Limited Time Offer" required />
 <input class="form-control" type="file" id="image" name="image" accept="image/*"
 required />
 </div>
-
+<div class="mb-3">
+    <label for="link" class="form-label">Redirect Link</label>
+    <input type="url" class="form-control" id="link" name="link" placeholder="https://example.com">
+</div>
 <div class="row">
 <div class="col-md-6 mb-3">
 <label for="start_date" class="form-label">Start Date</label>

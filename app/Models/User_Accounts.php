@@ -12,7 +12,7 @@ class User_Accounts extends Model
 {
     use HasFactory,HasApiTokens;
      protected $table = 'user_accounts';
-     
+
 protected $fillable = [
     'first_name',
     'last_name',
@@ -25,7 +25,8 @@ protected $fillable = [
     'longitude',
     'location',
     'otp',
-    'otp_expires_at' // 👈 Add this to allow mass assignment
+    'verify_status',
+    // 👈 Add this to allow mass assignment
 ];
 
       protected $hidden = [
@@ -38,9 +39,16 @@ public function allusers()
     return $this->hastomany(Role::class, 'id');
 }
 
+
+public function myorder()
+{
+    return $this->hasMany(Order::class, 'user_id', 'id'); // Adjust foreign keys if needed
+}
 public function address()
 {
-    return $this->hasOne(UserAddress::class, 'user_id');
+    return $this->hasOne(User_address::class, 'user_id', 'id');
 }
+
+
 
 }

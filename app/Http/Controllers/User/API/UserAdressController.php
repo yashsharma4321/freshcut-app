@@ -1,26 +1,31 @@
 <?php
 
 namespace App\Http\Controllers\User\API;
+use Illuminate\Support\Facades\Validator;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User_address;
-use Illuminate\Support\Facades\Validator;
+use App\Models\User_Accounts;
 
 class UserAdressController extends Controller
 {
     //
    
-
 public function storeAddress(Request $request)
 {
     $authUser = auth()->user();
-
     if (!$authUser) {
         return response()->json(['message' => 'Unauthorized'], 401);
     }
 
     $validator = Validator::make($request->all(), [
+        'house_no'              => 'nullable|string|max:50',
+        'floor'                 => 'nullable|string|max:50',
+        'landmark'              => 'nullable|string|max:255',
+        'label'                 => 'nullable|in:home,work,other',
+        'receiver_phone_number' => 'nullable|string|max:15',
+
         'address_line' => 'required|string|max:255',
         'city'         => 'required|string|max:100',
         'state'        => 'nullable|string|max:100',
@@ -37,8 +42,9 @@ public function storeAddress(Request $request)
     $data = $validator->validated();
     $data['user_id'] = $authUser->id;
 
-    // Store or update the address
-    $address = User_addresses::updateOrCreate(
+    // If you want only one address per user (update existing), use updateOrCreate:
+
+    $address = User_address::updateOrCreate(
         ['user_id' => $authUser->id],
         $data
     );
@@ -48,6 +54,8 @@ public function storeAddress(Request $request)
         'message' => 'Address saved successfully',
         'address' => $address
     ]);
+        return "he";
+
 }
 
 }

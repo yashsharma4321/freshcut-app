@@ -10,32 +10,37 @@ use App\Models\VendorBank;
 use App\Models\Order;
 class VendorRegistration extends Model
 {
-    use HasApiTokens, HasFactory;
+use HasApiTokens, HasFactory;
 
-    protected $table = 'vendor_registration';
+protected $table = 'vendor_registration';
 
-    protected $fillable = [
-        'first_name', 'last_name', 'phone_number', 'password',
-        'shop_name', 'owner_name', 'shop_address', 'pin_code',
-        'fssai_license_number', 'food_license_number', 'pan_number',
-        'shop_photo', 'food_license_photo','verification_status','latitude',
-    'longitude','availability'
-    ];
+protected $fillable = [
+    'first_name', 'last_name', 'phone_number', 'password',
+    'shop_name', 'owner_name', 'shop_address', 'pin_code',
+    'fssai_license_number', 'pan_number',
+    'shop_photo', 'food_license_photo','verification_status','availability' , 'otp','verify_status','vendor_code',
+];
 
-    protected $hidden = [
-        'password',
-    ];
+protected $hidden = [
+    'password',
+];
 
 
-    public function orders()
+public function orders()
 {
-    return $this->hasMany(Order::class, 'vendor_id', 'id');
+return $this->hasMany(Order::class, 'vendor_id', 'id');
 }
 
- public function vendorBankDetail()
-    {
-        return $this->hasOne(VendorBank::class, 'vendor_id', 'id');
-    }
+public function vendorBankDetail()
+{
+    return $this->hasOne(VendorBank::class, 'vendor_id', 'id');
+}
+
+public function address()
+{
+    return $this->hasOne(VendorAddress::class, 'vendor_id');
+}
+
 }
 
 

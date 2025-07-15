@@ -78,30 +78,42 @@ public function destroy($id)
 
     return view('freshcut.banner', compact('banner'));  // match the variable name
 }
+public function store(Request $request)
+{
+    $validated = $request->validate([
+        'offer_title' => 'required|string|max:255',
+        'sub_text'    => 'nullable|string',
+        'tag'         => 'nullable|string',
+        'image'       => 'nullable|image|mimes:jpeg,png,jpg,gif,webp',
+        'link'        => 'nullable|url|max:500',
+        'start_date'  => 'required|date',
+        'end_date'    => 'required|date|after_or_equal:start_date',
+        'status'      => 'in:active,inactive',
+    ]);
 
- public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'offer_title' => 'required|string|max:255',
-            'sub_text' => 'nullable|string',
-            'tag' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after_or_equal:start_date',
-            'status' => 'in:active,inactive',
-        ]);
-
- if ($request->hasFile('image')) {
+    if ($request->hasFile('image')) {
         $imageName = time() . '.' . $request->image->extension();
         $request->image->move(public_path('assets/images'), $imageName);
         $validated['image'] = $imageName;
     }
-        $banner = Banner::create($validated);
 
-        return response()->json([
-            'message' => 'Banner created successfully.',
-            'data' => $banner
-        ], 201);
-    }
+    Banner::create($validated);
+
+    return redirect()->back()->with('success', 'Banner created successfully!');
+}
+
+ public function getbanners(Request $request)
+{
+     // Get authenticated user
+     
+    $banners = Banner::all(); // You can add filters if needed
+
+    return response()->json([
+        'success' => true,
+        // just to confirm auth works
+        'banners' => $banners,
+    ]);
+}
+
 
 }

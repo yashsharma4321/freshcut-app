@@ -5,6 +5,8 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\VendorRegistration;
+use App\Models\VendorBank;
+
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
@@ -189,8 +191,6 @@ public function toggleStatus(Request $request)
 }
 
 
-
-
 public function login(Request $request)
 {
     $request->validate([
@@ -200,18 +200,61 @@ public function login(Request $request)
 
     $vendor = VendorRegistration::where('phone_number', $request->phone_number)->first();
 
-    if (!$vendor || ! Hash::check($request->password, $vendor->password)) {
+    if (!$vendor || !Hash::check($request->password, $vendor->password)) {
         return response()->json(['message' => 'Invalid credentials'], 401);
     }
 
-    $token = $vendor->createToken('vendor-token')->plainTextToken;
+    $plainToken = $vendor->createToken('vendor-token')->plainTextToken;
+    $tokenId = explode('|', $plainToken)[0];
+
+    // 🔍 Check if this vendor has a bank detail row
+    $hasBankDetails = VendorBank::where('vendor_id', $vendor->id)->exists();
+    $bankStatus = $hasBankDetails ? 'completed' : 'pending';
+
+    // ✅ Check profile completeness
+    $profileFields = [
+        'shop_name',
+        'owner_name',
+        'shop_address',
+        'pin_code',
+        'fssai_license_number',
+        // 'food_license_number',
+        'pan_number',
+        'verification_status',
+        'shop_photo',
+        // 'fssai_license_photo',
+        'food_license_photo',
+    ];
+
+    $missingFields = [];
+    $countempty =0;
+    foreach ($profileFields as $field) {
+        if (empty($vendor->$field)) {
+            $missingFields[] = $field;
+            $countempty++;
+            
+        }
+    }
+    $missingregistration = 'completed';
+
+    if($countempty>0){
+         $missingregistration = 'pending';
+    }
+
+    $profileStatus = empty($missingFields) ? 'completed' : 'pending';
 
     return response()->json([
         'message' => 'Login successful',
-        'token' => $token,
+        'token' => $plainToken,
+        
+        
+        'bank_status' => $bankStatus,
+       
+        'profile_status' => $missingregistration,
         'vendor' => $vendor,
     ]);
 }
+
 
 // || ! Hash::check($request->password, $vendor->password
 
@@ -229,36 +272,181 @@ public function login(Request $request)
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'first_name' => 'required|string|max:100',
-            'last_name' => 'required|string|max:100',
-            'phone_number' => 'required|string|max:15|unique:vendor_registration,phone_number',
-            'password' => 'required|string|min:6|confirmed',
-            // nullable fields
-            'shop_name' => 'nullable|string',
-            'owner_name' => 'nullable|string',
-            'shop_address' => 'nullable|string',
-            'pin_code' => 'nullable|string',
-            'fssai_license' => 'nullable|string',
-            'food_license' => 'nullable|string',
-            'pan_number' => 'nullable|string',
-            'shop_photo' => 'nullable|string',
-            'food_license_photo' => 'nullable|string',
-        ]);
+public function sendResetOtp(Request $request)
+{
+    $request->validate([
+        'phone_number' => 'required|exists:vendor_registration,phone_number',
+    ]);
 
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
+    $vendor = VendorRegistration::where('phone_number', $request->phone_number)->first();
 
-        $data = $request->all();
-        $data['password'] = Hash::make($request->password); // secure password
+    $otp = rand(1000, 9999);
 
-        $vendor = VendorRegistration::create($data);
+    $vendor->otp = $otp;
+    $vendor->save();
 
-        return response()->json(['message' => 'Vendor registered successfully', 'vendor' => $vendor], 201);
+    // 🔑 Create temporary token for OTP verification and password reset
+    $token = $vendor->createToken('reset-token')->plainTextToken;
+
+    return response()->json([
+        'message' => 'OTP sent successfully',
+        // 'otp' => $otp, // for testing only
+        'token' => $token,
+        'otp'=> $otp,
+    ]);
+}
+public function verifyResetOtp(Request $request)
+{   
+    $vendor = $request->user(); // via Sanctum token
+
+    if (!$vendor) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Unauthorized'
+        ], 401);
     }
+
+    // Use manual Validator for more control
+    $validator = Validator::make($request->all(), [
+        'otp' => 'required|digits:4',
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json(['errors' => $validator->errors()], 422);
+    }
+
+    // Compare OTP
+    if ((int)$vendor->otp !== (int)$request->otp) {
+        return response()->json(['message' => 'Invalid OTP'], 422);
+    }
+    // Success: update vendor
+    $verifiedOtp = $vendor->otp;
+    $vendor->otp = null;
+    $vendor->verify_status = 'verify';
+    // return "hello";
+    $vendor->save();
+
+    return response()->json([
+        'message' => 'OTP verified successfully',
+        'verified_otp' => $verifiedOtp,
+        'user' => $vendor,
+    ]);
+}
+
+
+
+
+public function resetPassword(Request $request)
+{
+     $vendor = $request->user();
+
+      if (!$vendor) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Unauthorized'
+        ], 401);
+    }
+    $request->validate([
+        'password' => 'required|string|min:6|confirmed',
+    ]);
+
+   
+
+    if (!$vendor || $vendor->verify_status !== 'verify') {
+        return response()->json(['message' => 'OTP not verified'], 403);
+    }
+
+    $vendor->password = Hash::make($request->password);
+    $vendor->verify_status = 'pending'; // Optional: reset verify_status if you want
+    $vendor->save();
+
+    // ✅ Revoke token after password reset
+    $vendor->tokens()->delete();
+
+    return response()->json(['message' => 'Password reset successful']);
+}
+
+
+
+public function verifyOtp(Request $request)
+{
+    $validator = Validator::make($request->all(), [
+        'otp' => 'required|digits:4', // ✅ Use 6 if you're generating 6-digit OTP
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json(['errors' => $validator->errors()], 422);
+    }
+
+    // ✅ Get authenticated vendor (assuming auth:sanctum middleware is used)
+    $vendor = auth()->user();
+
+    if (!$vendor) {
+        return response()->json(['message' => 'Unauthorized'], 401);
+    }
+
+    if ((int)$vendor->otp !== (int)$request->otp) {
+        return response()->json(['message' => 'Invalid OTP'], 422);
+    }
+
+    // ✅ OTP matched — update status and clear OTP
+    $vendor->update([
+        'otp' => null,
+        'verify_status' => 'verify', // 🔄 Correct value as per DB column
+    ]);
+
+    return response()->json(['message' => 'OTP verified successfully'], 200);
+}
+
+
+   public function store(Request $request)
+{
+    $validator = Validator::make($request->all(), [
+        'first_name'   => 'required|string|max:100',
+        'last_name'    => 'required|string|max:100',
+        'phone_number' => 'required|string|max:15|unique:vendor_registration,phone_number',
+        'password'     => 'required|string|min:6|confirmed',
+        // optional fields
+        'shop_name'          => 'nullable|string',
+        'owner_name'         => 'nullable|string',
+        'shop_address'       => 'nullable|string',
+        'pin_code'           => 'nullable|string',
+        'fssai_license'      => 'nullable|string',
+        // 'food_license'       => 'nullable|string',
+        'pan_number'         => 'nullable|string',
+        'shop_photo'         => 'nullable|string',
+        'food_license_photo' => 'nullable|string',
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json(['errors' => $validator->errors()], 422);
+    }
+
+    $otp = rand(1000, 9999); // ✅ Generate 6-digit OTP
+    $lastVendor = VendorRegistration::latest()->first();
+    $lastId = $lastVendor ? $lastVendor->id + 1 : 1;
+    $vendorCode = 'VNDR-' . str_pad($lastId, 5, '0', STR_PAD_LEFT);
+    
+    $data = $request->all();
+    $data['password'] = Hash::make($request->password);
+    $data['verify_status'] = 'pending'; // ✅ Default status
+    $data['otp'] = $otp; // ✅ Save OTP to DB
+    $data['vendor_code'] = $vendorCode;
+
+    $vendor = VendorRegistration::create($data);
+
+    // create token
+    $token = $vendor->createToken('VendorAuthToken')->plainTextToken;
+
+    // optional: send otp via sms/email here
+
+    return response()->json([
+        'message' => 'Vendor registered successfully. Please verify your OTP.',
+        'vendor'  => $vendor,
+        'otp'     => $otp, // ⚠️ Only for testing; remove in production
+        'token'   => $token,
+    ], 201);
+}
 
     /**
      * Display the specified resource.
@@ -286,6 +474,7 @@ public function login(Request $request)
     /**
      * Update the specified resource in storage.
      */
+
  public function Registration(Request $request)
 {
     try {
@@ -301,11 +490,11 @@ public function login(Request $request)
             'shop_address'           => 'nullable|string|max:255',
             'pin_code'               => 'nullable|string|max:10',
             'fssai_license_number'   => 'nullable|string|max:50',
-            'food_license_number'    => 'nullable|string|max:50',
+            // 'food_license_number'    => 'nullable|string|max:50',
             'pan_number'             => 'nullable|string|max:20',
-            'verification_status'    => 'required|in:verify,reject',
+            'verification_status'    => 'nullable|in:verify,reject',
             'shop_photo'             => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-            'fssai_license_photo'    => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            // 'fssai_license_photo'    => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'food_license_photo'     => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
@@ -317,9 +506,9 @@ public function login(Request $request)
             $validated['fssai_license_photo'] = $request->file('fssai_license_photo')->store('fssai_photos', 'public');
         }
 
-        if ($request->hasFile('food_license_photo')) {
-            $validated['food_license_photo'] = $request->file('food_license_photo')->store('food_license_photos', 'public');
-        }
+        // if ($request->hasFile('food_license_photo')) {
+        //     $validated['food_license_photo'] = $request->file('food_license_photo')->store('food_license_photos', 'public');
+        // }
 
         $vendor->update($validated);
 
@@ -366,6 +555,44 @@ public function login(Request $request)
     /**
      * Remove the specified resource from storage.
      */
+
+public function getProfile()
+{
+    $vendor = auth()->user();
+
+    if (!$vendor) {
+        return response()->json(['error' => 'Unauthorized'], 401);
+    }
+
+    $vendorid = $vendor->id;
+
+    // Check if vendor exists in DB
+    $vendorData = VendorRegistration::find($vendorid);
+
+    if (!$vendorData) {
+        return response()->json(['error' => 'Vendor not found.'], 404);
+    }
+
+    // ✅ Generate asset URLs for image fields
+    $vendorData->shop_photo = $vendorData->shop_photo
+        ? asset('storage/' . $vendorData->shop_photo)
+        : null;
+
+    $vendorData->fssai_license_photo = $vendorData->fssai_license_photo
+        ? asset('storage/' . $vendorData->fssai_license_photo)
+        : null;
+
+    return response()->json([
+        'message' => 'Vendor profile fetched successfully.',
+        'vendor' => $vendorData
+    ]);
+}
+
+
+
+
+
+
 
      public function logout(Request $request)
 {

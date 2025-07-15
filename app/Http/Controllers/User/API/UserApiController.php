@@ -5,6 +5,8 @@ namespace App\Http\Controllers\User\API;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User_Accounts;
+use App\Models\Order;
+
 use Illuminate\Support\Str;
 
 use Illuminate\Support\Facades\Validator;
@@ -15,6 +17,31 @@ class UserApiController extends Controller
 {
     //
 //this is for users
+
+public function myorder(Request $request)
+{
+    $authUser = auth()->user();
+
+    if (!$authUser) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Unauthorized'
+        ], 401);
+    }
+
+    // Load orders with order_items
+    $userWithOrders = $authUser->load([
+        'myorder.order_items' // eager loading nested relation
+    ]);
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Orders fetched successfully',
+        'data' => $userWithOrders
+    ]);
+}
+
+
 public function toggleStatus(Request $request)
 {
     $user = User_Accounts::findOrFail($request->user_id);
@@ -37,80 +64,120 @@ public function index()
 }
 
 
-public function sendOtp(Request $request)
+
+
+public function sendResetOtp(Request $request)
 {
-    $validator = Validator::make($request->all(), [
+    $request->validate([
         'phone_number' => 'required|exists:user_accounts,phone_number',
     ]);
 
-    if ($validator->fails()) {
-        return response()->json(['errors' => $validator->errors()], 422);
-    }
-
-    $otp = rand(100000, 999999);
-
     $user = User_Accounts::where('phone_number', $request->phone_number)->first();
+
+    $otp = rand(1000, 9999);
+
     $user->otp = $otp;
-    $user->otp_expires_at = now()->addMinutes(5);
     $user->save();
 
-    // Send OTP via SMS provider
-    // Example: SmsService::send($user->phone_number, "Your OTP is $otp");
+    // 🔑 Create temporary token for OTP verification and password reset
+    $token = $user->createToken('reset-token')->plainTextToken;
 
-    return response()->json(['message' => 'OTP sent successfully']);
+    return response()->json([
+        'message' => 'OTP sent successfully',
+        // 'otp' => $otp, // for testing only
+        'token' => $token,
+        'otp'=> $otp,
+    ]);
 }
 
-public function verifyOtp(Request $request)
-{
-    $validator = Validator::make($request->all(), [
-        'phone_number' => 'required',
-        'otp' => 'required|digits:6',
+public function verifyResetOtp(Request $request)
+{   
+    
+    $authUser = auth()->user();
+
+    if (!$authUser) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Unauthorized'
+        ], 401);
+    }
+
+    $request->validate([
+        'otp' => 'required|digits:4',
     ]);
 
-    if ($validator->fails()) {
-        return response()->json(['errors' => $validator->errors()], 422);
+    $user = $request->user(); // Token-based
+
+    if (!$user || (int)$user->otp !== (int)$request->otp) {
+        return response()->json(['message' => 'Invalid OTP'], 422);
     }
 
-    $user = User_Accounts::where('phone_number', $request->phone_number)->first();
+    $user->otp = null;
+    $user->save();
 
-    if (!$user || $user->otp !== $request->otp || now()->gt($user->otp_expires_at)) {
-        return response()->json(['message' => 'Invalid or expired OTP'], 422);
-    }
-
-    return response()->json(['message' => 'OTP verified successfully']);
+    return response()->json(['message' => 'OTP verified']);
 }
 
 
 public function resetPassword(Request $request)
 {
+    $request->validate([
+        'password' => 'required|string|min:6|confirmed',
+    ]);
+
+    $user = $request->user();
+
+    if (!$user || $user->verify_status !== 'verified') {
+        return response()->json(['message' => 'OTP not verified'], 403);
+    }
+
+    $user->password = Hash::make($request->password);
+    // Optional: mark as pending again
+    $user->save();
+
+    // 🧹 Revoke token after password reset
+    $user->tokens()->delete();
+
+    return response()->json(['message' => 'Password reset successful']);
+}
+
+
+
+
+
+
+public function verifyOtp(Request $request)
+{
     $validator = Validator::make($request->all(), [
-        'phone_number' => 'required',
-        'otp'          => 'required|digits:6',
-        'password'     => 'required|string|min:6|confirmed',
+        'otp' => 'required|digits:4',
     ]);
 
     if ($validator->fails()) {
         return response()->json(['errors' => $validator->errors()], 422);
     }
 
-    $user = UserAccount::where('phone_number', $request->phone_number)->first();
+    $user = $request->user();
 
-    if (!$user || $user->otp !== $request->otp || now()->gt($user->otp_expires_at)) {
-        return response()->json(['message' => 'Invalid or expired OTP'], 422);
+    if (!$user || (int)$user->otp !== (int)$request->otp) {
+        return response()->json(['message' => 'Invalid OTP'], 422);
     }
 
-    $user->password = Hash::make($request->password);
+    // ✅ OTP is correct — mark user as active and clear OTP
     $user->otp = null;
-    $user->otp_expires_at = null;
+    $user->verify_status = 'verified';
+     // optional
     $user->save();
 
-    return response()->json(['message' => 'Password reset successfully']);
+    return response()->json(['message' => 'OTP verified successfully']);
 }
+
+
+
 
 public function store(Request $request)
 {
     try {
-        // ✅ Validate input
+        // 🔍 Step 1: Validate input
         $validator = Validator::make($request->all(), [
             'first_name'     => 'required|string|max:100',
             'last_name'      => 'required|string|max:100',
@@ -123,25 +190,31 @@ public function store(Request $request)
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        // ✅ Prepare user data
+        // 🔐 Step 2: Prepare user data
         $data = $request->all();
         $data['password'] = Hash::make($request->password);
+        $data['verify_status'] = 'pending'; // 👈 Add this before creating user
 
-        // ✅ Generate unique user code
+        // 🆔 Step 3: Generate unique user_code
         do {
             $data['user_code'] = 'USR-' . strtoupper(Str::random(6));
         } while (User_Accounts::where('user_code', $data['user_code'])->exists());
 
-        // ✅ Generate OTP and expiry
-        $data['otp'] = rand(1000, 9999); // 6-digit OTP
-        $data['otp_expires_at'] = now()->addMinutes(5); // optional expiry logic
+        // 🔢 Step 4: Generate OTP
+        $data['otp'] = rand(1000, 9999); // 4-digit OTP
+        
 
-        // ✅ Create user
+        // 🔄 Step 5: Create user
         $user = User_Accounts::create($data);
 
+        // 🔑 Step 6: Create auth token (Sanctum)
+        $token = $user->createToken('auth-token')->plainTextToken;
+
+        // 📦 Step 7: Return success response
         return response()->json([
             'message' => 'User registered successfully',
-            'user'    => $user
+            'user'    => $user,
+            'token'   => $token
         ], 201);
 
     } catch (\Exception $e) {
