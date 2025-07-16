@@ -18,6 +18,8 @@ use App\Http\Controllers\Products\API\ProductsApiController; // ✅ typo fixed
 use App\Http\Controllers\Order\API\OrderApiController;
 use App\Http\Controllers\Order\API\OrderItemApiController;
 use App\Http\Controllers\Cart\API\CartApiController;
+use App\Http\Controllers\Inventory\API\VendorInventoryController;
+
 
 // ------------------ Public Routes ------------------
 
@@ -26,7 +28,7 @@ use App\Http\Controllers\Cart\API\CartApiController;
 Route::post('/vendor/login', [VendorRegistrationController::class, 'login']);
 Route::post('/vendors/signup', [VendorRegistrationController::class, 'store']);
 Route::middleware('auth:sanctum')->post('/vendor/update-location', [VendorRegistrationController::class, 'updateLocation']);
-Route::middleware('auth:sanctum')->get('/vendor/showorders', [VendorRegistrationController::class, 'showorders']);
+Route::get('/vendor/showorders', [VendorRegistrationController::class, 'showorders']);
 Route::post('/vendor/order/accept/{orderId}', [VendorRegistrationController::class, 'acceptOrder'])->middleware('auth:sanctum');
 
 // Admin
@@ -82,13 +84,13 @@ Route::get('/user/myorders',[UserApiController::class,'myorder']);
 Route::get('/user/profile',[UserApiController::class,'getProfile']);
 Route::post('/user/logout',[UserApiController::class,'logout']);
 Route::post('/user/updateprofile',[UserApiController::class,'updateprofile']);
-Route::post('/cart/addcart/{product_id}', [CartApiController::class, 'addToCart']);
+Route::post('/user/cart/addcart/{product_id}', [CartApiController::class, 'addToCart']);
 
  Route::get('/view/cart', [CartApiController::class, 'viewCart']);
     Route::put('/cart/update/{product_id}', [CartApiController::class, 'updateCart']);
     Route::delete('/cart/remove/{product_id}', [CartApiController::class, 'removeFromCart']);
 
-Route::post('/orders', [OrderApiController::class, 'store']);
+Route::post('/user/orders', [OrderApiController::class, 'store']);
 Route::post('/order-items', [OrderItemApiController::class, 'store']);
 
     // Logout 
@@ -116,7 +118,23 @@ Route::post('/order-items', [OrderItemApiController::class, 'store']);
     Route::post('/vendors/update-status', [VendorRegistrationController::class, 'updateStatus'])->name('vendors.updateStatus');
     Route::post('/vendors/toggle-status', [VendorRegistrationController::class, 'toggleStatus'])->name('vendors.toggleStatus');
     Route::get('/vendor/getprofile', [VendorRegistrationController::class, 'getprofile']);
+    Route::get('/vendor/showorders', [VendorRegistrationController::class, 'showorders']);
+    Route::get('/vendor/get/pendingorders', [VendorRegistrationController::class, 'getpendingorders']);
+    Route::get('/vendor/get/pendingorders/count', [VendorRegistrationController::class, 'getpendingorderscount']);
 
+    Route::get('/vendor/get/neworders', [VendorRegistrationController::class, 'neworders']);
+    Route::get('/vendor/get/neworders/count', [VendorRegistrationController::class, 'neworderscount']);
+
+    Route::get('/vendor/get/completedorders', [VendorRegistrationController::class, 'getcompletedorders']);
+
+    Route::get('/vendor/get/completedorders/count', [VendorRegistrationController::class, 'getcompletedorderscount']);
+
+    Route::prefix('vendor/inventory')->group(function () {
+        Route::get('/', [VendorInventoryController::class, 'index']); // list all
+        Route::post('/add/product/', [VendorInventoryController::class, 'store']); // create/update
+        Route::get('/product', [VendorInventoryController::class, 'showOrdersStocksCount']); // view one
+        Route::get('/get/category',[CategoryController::class,'getcategory']);
+    });
     Route::post('/vendor/address/store', [VendorAddressController::class, 'store']);
     Route::get('/vendor/address', [VendorAddressController::class, 'show']);
     Route::delete('vendor/delete/address', [VendorAddressController::class, 'destroy']);

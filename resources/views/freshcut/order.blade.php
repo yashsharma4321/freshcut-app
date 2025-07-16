@@ -252,8 +252,8 @@
     <td>{{ $index + 1 }}</td>
 
     <td>
-      {{ \Carbon\Carbon::parse($order->created_at)->format('d M Y') }}<br />
-      <small class="text-muted">{{ \Carbon\Carbon::parse($order->created_at)->format('h:i A') }}</small>
+      {{($order->created_at)}}<br />
+      <small class="text-muted">{{ ($order->created_at) }}</small>
     </td>
 
     <td class="ps-4">
@@ -272,9 +272,9 @@
     <td class="ps-4">
       <div class="d-flex align-items-center">
         <div>
-          <span class="mb-0 text-muted"><b>Order Name:</b></span><br />
-          <small class="text-muted"><b>ID:</b> ORDER{{ $order->order_code }}</small><br />
-          <small class="text-muted"><b>Order-Type:</b> home delivered</small><br />
+          {{-- <span class="mb-0 text-muted"><b>Order Name:</b></span><br /> --}}
+          <small class="text-muted"><b>ID:</b> {{ $order->order_code }}</small><br />
+          {{-- <small class="text-muted"><b>Order-Type:</b> home delivered</small><br /> --}}
         </div>
       </div>
     </td>

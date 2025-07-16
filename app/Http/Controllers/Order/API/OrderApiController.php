@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers\Order\API;
 
-
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Carbon\Carbon;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\RiderRegistration;
 
 use App\Models\VendorRegistration;
-use Illuminate\Support\Str;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\Validator;
 
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -19,105 +20,141 @@ use Illuminate\Support\Facades\Auth;
 class OrderApiController extends Controller
 {
    
- public function store(Request $request)
+public function store(Request $request)
 {
     try {
-        // ✅ Validate the request
-        $validated = $request->validate([
-            'location' => 'nullable|string|min:1',
-            'latitude' => 'required|numeric',
-            'longitude' => 'required|numeric',
-            'payment_status' => 'required|in:online,cash_on_delivery', // 👈 here
-
-            'items' => 'required|array|min:1',
-            'items.*.product_id' => 'required|exists:products,id',
-            'items.*.quantity' => 'required|integer|min:1',
-        ]);
-
-        // ✅ Ensure the user is authenticated
         $user = auth()->user();
         if (!$user) {
             return response()->json(['error' => 'Unauthorized'], 401);
         }
 
-        $userId = $user->id;
-        $totalAmount = 0;
+        // ✅ Validate payment status
+        $validator = Validator::make($request->all(), [
+            'payment_status' => 'nullable|in:online,cash_on_delivery'
+        ]);
 
-        // ✅ Calculate total
-        foreach ($validated['items'] as $item) {
-            $product = Products::find($item['product_id']);
-            if (!$product) {
-                return response()->json(['error' => 'Product not found'], 404);
-            }
-            $totalAmount += $product->selling_price * $item['quantity'];
+        if ($validator->fails()) {
+            return response()->json([
+                'error' => 'Validation failed',
+                'messages' => $validator->errors()
+            ], 422);
         }
 
-        // ✅ Find nearest available rider
-       $nearestVendor = \DB::table('vendor_registration')
-            ->select('id', 'latitude', 'longitude')
+        $validated = $validator->validated();
+        $paymentStatus = $validated['payment_status'] ?? 'cash_on_delivery';
+
+        // ✅ Get user's address
+        $address = \App\Models\User_address::where('user_id', $user->id)->first();
+        if (!$address || !$address->latitude || !$address->longitude) {
+            return response()->json(['error' => 'User address not found or incomplete'], 404);
+        }
+
+        // ✅ Fetch cart items
+        $cartItems = \App\Models\CartItem::with('product')->where('user_id', $user->id)->get();
+        if ($cartItems->isEmpty()) {
+            return response()->json(['error' => 'No items in cart'], 400);
+        }
+
+        // ✅ Find nearest vendor
+        $nearestVendor = DB::table('vendor_addresses')
+            ->select('vendor_id', 'latitude', 'longitude')
             ->selectRaw(
                 '(6371 * acos(cos(radians(?)) * cos(radians(latitude)) * cos(radians(longitude) - radians(?)) + sin(radians(?)) * sin(radians(latitude)))) AS distance',
-                [$validated['latitude'], $validated['longitude'], $validated['latitude']]
+                [$address->latitude, $address->longitude, $address->latitude]
             )
-            ->where('status', 'active')
-            ->where('availability', 'available')
-            ->whereNotNull('latitude')
-            ->whereNotNull('longitude')
             ->having('distance', '<=', 40)
             ->orderBy('distance')
             ->first();
 
-        // ❌ If no nearby vendor found
         if (!$nearestVendor) {
-            return response()->json([
-                'error' => 'No vendor available within 4 km of your location.'
-            ], 404);
+            return response()->json(['error' => 'No vendor available within 40 km.'], 404);
         }
 
+        // ✅ Calculate delivery charge
+        $distance = $nearestVendor->distance;
+        $perKmCharge = 5;
+        $rawDeliveryCharge = ceil($distance) * $perKmCharge;
+        $deliveryCharge = max(20, min($rawDeliveryCharge, 200));
 
+        // ✅ Inventory check before placing order
+        foreach ($cartItems as $item) {
+            $inventory = \App\Models\VendorInventory::where('vendor_id', $nearestVendor->vendor_id)
+                ->where('product_id', $item->product_id)
+                ->first();
 
-        // ✅ Create the order with rider_id and location info
-        $order = Order::create([
-            'user_id'      => $userId,
-            'vendor_id'     => $nearestVendor?->id,
-            'total_amount' => $totalAmount,
-            'status'       => 'pending',
-            'location'     => $validated['location'] ?? null,
-            'latitude'     => $validated['latitude'],
-            'longitude'    => $validated['longitude'],
-            'order_code'   => 'ORD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6)),
-            'payment_status' => $request->input('payment_status', 'cash_on_delivery'), // default to COD
+            if (!$inventory || $inventory->stock_quantity < $item->quantity) {
+                return response()->json([
+                    'error' => 'Insufficient stock for product: ' . $item->product->product_name,
+                    'product_id' => $item->product_id,
+                    'available_stock' => $inventory->stock_quantity ?? 0
+                ], 400);
+            }
+        }
 
+        // ✅ Calculate total amount
+        $totalAmount = 0;
+        foreach ($cartItems as $item) {
+            $totalAmount += $item->product->selling_price * $item->quantity;
+        }
+        $totalAmount += $deliveryCharge;
 
+        // ✅ Create order
+        $order = \App\Models\Order::create([
+            'user_id'         => $user->id,
+            'vendor_id'       => $nearestVendor->vendor_id,
+            'total_amount'    => $totalAmount,
+            'delivery_charge' => $deliveryCharge,
+            'status'          => 'pending',
+            'location'        => $address->address_line ?? null,
+            'latitude'        => $address->latitude,
+            'longitude'       => $address->longitude,
+            'order_code'      => 'ORD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6)),
+            'payment_status'  => $paymentStatus
         ]);
 
-        // ✅ Add each item to order
-        foreach ($validated['items'] as $item) {
-            $product = Products::find($item['product_id']);
-            OrderItem::create([
-                'order_id' => $order->id,
-                'product_id' => $product->id,
-                'quantity' => $item['quantity'],
-                'price' => $product->selling_price,
+        // ✅ Create order items and reduce inventory
+        foreach ($cartItems as $item) {
+            \App\Models\OrderItem::create([
+                'order_id'   => $order->id,
+                'product_id' => $item->product_id,
+                'quantity'   => $item->quantity,
+                'price'      => $item->product->selling_price,
             ]);
+
+            $inventory = \App\Models\VendorInventory::where('vendor_id', $order->vendor_id)
+                ->where('product_id', $item->product_id)
+                ->first();
+
+            if ($inventory) {
+                $inventory->stock_quantity -= $item->quantity;
+                $inventory->stock_quantity = max(0, $inventory->stock_quantity);
+                $inventory->save();
+            }
         }
 
+        // ✅ Clear user's cart
+        \App\Models\CartItem::where('user_id', $user->id)->delete();
+
+        // ✅ Response
         return response()->json([
-    'message' => 'Order placed successfully!',
-    'order_id' => $order->id,
-    'vendor_id' => $nearestVendor?->id,
-    'user_id' => $userId,
-], 201);
+            'message'         => 'Order placed successfully!',
+            'order_id'        => $order->id,
+            'vendor_id'       => $nearestVendor->vendor_id,
+            'user_id'         => $user->id,
+            'delivery_charge' => $deliveryCharge,
+            'distance_km'     => round($distance, 2),
+            'total_amount'    => $totalAmount,
+        ], 201);
 
     } catch (\Throwable $e) {
         \Log::error('Order Store Error: ' . $e->getMessage());
-
         return response()->json([
-            'error' => 'Something went wrong while placing the order.',
+            'error'   => 'Something went wrong.',
             'details' => $e->getMessage(),
         ], 500);
     }
 }
+
 
 public function showAllOrders()
 {

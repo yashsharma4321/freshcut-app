@@ -500,8 +500,8 @@
                                     @if($order->vendor_id === $vendor->id)
                                         <tr>
                                             <td>{{ $sr++ }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($order->created_at)->format('d M Y') }}<br>
-                                                <small class="text-muted">{{ \Carbon\Carbon::parse($order->created_at)->format('h:i A') }}</small>
+                                            <td>{{ ($order->created_at) }}<br>
+                                                <small class="text-muted">{{ ($order->created_at) }}</small>
                                             </td>
                                            <td>
     {{-- Order ID --}}

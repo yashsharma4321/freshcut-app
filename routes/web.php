@@ -12,6 +12,7 @@ use App\Http\Controllers\Banner\API\BannerController;
 use App\Http\Controllers\User\API\UserApiController;
 use App\Http\Controllers\Role\API\RoleApiController;
 use App\Http\Controllers\Order\API\OrderApiController;
+use App\Http\Controllers\Inventory\API\VendorInventoryController;
 
 use App\Http\Controllers\Products\API\ProdcutsApiController;
 
@@ -55,7 +56,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('/banners/{id}', [BannerController::class, 'destroy'])->name('banner.destroy');
 
     // Inventory
-    Route::get('/inventory', fn() => view('freshcut.inventory'))->name('inventory')->middleware('permission:inventory');
+    Route::get('/inventory', [VendorInventoryController::class, 'getInventoryData'])->name('inventory')->middleware('permission:inventory');
+
+    // Route::get('/inventory', fn() => view('freshcut.inventory'))->name('inventory')->middleware('permission:inventory');
 
     // Notifications & Offers
     Route::get('/notification', fn() => view('freshcut.notification'))->name('notification')->middleware('permission:notification');

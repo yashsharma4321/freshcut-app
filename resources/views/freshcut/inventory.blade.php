@@ -242,107 +242,68 @@
                   <th>Unit</th>
                   <th>Price</th>
                   <th>Total Value</th>
-                  <th>Expiry Date</th>
                   <th>Status</th>
                   <th>Action</th>
                 </tr>
               </thead>
-              <tbody class="text-center" style="font-size: 0.85rem">
-                <tr>
-                  <td>1</td>
-                  <td>
-                    4 May 2025<br />
-                    <small class="text-muted">02:41 AM</small>
-                  </td>
-                  <td class="text-start">
-                    <div class="d-flex align-items-center">
-                      <img
-                        src="./assets/images/img2.jpg"
-                        class="user-avatar rounded-circle me-3"
-                        alt="Product Image"
-                        width="40"
-                        height="40"
-                      />
-                      <div>
-                        <h6 class="mb-0">Chicken Breast</h6>
-                        <small class="text-muted"
-                          ><b>ID: </b>Chicken7774468212</small
-                        ><br />
-                        <small class="text-muted"
-                          ><b>Category:</b> Poultry</small
-                        >
-                      </div>
-                    </div>
-                  </td>
-                  <td>50</td>
-                  <td>Kg</td>
-                  <td>₹200</td>
-                  <td>₹10,000</td>
-                  <td>15 Jul 2025</td>
-                  <td>
-                    <span class="badge rounded-pill bg-danger"
-                      >Unavailable</span
-                    >
-                  </td>
-                  <td class="text-end pe-4">
-                    <div class="dropdown">
-                      <button
-                        class="btn btn-action"
-                        type="button"
-                        data-bs-toggle="dropdown"
-                        aria-expanded="false"
-                      >
-                        <svg
-                          class="svg-inline--fa fa-ellipsis-vertical"
-                          aria-hidden="true"
-                          focusable="false"
-                          data-prefix="fas"
-                          data-icon="ellipsis-vertical"
-                          role="img"
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 128 512"
-                          data-fa-i2svg=""
-                        >
-                          <path
-                            fill="currentColor"
-                            d="M64 360a56 56 0 1 0 0 112 56 56 0 1 0 0-112zm0-160a56 56 0 1 0 0 112 56 56 0 1 0 0-112zM120 96A56 56 0 1 0 8 96a56 56 0 1 0 112 0z"
-                          ></path></svg>
-                        <!-- <i class="fas fa-ellipsis-v"></i> Font Awesome fontawesome.com -->
-                      </button>
-                      <ul
-                        class="dropdown-menu dropdown-menu-end"
-                        style="inset: -57px 42px auto auto !important"
-                      >
-                        <!--View Details-->
-                        <li>
-                          <a
-                            class="dropdown-item"
-                            href="#"
-                            data-bs-toggle="modal"
-                            data-bs-target="#inventoryModal"
-                          >
-                            <svg class="svg-inline--fa fa-eye me-2"
-                              aria-hidden="true"
-                              focusable="false"
-                              data-prefix="fas"
-                              data-icon="eye"
-                              role="img"
-                              xmlns="http://www.w3.org/2000/svg"
-                              viewBox="0 0 576 512"
-                              data-fa-i2svg=""
-                            >
-                              <path
-                                fill="currentColor"
-                                d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64c-7.1 0-13.9-1.2-20.3-3.3c-5.5-1.8-11.9 1.6-11.7 7.4c.3 6.9 1.3 13.8 3.2 20.7c13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.4 3.3 13.2 3.3 20.3z"
-                              ></path></svg>
-                            View
-                          </a>
-                        </li>
-                      </ul>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
+             <tbody class="text-center" style="font-size: 0.85rem">
+@foreach ($groupedInventory as $index => $item)
+<tr>
+    <td>{{ $index + 1 }}</td>
+
+    <td>
+        {{ $item->created_at }}<br />
+        <small class="text-muted">{{ $item->time }}</small>
+    </td>
+
+    <td class="text-start">
+        <div class="d-flex align-items-center">
+            <img
+                src="{{ asset('uploads/products/' . $item->product_image) }}"
+                class="user-avatar rounded-circle me-3"
+                alt="Product Image"
+                width="40"
+                height="40"
+            />
+            <div>
+                <h6 class="mb-0">{{ $item->product_name }}</h6>
+                <small class="text-muted"><b>ID:</b> {{ $item->product_code }}</small><br />
+                <small class="text-muted"><b>Category:</b> {{ $item->category_name }}</small>
+            </div>
+        </div>
+    </td>
+
+    <td>{{ $item->stock_quantity }}</td>
+    <td>{{ $item->unit }}</td>
+    <td>₹{{ number_format($item->price, 2) }}</td>
+    <td>₹{{ number_format($item->total_value, 2) }}</td>
+
+    <td>
+        <span class="badge rounded-pill {{ $item->stock_quantity > 0 ? 'bg-success' : 'bg-danger' }}">
+            {{ $item->stock_quantity > 0 ? 'Available' : 'Unavailable' }}
+        </span>
+    </td>
+
+    <td class="text-end pe-4">
+        <div class="dropdown">
+            <button class="btn btn-action" type="button" data-bs-toggle="dropdown">
+                <i class="fas fa-ellipsis-v"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                    <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#inventoryModal{{$item->product_id}}">
+                        <i class="fas fa-eye me-2"></i> View
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </td>
+</tr>
+@endforeach
+
+
+</tbody>
+
             </table>
           </div>
         </div>
@@ -388,110 +349,72 @@
       </div>
     </main>
 
-    <!--view Modal-->
-    <div
-      class="modal fade"
-      id="inventoryModal"
-      tabindex="-1"
-      aria-labelledby="inventoryModalLabel"
-      aria-hidden="true"
-    >
-      <div
-        class="modal-dialog modal-xl modal-dialog-centered"
-        style="max-width: 100vw"
-      >
-        <div class="modal-content ms-5 me-5" style="width: 100vw">
-          <div class="modal-header">
-            <h5 class="modal-title h4 fw-bold" id="inventoryModalLabel">
-              Inventory Status
-            </h5>
-            <button
-              type="button"
-              class="btn-close"
-              data-bs-dismiss="modal"
-              aria-label="Close"
-            ></button>
-          </div>
-          <div class="modal-body">
-            <div class="table-responsive" style="overflow-x: unset">
-              <table
-                class="table table-hover table-body align-middle mb-0 w-100"
-              >
-                <thead class="gradient-bg text-white">
-                  <tr>
-                    <th>Partner's Name</th>
-                    <th>Store</th>
-                    <th>Quantity</th>
-                    <th>Unit</th>
-                    <th>MRP</th>
-                    <th>Selling Price</th>
-                    <th>Stock Status</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody style="font-size: 0.8rem">
-                  <tr>
-                    <td>
-                      <span>Partner Name</span> <br />
-                      <small class="text-muted"><b>ID:</b> VND001</small>
-                    </td>
-                    <td><span>Store Name</span> <br /></td>
-                    <td>10</td>
-                    <td>Kg</td>
-                    <td>₹300</td>
-                    <td>₹250</td>
-                    <td>In Stock</td>
-                    <td><span class="badge bg-success">Active</span></td>
-                  </tr>
+    <!--view Modal--><!-- View Modal -->
+@foreach ($groupedInventory as $item)
+<div
+  class="modal fade"
+  id="inventoryModal{{ $item->product_id }}"
+  tabindex="-1"
+  aria-labelledby="inventoryModalLabel{{ $item->product_id }}"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width: 70vw">
+    <div class="modal-content ms-5 me-5" style="width: 100vw">
+      <div class="modal-header">
+        <h5 class="modal-title h4 fw-bold" id="inventoryModalLabel{{ $item->product_id }}">
+          Inventory Status - {{ $item->product_name }}
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
 
-                  <tr>
-                    <td>
-                      <span>Partner Name</span> <br />
-                      <small class="text-muted"><b>ID:</b> VND002</small>
-                    </td>
-                    <td><span>Store Name</span> <br /></td>
-                    <td>20</td>
-                    <td>Kg</td>
-                    <td>₹295</td>
-                    <td>₹245</td>
-                    <td>In Stock</td>
-                    <td><span class="badge bg-success">Active</span></td>
-                  </tr>
-
-                  <tr>
-                    <td>
-                      <span>Partner Name</span> <br />
-                      <small class="text-muted"><b>ID:</b> VND003</small>
-                    </td>
-                    <td><span>Store Name</span> <br /></td>
-                    <td>15</td>
-                    <td>Kg</td>
-                    <td>₹310</td>
-                    <td>₹260</td>
-                    <td>In Stock</td>
-                    <td><span class="badge bg-success">Active</span></td>
-                  </tr>
-
-                  <tr>
-                    <td>
-                      <span>Partner Name </span> <br />
-                      <small class="text-muted"><b>ID:</b> VND004</small>
-                    </td>
-                    <td><span>Store Name</span> <br /></td>
-                    <td>5</td>
-                    <td>Kg</td>
-                    <td>₹305</td>
-                    <td>₹255</td>
-                    <td>In Stock</td>
-                    <td><span class="badge bg-success">Active</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+      <div class="modal-body">
+        <div class="table-responsive" style="overflow-x: unset">
+          <table class="table table-hover table-body align-middle mb-0 w-100">
+            <thead class="gradient-bg text-white">
+              <tr>
+                <th>Partner's Name</th>
+                <th>Store</th>
+                <th>Quantity</th>
+                <th>Unit</th>
+                <th>MRP</th>
+                <th>Selling Price</th>
+                <th>Stock Status</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody style="font-size: 0.8rem">
+              @foreach ($item->vendors as $vendor)
+                <tr>
+                  <td>
+                    <span>{{ $vendor['owner_name'] }}</span><br />
+                    <small class="text-muted"><b>ID:</b> VND{{ str_pad($vendor['id'], 3, '0', STR_PAD_LEFT) }}</small>
+                  </td>
+                  <td>{{ $vendor['shop_name'] }}</td>
+                  <td>{{ $item->stock_quantity ?? '--' }}</td>
+                  <td>{{ $item->unit }}</td>
+                  <td>₹{{ number_format($item->price, 2) }}</td>
+                  <td>₹{{ number_format($item->price, 2) }}</td>
+                  <td>{{ $item->stock_quantity > 0 ? 'In Stock' : 'Out of Stock' }}</td>
+                  <td>
+                    <span class="badge {{ $vendor['status'] === 'active' ? 'bg-success' : 'bg-danger' }}">
+                      {{ ucfirst($vendor['status']) }}
+                    </span>
+                  </td>
+                </tr>
+              @endforeach
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
+  </div>
+</div>
+@endforeach
 
   @endsection
     

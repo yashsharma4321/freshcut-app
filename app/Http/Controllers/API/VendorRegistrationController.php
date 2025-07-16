@@ -6,12 +6,13 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\VendorRegistration;
 use App\Models\VendorBank;
-
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use App\Models\Order;
 use App\Models\RiderRegistration;
+use App\Models\Orderitem;
 
 class VendorRegistrationController extends Controller
 {
@@ -99,7 +100,172 @@ public function showorders()
 
     return response()->json($orders);
 }
+public function getpendingorders()
+{
+    $vendor = auth()->user();
 
+    if (!$vendor) {
+        return response()->json(['error' => 'Unauthorized'], 401);
+    }
+
+    $vendorId = $vendor->id;
+
+    $pendingOrders = Order::where('vendor_id', $vendorId)
+        ->whereIn('status', ['pending', 'picked'])       // ✅ include pending or picked
+        ->whereDate('created_at', '!=', Carbon::today())
+        ->with('order_items.product')                    // ✅ eager load
+        ->latest()
+        ->get();
+
+    // Format created_at as dd/mm/yyyy
+    
+
+    return response()->json([
+        'message' => 'Pending or picked orders fetched successfully.',
+        'count' => $pendingOrders->count(),
+        'orders' => $pendingOrders,
+    ]);
+}
+public function getpendingorderscount()
+{
+    $vendor = auth()->user();
+
+    if (!$vendor) {
+        return response()->json(['error' => 'Unauthorized'], 401);
+    }
+
+    $vendorId = $vendor->id;
+
+    $pendingOrders = Order::where('vendor_id', $vendorId)
+        ->whereIn('status', ['pending', 'picked'])       // ✅ include pending or picked
+        ->whereDate('created_at', '!=', Carbon::today())
+        ->with('order_items.product')                     // ✅ eager load
+        ->latest()
+        ->get();
+    $pendingcount = $pendingOrders->count();
+    return response()->json([
+        'message' => " pending or picked orders fetched successfully.",
+        'count' => $pendingcount,
+        
+        
+    ]);
+}public function neworders()
+{
+    $vendor = auth()->user();
+
+    if (!$vendor) {
+        return response()->json(['error' => 'Unauthorized'], 401);
+    }
+
+    $vendorId = $vendor->id;
+
+    // ✅ Confirm vendor exists
+    if (!VendorRegistration::find($vendorId)) {
+        return response()->json(['error' => 'Vendor not found.'], 404);
+    }
+
+    // ✅ Fetch today's pending orders
+    $todayOrders = Order::where('vendor_id', $vendorId)
+        ->where('status', 'pending')
+        ->whereDate('created_at', Carbon::today())
+        ->with('order_items.product')
+        ->latest()
+        ->get();
+
+    // Format created_at to dd/mm/yyyy
+    
+
+    return response()->json([
+        'message' => 'new orders fetched successfully.',
+        'orders' => $todayOrders
+    ]);
+}
+
+public function neworderscount()
+{
+    $vendor = auth()->user();
+
+    if (!$vendor) {
+        return response()->json(['error' => 'Unauthorized'], 401);
+    }
+
+    $vendorId = $vendor->id;
+
+    // ✅ Confirm vendor exists
+    if (!VendorRegistration::find($vendorId)) {
+        return response()->json(['error' => 'Vendor not found.'], 404);
+    }
+
+    // ✅ Fetch today's pending orders
+    $todayOrders = Order::where('vendor_id', $vendorId)
+        ->where('status', 'pending')
+        ->whereDate('created_at', Carbon::today())
+        ->with('order_items.product') // Recommended if you need item/product data
+        ->latest()
+        ->get();
+    $todayOrderscount = $todayOrders->count();
+    return response()->json([
+        'message' => 'new Orders orders fetched successfully.',
+        'TodayOrdersCount' => $todayOrderscount
+    ]);
+}
+public function getcompletedorders()
+{
+    $vendor = auth()->user();
+
+    if (!$vendor) {
+        return response()->json(['error' => 'Unauthorized'], 401);
+    }
+
+    $vendorId = $vendor->id;
+
+    if (!VendorRegistration::find($vendorId)) {
+        return response()->json(['error' => 'Vendor not found.'], 404);
+    }
+
+    $completedOrders = Order::where('vendor_id', $vendorId)
+        ->where('status', 'completed')
+        ->with('order_items.product')
+        ->latest()
+        ->get();
+
+    return response()->json([
+        'message' => 'Completed orders fetched successfully.',
+        'completed_orders' => $completedOrders
+    ]);
+}
+
+
+
+
+public function getcompletedorderscount()
+{
+    $vendor = auth()->user();
+
+    if (!$vendor) {
+        return response()->json(['error' => 'Unauthorized'], 401);
+    }
+
+    $vendorId = $vendor->id;
+
+    // ✅ Confirm vendor exists
+    if (!VendorRegistration::find($vendorId)) {
+        return response()->json(['error' => 'Vendor not found.'], 404);
+    }
+
+    // ✅ Fetch today's pending orders
+    $todayOrders = Order::where('vendor_id', $vendorId)
+        ->where('status', 'completed')
+       
+        ->with('order_items.product') // Recommended if you need item/product data
+        ->latest()
+        ->get();
+    $completedcount = $todayOrders->count();
+    return response()->json([
+        'message' => 'Completed orders pending orders fetched successfully.',
+        'completed orders' => $completedcount
+    ]);
+}
 
 public function index()
 {
