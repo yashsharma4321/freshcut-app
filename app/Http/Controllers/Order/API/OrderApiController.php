@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\RiderRegistration;
+use App\Models\VendorAddress;
 
 use App\Models\VendorRegistration;
 use Illuminate\Support\Facades\Validator;
@@ -160,7 +161,7 @@ public function showAllOrders()
 {
     $today = Carbon::today();
 
-    $orders = \App\Models\Order::with(['vendor', 'rider', 'user'])
+    $orders = Order::with(['vendor.vendorAddress', 'rider', 'user'])
                 ->orderBy('created_at', 'desc')
                 ->paginate(25);
 
@@ -168,8 +169,8 @@ public function showAllOrders()
     $pendingCount = \App\Models\Order::where('status', 'pending')->count();
     $deliveredCount = \App\Models\Order::where('status', 'delivered')->count();
     $cancelledCount = \App\Models\Order::where('status', 'cancelled')->count();
-
-    return view('freshcut.Order', compact(
+    // return $orders;
+    return view('freshcut.order', compact(
         'orders',
         'todayOrdersCount',
         'pendingCount',

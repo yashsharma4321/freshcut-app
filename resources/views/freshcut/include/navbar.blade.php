@@ -15,7 +15,8 @@
               >
                 <div class="online">
                   <img
-                    src="./assets/images/profile-pic.png"
+                 src="{{ asset('assets/images/profile-pic.png') }}"
+
                     alt="Admin"
                     class="rounded-circle"
                     width="40"
@@ -29,24 +30,26 @@
                 style="min-width: 250px"
               >
                 <li class="d-flex align-items-center gap-2 px-3 py-2">
-                  <img
+                  {{-- <img
                     src="./assets/images/profile-pic.png"
                     alt="Admin"
                     class="rounded-circle"
                     width="35"
                     height="35"
-                  />
-                  <div>
-                    <h6 class="mb-0">Adil Hussain</h6>
-                    <small class="text-muted">adil@example.com</small>
-                  </div>
-                </li>
-                <li><hr class="dropdown-divider" /></li>
-                <li>
-                  <span class="dropdown-item-text text-muted small"
-                    >adil@example.com</span
-                  >
-                </li>
+                  /> --}}
+                 @auth
+<div>
+    <h6 class="mb-0">{{ Auth::user()->name }}</h6>
+    <small class="text-muted">{{ Auth::user()->email }}</small>
+</div>
+</li>
+<li><hr class="dropdown-divider" /></li>
+<li>
+    <span class="dropdown-item-text text-muted small">
+        {{ Auth::user()->email }}
+    </span>
+</li>
+@endauth
                 <li><hr class="dropdown-divider" /></li>
                 <li>
                   <a class="dropdown-item" href="#"

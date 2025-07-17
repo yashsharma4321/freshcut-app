@@ -8,8 +8,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
  use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\File;
-
-
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class ProdcutsApiController extends Controller
 {
@@ -28,9 +29,10 @@ public function index()
         'in_stock' => Products::where('quantity', '>', 0)->count(),
         'out_of_stock' => Products::where('quantity', '<=', 0)->count(),
     ];
+    
+$categories = Category::where('status', 'active')->get();
+$totalcategories = $categories->count();
 
-    $categories = Category::where('status', 'active')->paginate(5);
-    $totalcategories = $categories->total();
 
     return view('freshcut.addProduct', compact(
         'products',
@@ -53,26 +55,28 @@ public function index()
         return view('products.create', compact('categories'));
     }
 
-   
-public function store(Request $request)
+  public function store(Request $request)
 {
     try {
-        $randomCode = 'PD' . rand(100, 999); // or use Str::random(6)
+        $randomCode = 'PD' . strtoupper(Str::random(6));
 
         $validator = Validator::make($request->all(), [
-            'category_id' => 'required|exists:categories,id',
-            'product_name' => 'required|string',
+            'category_id'   => 'required|exists:categories,id',
+            'product_name'  => 'required|string|max:255',
             'product_image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-            'quantity' => 'required|numeric',
-            'unit' => 'required|string',
-            'piece' => 'nullable|string',
-            'mrp' => 'required|numeric',
+            'quantity'      => 'required|numeric',
+            'unit'          => 'required|string|max:50', // make sure DB column can handle this
+            'piece'         => 'nullable|string|max:50',
+            'mrp'           => 'required|numeric',
             'selling_price' => 'required|numeric',
-            'saveoffer' => 'nullable|string',
+            'saveoffer'     => 'nullable|string|max:100',
+            'product_code'  => 'unique:products,product_code'
         ]);
 
         if ($validator->fails()) {
-            return redirect()->back()->withErrors($validator)->withInput();
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
         }
 
         $category = Category::find($request->category_id);
@@ -82,9 +86,17 @@ public function store(Request $request)
 
         $imageName = null;
         if ($request->hasFile('product_image')) {
-            $imageName = time() . '.' . $request->file('product_image')->extension();
-            $request->file('product_image')->move(public_path('uploads/products'), $imageName);
+            $file = $request->file('product_image');
+
+            if (!$file->isValid()) {
+                return redirect()->back()->with('error', 'Invalid image uploaded.')->withInput();
+            }
+
+            $imageName = time() . '.' . $file->extension();
+            $file->move(public_path('uploads/products'), $imageName);
         }
+
+        DB::beginTransaction();
 
         Products::create([
             'category_id'    => $request->category_id,
@@ -97,47 +109,70 @@ public function store(Request $request)
             'mrp'            => $request->mrp,
             'selling_price'  => $request->selling_price,
             'save_offer'     => $request->saveoffer,
-            'status'         => 'active', // default status
+            'status'         => 'active',
             'product_code'   => $randomCode,
         ]);
 
+        DB::commit();
+
         return redirect()->back()->with('success', 'Product created successfully!');
     } catch (\Exception $e) {
-        return redirect()->back()->with('error', 'Failed to create product: ' . $e->getMessage());
+        DB::rollBack();
+        Log::error('Product creation failed', ['error' => $e->getMessage()]);
+        return redirect()->back()->with('error', 'Failed to create product: ' . $e->getMessage())->withInput();
     }
 }
 
 
 
 
-//for update 
+//for update public function update(Request $request, $id)
 public function update(Request $request, $id)
+
 {
-    $product = Products::findOrFail($id);
+    try {
+        $product = Products::findOrFail($id);
 
-    $request->validate([
-        'product_name' => 'required|string',
-        'product_image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-    ]);
+        $validator = Validator::make($request->all(), [
+            'product_name'  => 'required|string',
+            'product_image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        ]);
 
-    // ✅ Handle image upload
-    if ($request->hasFile('product_image')) {
-        // Delete old image
-        $oldImagePath = public_path('uploads/products/' . $request->old_image);
-        if (File::exists($oldImagePath)) {
-            File::delete($oldImagePath);
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
         }
 
-        // Save new image
-        $imageName = time() . '.' . $request->file('product_image')->extension();
-        $request->file('product_image')->move(public_path('uploads/products'), $imageName);
-        $product->product_image = $imageName;
+        // ✅ Handle image upload
+        if ($request->hasFile('product_image')) {
+            // Delete old image if exists
+            if ($request->old_image) {
+                $oldImagePath = public_path('uploads/products/' . $request->old_image);
+                if (File::exists($oldImagePath)) {
+                    File::delete($oldImagePath);
+                }
+            }
+
+            // Save new image
+            $imageName = time() . '.' . $request->file('product_image')->extension();
+            $request->file('product_image')->move(public_path('uploads/products'), $imageName);
+            $product->product_image = $imageName;
+        }
+
+        $product->product_name = $request->product_name;
+        $product->save();
+
+        return redirect()->back()->with('success', 'Product updated successfully');
+
+    } catch (\Exception $e) {
+        Log::error('Product update failed', [
+            'product_id' => $id,
+            'error' => $e->getMessage(),
+        ]);
+
+        return redirect()->back()->with('error', 'Something went wrong: ' . $e->getMessage())->withInput();
     }
-
-    $product->product_name = $request->product_name;
-    $product->save();
-
-    return redirect()->back()->with('success', 'Product updated successfully');
 }
 
 

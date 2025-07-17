@@ -41,6 +41,10 @@ public function address()
     return $this->hasOne(VendorAddress::class, 'vendor_id');
 }
 
+ public function vendorAddress()
+{
+    return $this->hasOne(VendorAddress::class, 'vendor_id', 'id');
+}
 }
 
 

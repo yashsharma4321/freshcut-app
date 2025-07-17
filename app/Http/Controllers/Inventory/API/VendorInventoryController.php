@@ -113,56 +113,54 @@ if ($inventory->isEmpty()) {
         'out of stock' => count($outOfStockItems),
         'product id' => $outOfStockItems // optional: for debugging
     ]);
-}public function getInventoryData()
+}
+
+public function getInventoryData()
 {
     $vendor = auth()->user();
 
     if (!$vendor) {
-        return response()->json(['error' => 'Unauthorized'], 401);
+        return redirect()->route('login')->with('error', 'Unauthorized access.');
     }
 
-    $rawInventory = \App\Models\VendorInventory::with(['product', 'vendor'])->get();
+    $rawInventory = VendorInventory::with(['product.category', 'vendor'])->get();
 
-    $groupedInventory = $rawInventory->groupBy('product_id')->map(function ($items) {
-        $first = $items->first();
+    $groupedInventory = $rawInventory->groupBy('product_id')->map(function ($items, $productId) {
+    $firstItem = $items->first();
+    $product = $firstItem->product;
 
-        $totalQuantity = $items->sum('stock_quantity');
-        $price = $first->product->selling_price;
-        $totalValue = $totalQuantity * $price;
-
-        $vendorDetails = $items->pluck('vendor')->unique('id')->map(function ($vendor) {
-            return [
-                'id'           => $vendor->id,
-                'shop_name'    => $vendor->shop_name,
-                'owner_name'   => $vendor->owner_name,
-                'phone'        => $vendor->phone_number,
-                'status'       => $vendor->status,
-                'availability' => $vendor->availability,
-            ];
-        })->values();
-
-        return (object) [
-            'product_id'     => $first->product_id,
-            'vendors'        => $vendorDetails,
-            'stock_quantity' => $totalQuantity,
-            'unit'           => $first->product->unit,
-            'price'          => $price,
-            'total_value'    => $totalValue,
-            'product_name'   => $first->product->product_name,
-            'product_code'   => $first->product->product_code,
-            'category_name'  => $first->product->category_name,
-            'product_image'  => $first->product->product_image,
-            'status'         => $totalQuantity > 0 ? 'Available' : 'Unavailable',
-            'created_at'     => $first->created_at->format('d M Y'),
-            'time'           => $first->created_at->format('h:i A'),
+    // ✅ Now build the vendors array from $items
+    $vendors = $items->map(function ($item) {
+        return [
+            'vendor_id'      => $item->vendor->id,
+            'owner_name'     => $item->vendor->owner_name ?? 'N/A',
+            'shop_name'      => $item->vendor->shop_name ?? 'N/A',
+            'status'         => $item->vendor->status ?? 'inactive',
+            'stock_quantity' => $item->stock_quantity ?? 0,
         ];
-    })->values();
+    });
 
-    return view('freshcut.inventory', compact('groupedInventory'));
+    return (object)[
+        'product_id'      => $productId,
+        'product_name'    => $product->product_name ?? 'N/A',
+        'product_code'    => $product->product_code ?? 'N/A',
+        'product_image'   => $product->product_image ?? 'default.png',
+        'category_name'   => $product->category->name ?? 'N/A',
+        'unit'            => $product->unit ?? 'pcs',
+        'selling_price'   => $product->selling_price ?? 0,
+        'stock_quantity'  => $items->sum('stock_quantity'),
+        'total_value'     => $items->sum(function ($item) use ($product) {
+            return $item->stock_quantity * ($product->selling_price ?? 0);
+        }),
+        'vendor_ids'      => $items->pluck('vendor_id')->unique()->values()->all(),
+        'vendors'         => $vendors, // ✅ add this
+        'created_at'      => $firstItem->created_at,
+        'time'            => $firstItem->created_at->diffForHumans(),
+    ];
+})->values();
+
+    return view('freshcut.inventory', compact('groupedInventory','rawInventory'));
 }
-
-
-
 
     
 }

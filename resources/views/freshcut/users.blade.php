@@ -643,9 +643,10 @@
                 console.log(statusVal);
                 const minDate = new Date(minDateInput.value);
                 const maxDate = new Date(maxDateInput.value);
-
+                console.log(minDate);
                 tableRows.forEach(row => {
                     const regDateText = row.children[1]?.innerText.trim(); // Date is in second column
+                    console.log(regDateText);
                     const nameIDText = row.children[2]?.innerText.toLowerCase().trim(); // Third column
                     const phoneText = row.children[3]?.innerText.toLowerCase().trim(); // Fourth column
                     const statusText = row.querySelector('.vendor-status-text')?.innerText.toLowerCase()

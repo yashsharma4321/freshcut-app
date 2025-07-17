@@ -246,7 +246,7 @@
                   <th>Action</th>
                 </tr>
               </thead>
-             <tbody class="text-center" style="font-size: 0.85rem">
+            <tbody class="text-center" style="font-size: 0.85rem">
 @foreach ($groupedInventory as $index => $item)
 <tr>
     <td>{{ $index + 1 }}</td>
@@ -275,7 +275,7 @@
 
     <td>{{ $item->stock_quantity }}</td>
     <td>{{ $item->unit }}</td>
-    <td>₹{{ number_format($item->price, 2) }}</td>
+    <td>₹{{ $item->selling_price }}</td>
     <td>₹{{ number_format($item->total_value, 2) }}</td>
 
     <td>
@@ -291,7 +291,7 @@
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
                 <li>
-                    <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#inventoryModal{{$item->product_id}}">
+                    <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#inventoryModal{{ $item->product_id }}">
                         <i class="fas fa-eye me-2"></i> View
                     </a>
                 </li>
@@ -300,9 +300,8 @@
     </td>
 </tr>
 @endforeach
-
-
 </tbody>
+
 
             </table>
           </div>
@@ -388,26 +387,29 @@
               </tr>
             </thead>
             <tbody style="font-size: 0.8rem">
-              @foreach ($item->vendors as $vendor)
-                <tr>
-                  <td>
-                    <span>{{ $vendor['owner_name'] }}</span><br />
-                    <small class="text-muted"><b>ID:</b> VND{{ str_pad($vendor['id'], 3, '0', STR_PAD_LEFT) }}</small>
-                  </td>
-                  <td>{{ $vendor['shop_name'] }}</td>
-                  <td>{{ $item->stock_quantity ?? '--' }}</td>
-                  <td>{{ $item->unit }}</td>
-                  <td>₹{{ number_format($item->price, 2) }}</td>
-                  <td>₹{{ number_format($item->price, 2) }}</td>
-                  <td>{{ $item->stock_quantity > 0 ? 'In Stock' : 'Out of Stock' }}</td>
-                  <td>
-                    <span class="badge {{ $vendor['status'] === 'active' ? 'bg-success' : 'bg-danger' }}">
-                      {{ ucfirst($vendor['status']) }}
-                    </span>
-                  </td>
-                </tr>
-              @endforeach
-            </tbody>
+  @foreach ($item->vendors as $vendor)
+    <tr>
+      <td>
+        <span>{{ $vendor['owner_name'] }}</span><br />
+        <small class="text-muted"><b>ID:</b> VND{{ str_pad($vendor['vendor_id'], 3, '0', STR_PAD_LEFT) }}</small>
+      </td>
+      <td>{{ $vendor['shop_name'] }}</td>
+      <td>{{ $vendor['stock_quantity'] ?? '--' }}</td>
+      <td>{{ $item->unit }}</td>
+      <td>₹{{ number_format($item->selling_price, 2) }}</td>
+      <td>₹{{ number_format($item->selling_price * $vendor['stock_quantity'], 2) }}</td>
+      <td>
+        {{ $vendor['stock_quantity'] > 0 ? 'In Stock' : 'Out of Stock' }}
+      </td>
+      <td>
+        <span class="badge {{ $vendor['status'] === 'active' ? 'bg-success' : 'bg-danger' }}">
+          {{ ucfirst($vendor['status']) }}
+        </span>
+      </td>
+    </tr>
+  @endforeach
+</tbody>
+
           </table>
         </div>
       </div>

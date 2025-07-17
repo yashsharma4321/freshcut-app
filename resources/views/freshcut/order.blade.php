@@ -251,10 +251,11 @@
   <tr>
     <td>{{ $index + 1 }}</td>
 
-    <td>
-      {{($order->created_at)}}<br />
-      <small class="text-muted">{{ ($order->created_at) }}</small>
-    </td>
+    <td data-date="{{ \Carbon\Carbon::parse($order->getRawOriginal('created_at'))->format('Y-m-d') }}">
+    {{ \Carbon\Carbon::parse($order->getRawOriginal('created_at'))->format('d M Y') }}<br />
+    <small class="badge2 text-muted">{{ \Carbon\Carbon::parse($order->getRawOriginal('created_at'))->format('h:i A') }}</small>
+</td>
+
 
     <td class="ps-4">
       <div class="d-flex align-items-center">
@@ -296,35 +297,35 @@
   {{ $order->payment_status === 'cash_on_delivery' ? 'Cash on Delivery' : 'Online' }}
 </small><br />
     </td>
-
-   <td>
+<td>
+  {{-- Pickup Address --}}
   <small class="text-muted">
     <b>Pickup Point:</b>
-    <span class="pickup-address" 
-          data-lat="{{ $order->vendor?->latitude }}" 
-          data-lng="{{ $order->vendor?->longitude }}">
-      Loading...
-    </span>
+  {{ $order->vendor?->vendorAddress?->address_line ?? 'N/A' }}
+
   </small><br />
 
-<small class="text-muted">
-  <b>Delivery Point:</b>
-  <span class="delivery-address"
-        data-lat="{{ $order->latitude }}"
-        data-lng="{{ $order->longitude }}">
-    Loading...
-  </span>
-</small><br />
- <small class="text-muted"><b>Distance:</b>
-    <span class="order-distance"
-          data-pickup-lat="{{ $order->vendor?->latitude }}"
-          data-pickup-lng="{{ $order->vendor?->longitude }}"
-          data-drop-lat="{{ $order->latitude }}"
-          data-drop-lng="{{ $order->longitude }}">
-      Calculating...
-    </span>
-  </small>
+  {{-- Delivery Address --}}
+  <small class="text-muted">
+    <b>Delivery Point:</b>
+    {{ $order->location ?? 'N/A' }}
+  </small><br />
+
+  {{-- Optional: Show Coordinates (if needed) --}}
+  {{-- <small class="text-muted">
+    <b>Pickup Coords:</b>
+    {{ $order->vendor?->vendor_address?->latitude ?? '--' }},
+    {{ $order->vendor?->vendor_address?->longitude ?? '--' }}
+  </small><br /> --}}
+
+  {{-- <small class="text-muted">
+    <b>Delivery Coords:</b>
+    {{ $order->latitude ?? '--' }},
+    {{ $order->longitude ?? '--' }}
+  </small> --}}
 </td>
+
+
 
 
     <td>
@@ -411,7 +412,7 @@
     @endsection
     
 @section('scripts')
-
+{{-- 
 <script>
   document.addEventListener('DOMContentLoaded', async function () {
   async function fetchAddress(lat, lng) {
@@ -470,7 +471,7 @@ function deg2rad(deg) {
   return deg * (Math.PI / 180);
 }
 
-</script>
+</script> --}}
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const userInput = document.getElementById('searchFilter');
@@ -489,7 +490,9 @@ function deg2rad(deg) {
             const maxDate = maxDateInput.value ? new Date(maxDateInput.value) : null;
 
             tableRows.forEach(row => {
-                const dateCell = row.children[1]?.innerText.trim().split('\n')[0]; // e.g., "08 Jul 2025"
+                const dateAttr = row.children[1]?.getAttribute('data-date');
+                const rowDate = dateAttr ? new Date(dateAttr) : null;
+
                 const orderInfo = row.children[3]?.innerText.toLowerCase();
                 const userInfo = row.children[2]?.innerText.toLowerCase();
                 const statusText = row.querySelector('.badge')?.innerText.toLowerCase();
@@ -500,9 +503,7 @@ function deg2rad(deg) {
                 if (orderVal && !orderInfo.includes(orderVal)) match = false;
                 if (statusVal && !statusText.includes(statusVal)) match = false;
 
-                // Date filter
-                if (minDate || maxDate) {
-                    const rowDate = new Date(dateCell);
+                if (rowDate) {
                     if (minDate && rowDate < minDate) match = false;
                     if (maxDate && rowDate > maxDate) match = false;
                 }
@@ -511,7 +512,6 @@ function deg2rad(deg) {
             });
         }
 
-        // Add listeners
         userInput.addEventListener('input', filterTable);
         orderInput.addEventListener('input', filterTable);
         statusSelect.addEventListener('change', filterTable);

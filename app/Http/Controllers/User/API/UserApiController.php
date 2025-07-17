@@ -5,6 +5,7 @@ namespace App\Http\Controllers\User\API;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User_Accounts;
+use App\Models\User_address;
 use App\Models\Order;
 
 use Illuminate\Support\Str;
@@ -54,12 +55,16 @@ public function toggleStatus(Request $request)
 
 public function index()
 {   
-    $users = User_Accounts::orderBy('created_at', 'desc')->paginate(5); // ðŸ”½ latest first
+    $users = User_Accounts::with('address')
+    ->orderBy('created_at', 'desc')
+    ->paginate(5);
+ // ðŸ”½ latest first
 
     $totalUsers = User_Accounts::count(); // âœ… total count, not just current page
     $activeUsers = User_Accounts::where('status', 'active')->count();
     $inactiveUsers = User_Accounts::where('status', 'inactive')->count();
 
+    return $users;
     return view('freshcut.users', compact('users', 'totalUsers', 'activeUsers', 'inactiveUsers'));
 }
 

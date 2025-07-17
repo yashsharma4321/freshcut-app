@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 use App\Models\VendorRegistration;
+use App\Models\VendorAddress;
+
 use App\Models\RiderRegistration;
 
 class Order extends Model
@@ -39,6 +41,11 @@ class Order extends Model
     {
         return $this->belongsTo(VendorRegistration::class, 'vendor_id');
     }
+
+    public function vendorAddress()
+{
+    return $this->hasOne(VendorAddress::class, 'vendor_id', 'id');
+}
 
     public function rider()
     {

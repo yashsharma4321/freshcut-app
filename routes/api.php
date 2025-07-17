@@ -112,6 +112,9 @@ Route::post('/order-items', [OrderItemApiController::class, 'store']);
 
     // Vendor
     Route::post('/vendor/registration', [VendorRegistrationController::class, 'Registration']);
+    
+    Route::post('/vendor/update/registration', [VendorRegistrationController::class, 'updateRegistration']);
+
     Route::post('/vendor/signup/verify/otp',[VendorRegistrationController::class,'verifyOtp']);
     Route::post('/vendor/verify/reset/otp',[VendorRegistrationController::class,'verifyResetOtp']);
     Route::post('/vendor/reset-password', [VendorRegistrationController::class, 'resetPassword']);
@@ -135,6 +138,7 @@ Route::post('/order-items', [OrderItemApiController::class, 'store']);
         Route::get('/product', [VendorInventoryController::class, 'showOrdersStocksCount']); // view one
         Route::get('/get/category',[CategoryController::class,'getcategory']);
     });
+
     Route::post('/vendor/address/store', [VendorAddressController::class, 'store']);
     Route::get('/vendor/address', [VendorAddressController::class, 'show']);
     Route::delete('vendor/delete/address', [VendorAddressController::class, 'destroy']);

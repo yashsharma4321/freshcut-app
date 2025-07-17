@@ -4,6 +4,9 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+// use Illuminate\Support\Facades\Storage; // ✅ This is correct
+ // ✅ This should be here — on top, outside class
+use App\Http\Controllers\API\Illuminate\Support\Facades\Storage;
 use App\Models\VendorRegistration;
 use App\Models\VendorBank;
 use Carbon\Carbon;
@@ -149,7 +152,8 @@ public function getpendingorderscount()
         
         
     ]);
-}public function neworders()
+}
+public function neworders()
 {
     $vendor = auth()->user();
 
@@ -224,7 +228,7 @@ public function getcompletedorders()
     }
 
     $completedOrders = Order::where('vendor_id', $vendorId)
-        ->where('status', 'completed')
+        ->where('status', 'delivered')
         ->with('order_items.product')
         ->latest()
         ->get();
@@ -255,7 +259,7 @@ public function getcompletedorderscount()
 
     // ✅ Fetch today's pending orders
     $todayOrders = Order::where('vendor_id', $vendorId)
-        ->where('status', 'completed')
+        ->where('status', 'delivered')
        
         ->with('order_items.product') // Recommended if you need item/product data
         ->latest()
@@ -577,7 +581,7 @@ public function verifyOtp(Request $request)
         'owner_name'         => 'nullable|string',
         'shop_address'       => 'nullable|string',
         'pin_code'           => 'nullable|string',
-        'fssai_license'      => 'nullable|string',
+        'fssai_license_number'      => 'nullable|string',
         // 'food_license'       => 'nullable|string',
         'pan_number'         => 'nullable|string',
         'shop_photo'         => 'nullable|string',
@@ -640,8 +644,7 @@ public function verifyOtp(Request $request)
     /**
      * Update the specified resource in storage.
      */
-
- public function Registration(Request $request)
+public function Registration(Request $request)
 {
     try {
         $vendor = auth()->user();
@@ -655,28 +658,26 @@ public function verifyOtp(Request $request)
             'owner_name'             => 'nullable|string|max:255',
             'shop_address'           => 'nullable|string|max:255',
             'pin_code'               => 'nullable|string|max:10',
-            'fssai_license_number'   => 'nullable|string|max:50',
-            // 'food_license_number'    => 'nullable|string|max:50',
+            'fssai_license_number'   => 'nullable|string|max:50', // keep only if it's a string field
             'pan_number'             => 'nullable|string|max:20',
             'verification_status'    => 'nullable|in:verify,reject',
             'shop_photo'             => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-            // 'fssai_license_photo'    => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-            'food_license_photo'     => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'food_license_photo'     => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // ✅ this is correct
         ]);
 
         if ($request->hasFile('shop_photo')) {
             $validated['shop_photo'] = $request->file('shop_photo')->store('shop_photos', 'public');
         }
 
-        if ($request->hasFile('fssai_license_photo')) {
-            $validated['fssai_license_photo'] = $request->file('fssai_license_photo')->store('fssai_photos', 'public');
+        if ($request->hasFile('food_license_photo')) {
+            $validated['food_license_photo'] = $request->file('food_license_photo')->store('food_license_photos', 'public');
         }
 
-        // if ($request->hasFile('food_license_photo')) {
-        //     $validated['food_license_photo'] = $request->file('food_license_photo')->store('food_license_photos', 'public');
-        // }
-
         $vendor->update($validated);
+
+        // Format image paths with full URLs
+        $vendor->shop_photo = $vendor->shop_photo ? asset('storage/' . $vendor->shop_photo) : null;
+        $vendor->food_license_photo = $vendor->food_license_photo ? asset('storage/' . $vendor->food_license_photo) : null;
 
         return response()->json([
             'message' => 'Vendor updated successfully',
@@ -693,6 +694,64 @@ public function verifyOtp(Request $request)
     }
 }
 
+public function updateRegistration(Request $request)
+{
+    try {
+        $vendor = auth()->user();
+
+        if (!$vendor) {
+            return response()->json(['message' => 'Vendor not authenticated'], 401);
+        }
+
+        $validated = $request->validate([
+            'shop_name'              => 'nullable|string|max:255',
+            'owner_name'             => 'nullable|string|max:255',
+            'shop_address'           => 'nullable|string|max:255',
+            'pin_code'               => 'nullable|string|max:10',
+            'fssai_license_number'   => 'nullable|string|max:50',
+            'pan_number'             => 'nullable|string|max:20',
+            'verification_status'    => 'nullable|in:verify,reject',
+            'shop_photo'             => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'food_license_photo'     => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+        ]);
+
+        // ✅ Handle shop photo upload
+        if ($request->hasFile('shop_photo')) {
+            if (!empty($vendor->shop_photo) && Storage::disk('public')->exists($vendor->shop_photo)) {
+                Storage::disk('public')->delete($vendor->shop_photo);
+            }
+            $validated['shop_photo'] = $request->file('shop_photo')->store('shop_photos', 'public');
+        }
+
+        // ✅ Handle food license photo upload
+        if ($request->hasFile('food_license_photo')) {
+            if (!empty($vendor->food_license_photo) && Storage::disk('public')->exists($vendor->food_license_photo)) {
+                Storage::disk('public')->delete($vendor->food_license_photo);
+            }
+            $validated['food_license_photo'] = $request->file('food_license_photo')->store('food_license_photos', 'public');
+        }
+
+        // ✅ Update vendor record
+        $vendor->update($validated);
+
+        // ✅ Format asset URLs for response
+        $vendor->shop_photo = $vendor->shop_photo ? asset('storage/' . $vendor->shop_photo) : null;
+        $vendor->food_license_photo = $vendor->food_license_photo ? asset('storage/' . $vendor->food_license_photo) : null;
+
+        return response()->json([
+            'message' => 'Vendor updated successfully',
+            'vendor'  => $vendor,
+        ], 200);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'error'   => true,
+            'message' => $e->getMessage(),
+            'line'    => $e->getLine(),
+            'file'    => $e->getFile(),
+        ], 500);
+    }
+}
 
 // public function Registration(Request $request)
 // {
@@ -721,7 +780,6 @@ public function verifyOtp(Request $request)
     /**
      * Remove the specified resource from storage.
      */
-
 public function getProfile()
 {
     $vendor = auth()->user();
@@ -744,8 +802,8 @@ public function getProfile()
         ? asset('storage/' . $vendorData->shop_photo)
         : null;
 
-    $vendorData->fssai_license_photo = $vendorData->fssai_license_photo
-        ? asset('storage/' . $vendorData->fssai_license_photo)
+    $vendorData->food_license_photo = $vendorData->food_license_photo
+        ? asset('storage/' . $vendorData->food_license_photo)
         : null;
 
     return response()->json([

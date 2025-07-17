@@ -53,15 +53,16 @@ return view('freshcut.mangeadmin', compact('user', 'roles'));
 
 
     public function index()
-    {
-        if (!Auth::check()) {
-            // ❌ User not logged in
-            return redirect('/login')->withErrors(['email' => 'Please login first.']);
-        }
-
-        // ✅ User is authenticated
-        return view('freshcut.index');
+{
+    if (!Auth::check()) {
+        return redirect('/login')->withErrors(['email' => 'Please login first.']);
     }
+
+    $user = Auth::user(); // ✅ Get logged-in user
+
+    return view('freshcut.index', compact('user')); // pass to view
+}
+
 
     // POST /api/create-user
     public function createUser(Request $request)

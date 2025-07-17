@@ -8,8 +8,16 @@ use Illuminate\Database\Eloquent\Model;
 class User_address extends Model
 {
     use HasFactory;
-     protected $fillable = [
+
+    protected $table = 'user_addresses'; // optional, if you're using snake_case plural
+
+    protected $fillable = [
         'user_id',
+        'house_no',
+        'floor',
+        'landmark',
+        'label',
+        'receiver_phone_number',
         'address_line',
         'city',
         'state',
@@ -18,6 +26,7 @@ class User_address extends Model
         'latitude',
         'longitude',
     ];
+
     public function user()
     {
         return $this->belongsTo(UserAccount::class, 'user_id');

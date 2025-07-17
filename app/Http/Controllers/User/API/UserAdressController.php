@@ -26,8 +26,8 @@ public function storeAddress(Request $request)
         'label'                 => 'nullable|in:home,work,other',
         'receiver_phone_number' => 'nullable|string|max:15',
 
-        'address_line' => 'required|string|max:255',
-        'city'         => 'required|string|max:100',
+        'address_line' => 'nullable|string|max:255',
+        'city'         => 'nullable|string|max:100',
         'state'        => 'nullable|string|max:100',
         'postal_code'  => 'nullable|string|max:20',
         'country'      => 'nullable|string|max:100',

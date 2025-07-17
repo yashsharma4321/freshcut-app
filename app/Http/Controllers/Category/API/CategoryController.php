@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Category\API;
 
 use App\Models\Products;
 use App\Models\Category;
+use App\Models\VendorInventory;
+
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -71,29 +73,51 @@ class CategoryController extends Controller
 
    return redirect()->back()->with('success', 'Category Created Successfully.');
 
-}
-
-public function getcategory()
+}public function getcategory()
 {
+    $vendor = auth()->user();
+
+    if (!$vendor) {
+        return response()->json(['error' => 'Unauthorized'], 401);
+    }
+
+    // Load all categories with their products
     $categories = Category::with('products')->get();
 
-    // Update image paths using asset() helper
-    $categories->map(function ($category) {
+    $categories->map(function ($category) use ($vendor) {
+        // ✅ Category image as full URL
         if ($category->image) {
             $category->image = asset('storage/' . $category->image);
         }
+
+        // ✅ Loop through products
+        $category->products->map(function ($product) use ($vendor) {
+            // ✅ Stock quantity for this vendor
+            $inventory = VendorInventory::where('product_id', $product->id)
+                ->where('vendor_id', $vendor->id)
+                ->first();
+
+            $product->stock_quantity = $inventory ? $inventory->stock_quantity : 0;
+
+            // ✅ Product image as full URL
+            if ($product->product_image) {
+                $product->product_image = asset('uploads/products/' . $product->product_image);
+            } else {
+                $product->product_image = asset('uploads/products/default.png');
+            }
+
+            return $product;
+        });
+
         return $category;
     });
 
-    $inactiveCategories = Category::where('status', 'inactive')->count();
-    $totalProducts = Products::count();
-
     return response()->json([
         'categories' => $categories,
-        'inactive_categories' => $inactiveCategories,
-        'total_products' => $totalProducts,
     ]);
 }
+
+
 
 
 public function getCategoryProducts($id)
