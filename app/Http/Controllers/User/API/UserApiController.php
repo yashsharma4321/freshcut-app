@@ -64,7 +64,7 @@ public function index()
     $activeUsers = User_Accounts::where('status', 'active')->count();
     $inactiveUsers = User_Accounts::where('status', 'inactive')->count();
 
-    return $users;
+    // return $users;
     return view('freshcut.users', compact('users', 'totalUsers', 'activeUsers', 'inactiveUsers'));
 }
 
@@ -285,6 +285,27 @@ public function getProfile(Request $request)
         'success' => true,
         'data' => $userData
     ]);
+}
+
+public function geruseraddress()
+{
+    $authUser = auth()->user();
+
+    if (!$authUser) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Unauthorized'
+        ], 401);
+    }
+
+    // Fetch addresses using the hasMany relationship
+    $addresses = $authUser->addressuser()->get();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Addresses fetched successfully',
+        'data' => $addresses
+    ], 200);
 }
 
 

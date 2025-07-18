@@ -285,13 +285,12 @@ public function index()
 
     return view('freshcut.partner', compact('vendors', 'orders', 'totalOrders'));
 }
-
-
 public function updateLocation(Request $request)
 {
     $validator = Validator::make($request->all(), [
-        'latitude' => 'required|numeric',
-        'longitude' => 'required|numeric',
+        'latitude'      => 'required|numeric',
+        'longitude'     => 'required|numeric',
+        'address_line'  => 'nullable|string|max:255', // optional field
     ]);
 
     if ($validator->fails()) {
@@ -307,18 +306,36 @@ public function updateLocation(Request $request)
         return response()->json(['error' => 'Unauthorized'], 401);
     }
 
-    $vendor->latitude = $request->latitude;
-    $vendor->longitude = $request->longitude;
-    $vendor->save();
+    // Check if address exists
+    $vendorAddress = $vendor->vendorAddress;
+
+    if ($vendorAddress) {
+        // ✅ Update existing record
+        $vendorAddress->update([
+            'latitude'     => $request->latitude,
+            'longitude'    => $request->longitude,
+            'address_line' => $request->address_line ?? $vendorAddress->address_line, // retain old if not passed
+        ]);
+    } else {
+        // ✅ Create new address
+        $vendorAddress = $vendor->vendorAddress()->create([
+            'latitude'     => $request->latitude,
+            'longitude'    => $request->longitude,
+            'address_line' => $request->address_line ?? null,
+        ]);
+    }
 
     return response()->json([
-        'message' => 'Vendor location updated successfully',
+        'message' => 'Vendor location saved successfully',
         'data' => [
-            'latitude' => $vendor->latitude,
-            'longitude' => $vendor->longitude,
+            'latitude'     => $vendorAddress->latitude,
+            'longitude'    => $vendorAddress->longitude,
+            'address_line' => $vendorAddress->address_line,
         ]
     ]);
 }
+
+
 
 public function updateStatus(Request $request)
 {
@@ -753,6 +770,40 @@ public function updateRegistration(Request $request)
     }
 }
 
+
+
+public function availablechangestatus(Request $request)
+{
+   
+        $vendor = auth()->user();
+
+        if (!$vendor) {
+            return response()->json(['message' => 'Vendor not authenticated'], 401);
+        }
+
+        $validated = $request->validate([
+           
+            'availability'    => 'nullable|in:available,unavailable',
+           
+        ]);
+
+        // ✅ Handle shop photo upload
+       
+
+        // ✅ Handle food license photo upload
+        
+
+        // ✅ Update vendor record
+        $vendor->update($validated);
+
+        // ✅ Format asset URLs for response
+    
+        return response()->json([
+            'message' => 'Vendor status updated successfully',
+            'vendor'  => $vendor,
+        ], 200);
+
+}
 // public function Registration(Request $request)
 // {
 //     $validated = $request->validate([

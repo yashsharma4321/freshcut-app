@@ -89,14 +89,21 @@ public function viewCart(Request $request)
     ]);
 }
 
-
 public function updateCart(Request $request, $product_id)
 {
-    $request->validate([
+    $validator = Validator::make($request->all(), [
         'quantity' => 'required|integer|min:1',
     ]);
 
-    $userId = auth()->id();
+    if ($validator->fails()) {
+        return response()->json([
+            'message' => 'Validation failed',
+            'errors' => $validator->errors(),
+        ], 422);
+    }
+    $user = auth()->user();
+
+    $userId = $user->id;
 
     $cartItem = CartItem::where('user_id', $userId)
         ->where('product_id', $product_id)
@@ -111,8 +118,10 @@ public function updateCart(Request $request, $product_id)
         return response()->json(['message' => 'Product not found'], 404);
     }
 
-    $cartItem->quantity = $request->quantity;
-    $cartItem->price = $request->quantity * $product->selling_price;
+    $quantity = $request->input('quantity');
+
+    $cartItem->quantity = $quantity;
+    $cartItem->price = $quantity * $product->selling_price;
     $cartItem->save();
 
     return response()->json(['message' => 'Cart updated successfully']);

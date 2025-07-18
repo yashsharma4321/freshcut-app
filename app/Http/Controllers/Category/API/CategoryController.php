@@ -73,7 +73,8 @@ class CategoryController extends Controller
 
    return redirect()->back()->with('success', 'Category Created Successfully.');
 
-}public function getcategory()
+}
+public function getcategory()
 {
     $vendor = auth()->user();
 
@@ -116,6 +117,25 @@ class CategoryController extends Controller
         'categories' => $categories,
     ]);
 }
+
+public function getcategoryusers()
+{
+    $categories = \App\Models\Category::all();
+
+    foreach ($categories as $category) {
+        if ($category->image) {
+            $category->image = asset('storage/category_images/' . basename($category->image));
+        } else {
+            $category->image = null;
+        }
+    }
+
+    return response()->json([
+        'categories' => $categories,
+    ]);
+}
+
+
 
 
 

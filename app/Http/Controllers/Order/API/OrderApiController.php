@@ -45,7 +45,9 @@ public function store(Request $request)
         $paymentStatus = $validated['payment_status'] ?? 'cash_on_delivery';
 
         // ✅ Get user's address
-        $address = \App\Models\User_address::where('user_id', $user->id)->first();
+    $address = \App\Models\User_address::where('user_id', $user->id)
+    ->where('status', 'active')
+    ->first();
         if (!$address || !$address->latitude || !$address->longitude) {
             return response()->json(['error' => 'User address not found or incomplete'], 404);
         }
@@ -94,11 +96,20 @@ public function store(Request $request)
 
         // ✅ Calculate total amount
         $totalAmount = 0;
+        $adminamount = 0;
         foreach ($cartItems as $item) {
+            $adminamount = $item->product->selling_price;
+            $tenPercent = ($adminamount * 10) / 100;
+            $tenPercentquantity += $tenPercent * $item_quantity;
             $totalAmount += $item->product->selling_price * $item->quantity;
         }
+        return $tenPercentquantity;
+        return $deliveryCharge;
+        
         $totalAmount += $deliveryCharge;
-
+        $vendoramount = $totalAmount - $tenPercentquantity;
+        
+        return $totalAmount;
         // ✅ Create order
         $order = \App\Models\Order::create([
             'user_id'         => $user->id,

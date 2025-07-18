@@ -66,11 +66,13 @@ Route::post('/vendor/reset/send-otp', [VendorRegistrationController::class, 'sen
 Route::get('/user/getbanners',[BannerController::class,'getbanners']);
 
 // ------------------ Protected Routes (auth:sanctum) ------------------
+Route::get('/user/get/category',[CategoryController::class,'getcategoryusers']);
+Route::get('/category/{id}/products', [CategoryController::class, 'getCategoryProducts']);
 
 Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/user/addaddress', [UserAdressController::class, 'storeAddress']);
-
+    Route::get('/user/get/address',[UserApiController::class,'geruseraddress']);
 
     //for password reset
 
@@ -87,7 +89,8 @@ Route::post('/user/updateprofile',[UserApiController::class,'updateprofile']);
 Route::post('/user/cart/addcart/{product_id}', [CartApiController::class, 'addToCart']);
 
  Route::get('/view/cart', [CartApiController::class, 'viewCart']);
-    Route::put('/cart/update/{product_id}', [CartApiController::class, 'updateCart']);
+ 
+    Route::post('/cart/update/{product_id}', [CartApiController::class, 'updateCart']);
     Route::delete('/cart/remove/{product_id}', [CartApiController::class, 'removeFromCart']);
 
 Route::post('/user/orders', [OrderApiController::class, 'store']);
@@ -102,9 +105,7 @@ Route::post('/order-items', [OrderItemApiController::class, 'store']);
 
     // Category
     Route::post('/add-category', [CategoryController::class, 'store']);
-    Route::get('/user/get/category',[CategoryController::class,'getcategory']);
 // Example API route
-    Route::get('/category/{id}/products', [CategoryController::class, 'getCategoryProducts']);
     Route::post('/user/addtocart',[ProdcutsApiController::class,'addtocart']);
 
     // Rider Bank
@@ -112,7 +113,7 @@ Route::post('/order-items', [OrderItemApiController::class, 'store']);
 
     // Vendor
     Route::post('/vendor/registration', [VendorRegistrationController::class, 'Registration']);
-    
+
     Route::post('/vendor/update/registration', [VendorRegistrationController::class, 'updateRegistration']);
 
     Route::post('/vendor/signup/verify/otp',[VendorRegistrationController::class,'verifyOtp']);
@@ -124,7 +125,7 @@ Route::post('/order-items', [OrderItemApiController::class, 'store']);
     Route::get('/vendor/showorders', [VendorRegistrationController::class, 'showorders']);
     Route::get('/vendor/get/pendingorders', [VendorRegistrationController::class, 'getpendingorders']);
     Route::get('/vendor/get/pendingorders/count', [VendorRegistrationController::class, 'getpendingorderscount']);
-
+    Route::post('/vendor/status/change',[VendorRegistrationController::class,'availablechangestatus']);
     Route::get('/vendor/get/neworders', [VendorRegistrationController::class, 'neworders']);
     Route::get('/vendor/get/neworders/count', [VendorRegistrationController::class, 'neworderscount']);
 
@@ -144,6 +145,7 @@ Route::post('/order-items', [OrderItemApiController::class, 'store']);
     Route::delete('vendor/delete/address', [VendorAddressController::class, 'destroy']);
     Route::post('/vendor/bankdetails', [VendorBankController::class, 'store']);
     Route::get('/vendor/getbankdetails', [VendorBankController::class, 'show']);
+    Route::post('/vendor/delete/bankdetails', [VendorBankController::class, 'deletebankdetails']);
 
     // Rider update
     Route::post('/rider-update', [RiderApiController::class, 'Registration']);

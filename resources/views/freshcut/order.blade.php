@@ -282,7 +282,7 @@
 
     <td>
       <small class="text-muted"><b>Store Name:</b> {{ $order->vendor->shop_name ?? 'N/A' }}</small><br />
-      <small class="text-muted"><b>ID:</b> VENDOR{{ $order->vendor->vendor_code ?? 'N/A' }}</small>
+      <small class="text-muted"><b>ID:</b> {{ $order->vendor->vendor_code ?? 'N/A' }}</small>
     </td>
 
     <td>

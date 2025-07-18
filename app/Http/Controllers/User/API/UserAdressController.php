@@ -11,8 +11,7 @@ use App\Models\User_Accounts;
 class UserAdressController extends Controller
 {
     //
-   
-public function storeAddress(Request $request)
+ public function storeAddress(Request $request)
 {
     $authUser = auth()->user();
     if (!$authUser) {
@@ -33,6 +32,9 @@ public function storeAddress(Request $request)
         'country'      => 'nullable|string|max:100',
         'latitude'     => 'nullable|numeric',
         'longitude'    => 'nullable|numeric',
+
+        // Optional: allow status to be set (defaults to active if not provided)
+        'status'       => 'nullable|in:active,inactive',
     ]);
 
     if ($validator->fails()) {
@@ -42,20 +44,21 @@ public function storeAddress(Request $request)
     $data = $validator->validated();
     $data['user_id'] = $authUser->id;
 
-    // If you want only one address per user (update existing), use updateOrCreate:
+    // ✅ Make current active addresses inactive for this user
+    User_address::where('user_id', $authUser->id)->update(['status' => 'inactive']);
 
-    $address = User_address::updateOrCreate(
-        ['user_id' => $authUser->id],
-        $data
-    );
+    // ✅ Set the new address as active by default if not specified
+    $data['status'] = $data['status'] ?? 'active';
+
+    // ✅ Save the new address (can be multiple, only 1 active)
+    $address = User_address::create($data);
 
     return response()->json([
         'success' => true,
         'message' => 'Address saved successfully',
         'address' => $address
     ]);
-        return "he";
-
 }
+
 
 }

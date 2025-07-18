@@ -209,8 +209,8 @@
                                 <td class="ps-4">
                                     <div class="d-flex align-items-center">
                                         <div>
-                                            <span class="mb-0">User_{{ $user->id }}</span><br />
-                                            <small class="text-muted"><b>ID:</b> {{ $user->id }}</small>
+                                            <span class="mb-0">{{ $user->user_code }}</span><br />
+                                            <small class="text-muted"><b>ID:</b> {{ $user->user_code }}</small>
                                         </div>
                                     </div>
                                 </td>
@@ -226,7 +226,7 @@
                                 </td>
                                 <td>
                                     <div class="d-flex flex-column">
-                                        <span>{{ $user->location ?? 'N/A' }}</span>
+                                        <span>{{ $user->address->address_line ?? 'No Address Found' }}</span>
                                     </div>
                                 </td>
                                 <td>

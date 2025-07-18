@@ -42,5 +42,8 @@ class RiderRegistration extends Model
     {
         return $this->hasOne(Riderbank::class, 'rider_id', 'id');
     }
-
+public function walletTransactions()
+{
+    return $this->hasMany(RiderWalletTransaction::class, 'rider_id');
+}
 }

@@ -25,6 +25,7 @@ class User_address extends Model
         'country',
         'latitude',
         'longitude',
+        'status',
     ];
 
     public function user()

@@ -1,13 +1,13 @@
 <?php
 
 namespace App\Models;
-
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Foundation\Auth\User as Authenticatable; // ✅ this replaces Model
 
-
+{
 class User_Accounts extends Model
 {
     use HasFactory,HasApiTokens;
@@ -49,6 +49,12 @@ public function address()
     return $this->hasOne(User_address::class, 'user_id', 'id');
 }
 
+public function addressuser(){
+
+    return $this->hasMany(User_address::class,'user_id','id');
+    
+}
 
 
+}
 }
