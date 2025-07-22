@@ -10,6 +10,8 @@
 <div class="sidebar">
     <div class="sidebar-content">
         <div class="sidebar-header">
+
+            
             <div class="small-logo pl-4">
                 <img src="{{ asset('assets/images/LOGOfreshcut.svg') }}" alt=""
                     style="height: auto; width: 80px" />

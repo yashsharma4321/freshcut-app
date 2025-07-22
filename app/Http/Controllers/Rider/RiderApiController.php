@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\RiderRegistration;
 use App\Models\Order;
+
 use App\Models\order_status_log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
@@ -185,26 +186,57 @@ public function login(Request $request)
 }
 
 
-public function updateLocation(Request $request)
+// public function updateLocation(Request $request)
+// {
+//     $request->validate([
+//         'latitude' => 'required|numeric',
+//         'longitude' => 'required|numeric',
+//         'availability' => 'required|in:available,unavailable'
+//     ]);
+
+//     $rider = auth()->user(); // assuming rider uses sanctum
+//     $rider->update([
+//         'latitude' => $request->latitude,
+//         'longitude' => $request->longitude,
+//         'availability' => $request->availability
+//     ]);
+
+//     return response()->json(['message' => 'Location updated successfully']);
+// }
+
+
+public function verifyOtp(Request $request)
 {
-    $request->validate([
-        'latitude' => 'required|numeric',
-        'longitude' => 'required|numeric',
-        'availability' => 'required|in:available,unavailable'
+    $validator = Validator::make($request->all(), [
+        'otp' => 'required|digits:4', // ✅ Use 6 if you're generating 6-digit OTP
     ]);
 
-    $rider = auth()->user(); // assuming rider uses sanctum
+    if ($validator->fails()) {
+        return response()->json(['errors' => $validator->errors()], 422);
+    }
+
+    // ✅ Get authenticated vendor (assuming auth:sanctum middleware is used)
+    $rider = auth()->user();
+
+    if (!$rider) {
+        return response()->json(['message' => 'Unauthorized'], 401);
+    }
+
+    if ((int)$rider->otp !== (int)$request->otp) {
+        return response()->json(['message' => 'Invalid OTP'], 422);
+    }
+
+    // ✅ OTP matched — update status and clear OTP
     $rider->update([
-        'latitude' => $request->latitude,
-        'longitude' => $request->longitude,
-        'availability' => $request->availability
+        'otp' => null,
+        'verify_status' => 'verify', // 🔄 Correct value as per DB column
     ]);
 
-    return response()->json(['message' => 'Location updated successfully']);
+    return response()->json(['message' => 'OTP verified successfully'], 200);
 }
 
 
-   public function store(Request $request)
+public function store(Request $request)
 {
     $validator = Validator::make($request->all(), [
         'first_name'             => 'required|string|max:100',
@@ -212,7 +244,6 @@ public function updateLocation(Request $request)
         'phone_number'           => 'required|string|max:15|unique:rider_registration,phone_number',
         'password'               => 'required|string|min:6|confirmed',
         'email'                  => 'nullable|email|unique:rider_registration,email',
-
         'date_of_birth'          => 'nullable|date',
         'address'                => 'nullable|string',
         'pincode'                => 'nullable|string|max:10',
@@ -228,35 +259,47 @@ public function updateLocation(Request $request)
 
     $data = $request->all();
     $data['password'] = Hash::make($request->password);
+    $data['otp'] = rand(1000, 9999); // ✅ OTP generation
+    $data['verify_status'] = 'pending';
 
-    // ✅ Generate unique rider_code before creation
+    // ✅ Unique rider code
     do {
         $data['rider_code'] = 'RIDER-' . strtoupper(Str::random(6));
     } while (RiderRegistration::where('rider_code', $data['rider_code'])->exists());
 
-    // Create with rider_code directly
     $rider = RiderRegistration::create($data);
 
+    // ✅ Sanctum token
+    $token = $rider->createToken('RiderAuthToken')->plainTextToken;
+
     return response()->json([
-        'message' => 'Rider registered successfully',
-        'rider'   => $rider
+        'message' => 'Rider registered successfully. Please verify your OTP.',
+        'rider'   => $rider,
+        'otp'     => $data['otp'], // ⚠️ for testing only
+        'token'   => $token
     ], 201);
 }
 
 
-
-     public function Registration(Request $request)
+    public function Registration(Request $request)
 {
     try {
-        $vendor = auth()->user();
+        $rider = auth()->user();
 
-        if (!$vendor) {
-            return response()->json(['message' => 'Vendor not authenticated'], 401);
+        if (!$rider) {
+            return response()->json(['message' => 'Unauthorized'], 401);
         }
 
+        // ❌ Check if OTP not verified
+        if ($rider->verify_status !== 'verify') {
+            return response()->json([
+                'message' => 'OTP not verified. Please verify your account first.'
+            ], 403);
+        }
+
+        // ✅ Validate input
         $validated = $request->validate([
-            'email'                  => 'nullable|email|unique:rider_registration,email,' . $vendor->id,
-            'referral_code'          => 'nullable|string|max:50',
+            'email'                  => 'nullable|email|unique:rider_registration,email,' . $rider->id,
             'date_of_birth'          => 'nullable|date',
             'address'                => 'nullable|string',
             'pincode'                => 'nullable|string|max:10',
@@ -266,7 +309,7 @@ public function updateLocation(Request $request)
             'profile_photo'          => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
-        // Handle file uploads
+        // ✅ File uploads
         if ($request->hasFile('driving_licence_photo')) {
             $validated['driving_licence_photo'] = $request->file('driving_licence_photo')->store('rider/licences', 'public');
         }
@@ -275,23 +318,24 @@ public function updateLocation(Request $request)
             $validated['profile_photo'] = $request->file('profile_photo')->store('rider/profiles', 'public');
         }
 
-        // Update vendor record
-        $vendor->update($validated);
+        // ✅ Update rider
+        $rider->update($validated);
 
         return response()->json([
-            'message' => 'Vendor updated successfully',
-            'vendor' => $vendor,
+            'message' => 'Rider profile updated successfully',
+            'rider'   => $rider,
         ], 200);
 
     } catch (\Exception $e) {
         return response()->json([
-            'error' => true,
+            'error'   => true,
             'message' => $e->getMessage(),
-            'line' => $e->getLine(),
-            'file' => $e->getFile(),
+            'line'    => $e->getLine(),
+            'file'    => $e->getFile(),
         ], 500);
     }
 }
+
 
 
 }

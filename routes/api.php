@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\UserController;
 use App\Http\Controllers\API\VendorRegistrationController;
 use App\Http\Controllers\Vendor\API\VendorAddressController;
+use App\Http\Controllers\Offer\API\OfferApiController;
 
 use App\Http\Controllers\API\VendorBankController;
 use App\Http\Controllers\User\API\UserApiController;
@@ -21,7 +22,14 @@ use App\Http\Controllers\Cart\API\CartApiController;
 use App\Http\Controllers\Inventory\API\VendorInventoryController;
 
 
+use App\Http\Controllers\Notification\API\PersonController;
+use App\Http\Controllers\Notification\API\NotificationController;
+
 // ------------------ Public Routes ------------------
+
+
+Route::get('/persons', [PersonController::class, 'getAllPersons'])->name('api.persons');
+Route::post('/notifications', [NotificationController::class, 'store'])->name('api.notifications');
 
 // Vendor
 
@@ -32,11 +40,26 @@ Route::get('/vendor/showorders', [VendorRegistrationController::class, 'showorde
 Route::post('/vendor/order/accept/{orderId}', [VendorRegistrationController::class, 'acceptOrder'])->middleware('auth:sanctum');
 
 // Admin
+
+
+Route::put('/offers/{id}/toggle', [OfferApiController::class, 'toggleStatus'])->name('api.toggle');
+Route::delete('/offers/{id}/destroy', [OfferApiController::class, 'destroy'])->name('api.destroy');
+
+Route::prefix('offers')->group(function () {
+    Route::get('/', [OfferApiController::class, 'index'])->name('api.offers');
+    Route::post('/', [OfferApiController::class, 'store']);
+    Route::get('/{id}', [OfferApiController::class, 'show']);
+    Route::put('/{id}', [OfferApiController::class, 'update']);
+    Route::delete('/{id}', [OfferApiController::class, 'destroy']);
+});
+
+
 Route::post('/create-user', [UserController::class, 'createUser']);
 Route::post('/admin-login', [UserController::class, 'login']);
 
 // Rider
-Route::post('/rider-create', [RiderApiController::class, 'store']);
+Route::post('/rider/signup', [RiderApiController::class, 'store']);
+
 Route::post('/rider-login', [RiderApiController::class, 'login']);
 Route::middleware('auth:sanctum')->post('/rider/update-location', [RiderApiController::class, 'updateLocation']);
 Route::middleware('auth:sanctum')->post('/rider/order/accept/{orderId}', [RiderApiController::class, 'acceptOrder']);
@@ -70,6 +93,18 @@ Route::get('/user/get/category',[CategoryController::class,'getcategoryusers']);
 Route::get('/category/{id}/products', [CategoryController::class, 'getCategoryProducts']);
 
 Route::middleware('auth:sanctum')->group(function () {
+
+Route::get('/user/notifications', [NotificationController::class, 'getUserNotifications']);
+Route::get('/partner/notifications', [NotificationController::class, 'getpartnerNotifications']);
+
+
+
+
+    Route::post('/rider/registration', [RiderApiController::class, 'Registration']);
+
+    Route::post('/rider/signup/verify/otp', [RiderApiController::class, 'verifyOtp']);
+
+
 
     Route::post('/user/addaddress', [UserAdressController::class, 'storeAddress']);
     Route::get('/user/get/address',[UserApiController::class,'geruseraddress']);
@@ -109,7 +144,7 @@ Route::post('/order-items', [OrderItemApiController::class, 'store']);
     Route::post('/user/addtocart',[ProdcutsApiController::class,'addtocart']);
 
     // Rider Bank
-    Route::post('/rider-bank-details', [RiderBankController::class ,'store']);
+    Route::post('/rider/bank-details', [RiderBankController::class ,'store']);
 
     // Vendor
     Route::post('/vendor/registration', [VendorRegistrationController::class, 'Registration']);
@@ -148,7 +183,6 @@ Route::post('/order-items', [OrderItemApiController::class, 'store']);
     Route::post('/vendor/delete/bankdetails', [VendorBankController::class, 'deletebankdetails']);
 
     // Rider update
-    Route::post('/rider-update', [RiderApiController::class, 'Registration']);
 
     // Authenticated user info
     Route::get('/user', function (Request $request) {

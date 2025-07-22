@@ -8,7 +8,6 @@ use Carbon\Carbon;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\RiderRegistration;
-use App\Models\VendorAddress;
 
 use App\Models\VendorRegistration;
 use Illuminate\Support\Facades\Validator;
@@ -20,8 +19,7 @@ use Illuminate\Support\Facades\Auth;
 
 class OrderApiController extends Controller
 {
-   
-public function store(Request $request)
+   public function store(Request $request)
 {
     try {
         $user = auth()->user();
@@ -45,9 +43,7 @@ public function store(Request $request)
         $paymentStatus = $validated['payment_status'] ?? 'cash_on_delivery';
 
         // ✅ Get user's address
-    $address = \App\Models\User_address::where('user_id', $user->id)
-    ->where('status', 'active')
-    ->first();
+        $address = \App\Models\User_address::where('user_id', $user->id)->first();
         if (!$address || !$address->latitude || !$address->longitude) {
             return response()->json(['error' => 'User address not found or incomplete'], 404);
         }
@@ -94,28 +90,29 @@ public function store(Request $request)
             }
         }
 
-        // ✅ Calculate total amount
+        // ✅ Calculate total, admin, and vendor amounts
         $totalAmount = 0;
-        $adminamount = 0;
+        $adminAmount = 0;
+
         foreach ($cartItems as $item) {
-            $adminamount = $item->product->selling_price;
-            $tenPercent = ($adminamount * 10) / 100;
-            $tenPercentquantity += $tenPercent * $item_quantity;
-            $totalAmount += $item->product->selling_price * $item->quantity;
+            $price = $item->product->selling_price;
+            $qty = $item->quantity;
+
+            $totalAmount += $price * $qty;
+            $adminAmount += ($price * 0.10) * $qty; // 10% of each product × quantity
         }
-        return $tenPercentquantity;
-        return $deliveryCharge;
-        
+
         $totalAmount += $deliveryCharge;
-        $vendoramount = $totalAmount - $tenPercentquantity;
-        
-        return $totalAmount;
+        $vendorAmount = $totalAmount - $adminAmount;
+
         // ✅ Create order
         $order = \App\Models\Order::create([
             'user_id'         => $user->id,
             'vendor_id'       => $nearestVendor->vendor_id,
             'total_amount'    => $totalAmount,
             'delivery_charge' => $deliveryCharge,
+            'admin_amount'    => $adminAmount,
+            'vendor_amount'   => $vendorAmount,
             'status'          => 'pending',
             'location'        => $address->address_line ?? null,
             'latitude'        => $address->latitude,
@@ -155,6 +152,8 @@ public function store(Request $request)
             'user_id'         => $user->id,
             'delivery_charge' => $deliveryCharge,
             'distance_km'     => round($distance, 2),
+            'admin_amount'    => $adminAmount,
+            'vendor_amount'   => $vendorAmount,
             'total_amount'    => $totalAmount,
         ], 201);
 
@@ -172,7 +171,7 @@ public function showAllOrders()
 {
     $today = Carbon::today();
 
-    $orders = Order::with(['vendor.vendorAddress', 'rider', 'user'])
+    $orders = \App\Models\Order::with(['vendor', 'rider', 'user'])
                 ->orderBy('created_at', 'desc')
                 ->paginate(25);
 
@@ -180,7 +179,7 @@ public function showAllOrders()
     $pendingCount = \App\Models\Order::where('status', 'pending')->count();
     $deliveredCount = \App\Models\Order::where('status', 'delivered')->count();
     $cancelledCount = \App\Models\Order::where('status', 'cancelled')->count();
-    // return $orders;
+
     return view('freshcut.order', compact(
         'orders',
         'todayOrdersCount',

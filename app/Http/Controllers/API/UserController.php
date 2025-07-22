@@ -15,6 +15,8 @@ class UserController extends Controller
     // GET /
 
 
+  
+
     
    public function login(Request $request)
 {

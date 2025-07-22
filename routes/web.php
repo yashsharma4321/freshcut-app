@@ -13,6 +13,8 @@ use App\Http\Controllers\User\API\UserApiController;
 use App\Http\Controllers\Role\API\RoleApiController;
 use App\Http\Controllers\Order\API\OrderApiController;
 use App\Http\Controllers\Inventory\API\VendorInventoryController;
+use App\Http\Controllers\Notification\API\NotificationController;
+use App\Http\Controllers\Offer\API\OfferApiController;
 
 use App\Http\Controllers\Products\API\ProdcutsApiController;
 
@@ -61,8 +63,15 @@ Route::middleware('auth')->group(function () {
     // Route::get('/inventory', fn() => view('freshcut.inventory'))->name('inventory')->middleware('permission:inventory');
 
     // Notifications & Offers
-    Route::get('/notification', fn() => view('freshcut.notification'))->name('notification')->middleware('permission:notification');
-    Route::get('/offer', fn() => view('freshcut.offer'))->name('offer')->middleware('permission:offer');
+    Route::get('/notification', [NotificationController::class, 'showNotifications'])
+    ->name('notification')
+    ->middleware('permission:notification');
+Route::get('/notification/{id}/resend', [NotificationController::class, 'resendNotification'])->name('notification.resend');
+Route::delete('/notification/{id}/delete', [NotificationController::class, 'deleteNotification'])->name('notification.delete');
+
+    // Route::get('/notification', fn() => view('freshcut.notification'))->name('notification')->middleware('permission:notification');
+    // Route::get('/offer', fn() => view('freshcut.offer'))->name('offer')->middleware('permission:offer');
+Route::get('/offer', [OfferApiController::class, 'offer'])->name('offer')->middleware('permission:offer');
 
     // Orders
 Route::get('/order', [OrderApiController::class, 'showAllOrders'])->name('order')->middleware('permission:order');

@@ -6,6 +6,7 @@ use App\Models\Banner;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Storage;
 
 class BannerController extends Controller
 {
@@ -84,7 +85,7 @@ public function store(Request $request)
         'offer_title' => 'required|string|max:255',
         'sub_text'    => 'nullable|string',
         'tag'         => 'nullable|string',
-        'image'       => 'nullable|image|mimes:jpeg,png,jpg,gif,webp',
+        'image'       => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         'link'        => 'nullable|url|max:500',
         'start_date'  => 'required|date',
         'end_date'    => 'required|date|after_or_equal:start_date',
@@ -92,28 +93,35 @@ public function store(Request $request)
     ]);
 
     if ($request->hasFile('image')) {
-        $imageName = time() . '.' . $request->image->extension();
-        $request->image->move(public_path('assets/images'), $imageName);
-        $validated['image'] = $imageName;
+        // Store image in storage/app/public/banner and get path
+        $path = $request->file('image')->store('banner', 'public');
+        $validated['image'] = $path; // Save 'banner/filename.jpg' to DB
     }
 
     Banner::create($validated);
 
     return redirect()->back()->with('success', 'Banner created successfully!');
 }
-
- public function getbanners(Request $request)
+public function getbanners(Request $request)
 {
-     // Get authenticated user
-     
-    $banners = Banner::all(); // You can add filters if needed
+    $banners = \App\Models\Banner::all();
+
+    // Add full URL path to image stored in storage/app/public/banner
+    $banners->transform(function ($banner) {
+        if ($banner->image) {
+            $banner->image_url = asset('storage/' . $banner->image);
+        } else {
+            $banner->image_url = null;
+        }
+        return $banner;
+    });
 
     return response()->json([
         'success' => true,
-        // just to confirm auth works
         'banners' => $banners,
     ]);
 }
+
 
 
 }

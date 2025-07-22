@@ -19,7 +19,8 @@ class RiderRegistration extends Model
         'phone_number',
         'email',
         'password',
-        
+        'otp',
+        'verify_status',
         'date_of_birth',
         'address',
         'pincode',
@@ -30,7 +31,7 @@ class RiderRegistration extends Model
         'orders_delivered',
         'status',
         'availability',
-        'latitude', 'longitude','rider_code',
+        'rider_code',
     ];
 
     protected $hidden = [
@@ -45,5 +46,10 @@ class RiderRegistration extends Model
 public function walletTransactions()
 {
     return $this->hasMany(RiderWalletTransaction::class, 'rider_id');
+}
+
+public function address()
+{
+    return $this->hasOne(RiderAddress::class, 'rider_id');
 }
 }

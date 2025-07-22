@@ -287,7 +287,7 @@ public function getProfile(Request $request)
     ]);
 }
 
-public function geruseraddress()
+public function getuseraddress()
 {
     $authUser = auth()->user();
 

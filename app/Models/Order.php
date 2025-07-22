@@ -24,7 +24,10 @@ class Order extends Model
         'latitude',
         'longitude',
         'order_code',
-        'payment_status'
+        'payment_status',
+        'delivery_charge',
+        'vendor_amount',
+        'admin_amount'
     ];
 
     public function user()

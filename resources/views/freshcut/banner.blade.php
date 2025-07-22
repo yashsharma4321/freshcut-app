@@ -159,7 +159,7 @@ class="bi bi-person-gear icon-main fs-2 text-white position-absolute top-50 star
 <div class="rounded-3 border-0">
 <div class="card-body p-0">
 <div>
-<table class="table table-hover table-body align-middle mb-0">
+<table class="table table-hover table-body align-middle mb-0" id = "dataTable">
 <thead class="gradient-bg text-white">
 <tr>
 <th>Sr. No.</th>
@@ -185,20 +185,16 @@ class="badge bg-{{ $item->tag === 'limited time' ? 'warning text-dark' : 'danger
 </span>
 </td>
 <td>
-<div class="d-flex align-items-center">
-@if ($item->image)
-<img src="{{ asset('assets/images/' . $item->image) }}" alt="Offer Image"
-class="offer-img" />
-@else
-{{-- Option 1: Show nothing --}}
-{{-- <span class="text-muted">No Image</span> --}}
-
-{{-- Option 2: Placeholder image --}}
-<img src="{{ asset('assets/images/placeholder.jpg') }}" alt="No Image"
-class="offer-img" />
-@endif
-</div>
+    <div class="d-flex align-items-center">
+        @if ($item->image)
+            <img src="{{ asset('storage/' . $item->image) }}" alt="Offer Image" class="offer-img" />
+        @else
+            {{-- Placeholder image if no image available --}}
+            <img src="{{ asset('assets/images/placeholder.jpg') }}" alt="No Image" class="offer-img" />
+        @endif
+    </div>
 </td>
+
 
 <td>{{ \Carbon\Carbon::parse($item->start_date)->format('d M Y') }} –
 {{ \Carbon\Carbon::parse($item->end_date)->format('d M Y') }}</td>

@@ -246,104 +246,80 @@
                     <th>Sr. No.</th>
                     <th>Offer Title</th>
                     <th>Type</th>
-                    <th>Product/Category</th>
+                    <th>Category</th>
                     <th>Discount</th>
                     <th>Validity</th>
                     <th>Status</th>
                     <th>Action</th>
                   </tr>
                 </thead>
-                <tbody style="font-size: 0.9rem">
-                  <!-- Active Offer -->
-                  <tr data-id="1">
-                    <td>1</td>
-                    <td class="offer-title">Weekend Meat Sale</td>
-                    <td>% Off</td>
-                    <td>Chicken</td>
-                    <td>20%</td>
-                    <td>22–24 Jun 2025</td>
-                    <td class="status">
-                      <span class="badge bg-success">Active</span>
-                    </td>
-                    <td>
-                      <div class="dropdown">
-                        <button class="btn btn-sm" data-bs-toggle="dropdown">
-                          <i class="bi bi-three-dots-vertical"></i>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                          <!-- <li>
-                            <a
-                              class="dropdown-item view-offer"
-                              href="#"
-                              data-bs-toggle="modal"
-                              data-bs-target="#viewModal"
-                            >
-                              <i class="bi bi-eye me-2"></i>View Details
-                            </a>
-                          </li> -->
-                          <li>
-                            <a
-                              class="dropdown-item toggle-status text-warning"
-                              href="#"
-                            >
-                              <i class="bi bi-pause-circle me-2"></i>Deactivate
-                            </a>
-                          </li>
-                          <li>
-                            <a class="dropdown-item text-danger" href="#">
-                              <i class="bi bi-trash me-2"></i>Delete
-                            </a>
-                          </li>
-                        </ul>
-                      </div>
-                    </td>
-                  </tr>
+               <tbody style="font-size: 0.9rem">
+  @foreach ($offers as $index => $offer)
+    <tr data-id="{{ $offer->id }}">
+      <td>{{ $index + 1 }}</td>
+      <td class="offer-title">{{ $offer->title }}</td>
+      <td>
+        @if ($offer->type === 'percentage')
+          % Off
+        @elseif ($offer->type === 'flat')
+          Flat
+        @elseif ($offer->type === 'buy_one_get_one')
+          Buy 1 Get 1
+        @elseif ($offer->type === 'free_shipping')
+          Free Shipping
+        @else
+          {{ $offer->type }}
+        @endif
+      </td>
+      <td>{{$offer->product_name}}</td> {{-- Optional: product/category name if needed --}}
+      <td>
+       @if ($offer->type === 'percentage')
+  {{ $offer->amount }}%
+@elseif ($offer->type === 'buy_one_get_one')
+  {{ $offer->amount }}
+@elseif ($offer->type === 'flat')
+  ₹{{ number_format($offer->amount, 0) }}
+@else
+  —
+@endif
 
-                  <!-- Inactive Offer -->
-                  <tr data-id="2">
-                    <td>2</td>
-                    <td class="offer-title">Flat ₹100 Off</td>
-                    <td>Flat</td>
-                    <td>Mutton</td>
-                    <td>₹100</td>
-                    <td>25–30 Jun 2025</td>
-                    <td class="status">
-                      <span class="badge bg-secondary">Inactive</span>
-                    </td>
-                    <td>
-                      <div class="dropdown">
-                        <button class="btn btn-sm" data-bs-toggle="dropdown">
-                          <i class="bi bi-three-dots-vertical"></i>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                          <!-- <li>
-                            <a
-                              class="dropdown-item view-offer"
-                              href="#"
-                              data-bs-toggle="modal"
-                              data-bs-target="#viewModal"
-                            >
-                              <i class="bi bi-eye me-2"></i>View Details
-                            </a>
-                          </li> -->
-                          <li>
-                            <a
-                              class="dropdown-item toggle-status text-success"
-                              href="#"
-                            >
-                              <i class="bi bi-play-circle me-2"></i>Activate
-                            </a>
-                          </li>
-                          <li>
-                            <a class="dropdown-item text-danger" href="#">
-                              <i class="bi bi-trash me-2"></i>Delete
-                            </a>
-                          </li>
-                        </ul>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
+      </td>
+      <td>
+        {{ \Carbon\Carbon::parse($offer->start_date)->format('d M Y') }} –
+        {{ \Carbon\Carbon::parse($offer->end_date)->format('d M Y') }}
+      </td>
+      <td class="status">
+        <span class="badge bg-{{ $offer->status === 'active' ? 'success' : 'secondary' }}">
+          {{ ucfirst($offer->status) }}
+        </span>
+      </td>
+      <td>
+        <div class="dropdown">
+          <button class="btn btn-sm" data-bs-toggle="dropdown">
+            <i class="bi bi-three-dots-vertical"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li>
+              <a
+                class="dropdown-item toggle-status {{ $offer->status === 'active' ? 'text-warning' : 'text-success' }}"
+                href="#"
+              >
+                <i class="bi {{ $offer->status === 'active' ? 'bi-pause-circle' : 'bi-play-circle' }} me-2"></i>
+                {{ $offer->status === 'active' ? 'Deactivate' : 'Activate' }}
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item text-danger" href="#">
+                <i class="bi bi-trash me-2"></i>Delete
+              </a>
+            </li>
+          </ul>
+        </div>
+      </td>
+    </tr>
+  @endforeach
+</tbody>
+
               </table>
             </div>
           </div>
@@ -351,43 +327,16 @@
         <!-- <div class="model-backdrop fade"></div> -->
 
         <!-- Pagination -->
-        <div class="d-flex justify-content-between align-items-center mt-4">
-          <div class="text-muted">
-            Page <strong>1</strong> of <strong>3</strong> — Showing
-            <strong>1–6</strong> of <strong>6</strong> entries
-          </div>
-          <nav aria-label="Page navigation">
-            <ul class="pagination mb-0 gap-1">
-              <li class="page-item disabled">
-                <a
-                  class="page-link px-3 rounded-pill"
-                  href="#"
-                  aria-label="Previous"
-                >
-                  <i class="bi bi-arrow-left-circle-fill me-1"></i> Prev
-                </a>
-              </li>
-              <li class="page-item active">
-                <a class="page-link px-3 rounded-pill" href="#">1</a>
-              </li>
-              <li class="page-item">
-                <a class="page-link px-3 rounded-pill" href="#">2</a>
-              </li>
-              <li class="page-item">
-                <a class="page-link px-3 rounded-pill" href="#">3</a>
-              </li>
-              <li class="page-item">
-                <a
-                  class="page-link px-3 rounded-pill"
-                  href="#"
-                  aria-label="Next"
-                >
-                  Next <i class="bi bi-arrow-right-circle-fill ms-1"></i>
-                </a>
-              </li>
-            </ul>
-          </nav>
-        </div>
+       <div class="d-flex justify-content-between align-items-center mt-4">
+  <div class="text-muted" id="pageInfoText">
+    <!-- Page info will go here -->
+  </div>
+  <nav aria-label="Page navigation">
+    <ul class="pagination mb-0 gap-1" id="paginationControls">
+      <!-- Pagination links will go here -->
+    </ul>
+  </nav>
+</div>
       </div>
     </main>
 
@@ -590,6 +539,49 @@
     @endsection
     
 @section('scripts') 
+
+
+<script>
+  document.getElementById("offerForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const data = {
+      title: document.getElementById("offerTitle").value,
+      type: document.getElementById("offerType").value,
+      target: document.getElementById("productOrCategory").value,
+      discount: document.getElementById("discountValue").value,
+      start_date: document.getElementById("offerStartDate").value,
+      end_date: document.getElementById("offerEndDate").value,
+    };
+ const fetchUrl = "{{ route('api.offers') }}";
+    fetch(fetchUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-TOKEN": document
+          .querySelector('meta[name="csrf-token"]')
+          .getAttribute("content"),
+      },
+      body: JSON.stringify(data),
+    })
+      .then((res) => res.json())
+      .then((res) => {
+        if (res.success) {
+          alert("✅ Offer saved successfully!");
+          document.getElementById("offerForm").reset();
+          bootstrap.Modal.getInstance(document.getElementById("addOfferModal")).hide();
+        } else {
+          alert("❌ Error: " + (res.message || 'Validation failed'));
+          console.log(res.errors);
+        }
+      })
+      .catch((err) => {
+        console.error("❌ Request failed:", err);
+        alert("Something went wrong.");
+      });
+  });
+</script>
+
     <script>
       // Select All Functionality
       document
@@ -612,5 +604,147 @@
             });
         });
     </script>
+
+    <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Activate / Deactivate
+    document.querySelectorAll('.toggle-status').forEach(button => {
+      button.addEventListener('click', function (e) {
+        e.preventDefault();
+        const row = this.closest('tr');
+        const id = row.dataset.id;
+ 
+ 
+        const toggleUrlTemplate = "{{ route('api.toggle', ['id' => '__ID__']) }}";
+
+        const url = toggleUrlTemplate.replace('__ID__', id);
+
+        fetch(url, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+          },
+        })
+          .then(res => res.json())
+          .then(data => {
+            alert(data.message);
+            location.reload();
+          });
+      });
+    });
+
+    // Delete
+    document.querySelectorAll('.dropdown-item.text-danger').forEach(button => {
+      button.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (!confirm('Are you sure you want to delete this offer?')) return;
+
+        const row = this.closest('tr');
+        const id = row.dataset.id;
+
+      const deleteUrlTemplate = "{{ route('api.destroy', ['id' => '__ID__']) }}";
+
+        const url = deleteUrlTemplate.replace('__ID__', id);
+
+        fetch(url, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+          },
+        })
+          .then(res => res.json())
+          .then(data => {
+            alert(data.message);
+            row.remove();
+          });
+      });
+    });
+  });
+</script>
+
+<script>
+    $(document).ready(function () {
+        $('#dataTable').DataTable({
+          dom: 't',
+            pageLength: 3,
+            lengthMenu: [5, 10, 25, 50],
+            ordering: true,
+            language: {
+                search: "_INPUT_",
+                searchPlaceholder: "Search..."
+            }
+        });
+    });
+</script>
+
+<script>
+  $(document).ready(function () {
+    let table = $('#dataTable').DataTable({
+      
+      searching: true,
+      ordering: true,
+       
+      info: false,
+      paging: true,
+      // dom: 't', // hide default pagination UI
+      drawCallback: function () {
+        renderCustomPagination(table);
+      }
+    });
+
+    function renderCustomPagination(table) {
+      const info = table.page.info();
+      const currentPage = info.page + 1;
+      const totalPages = info.pages;
+
+      // Update page info text
+      $('#pageInfoText').html(
+        `Page <strong>${currentPage}</strong> of <strong>${totalPages}</strong> — Showing <strong>${info.start + 1}–${info.end}</strong> of <strong>${info.recordsDisplay}</strong> entries`
+      );
+
+      let paginationHtml = '';
+
+      // Prev button
+      paginationHtml += `
+        <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+          <a class="page-link px-3 rounded-pill" href="#" data-page="${currentPage - 2}">
+            <i class="bi bi-arrow-left-circle-fill me-1"></i> Prev
+          </a>
+        </li>`;
+
+      // Page numbers
+      for (let i = 1; i <= totalPages; i++) {
+        paginationHtml += `
+          <li class="page-item ${i === currentPage ? 'active' : ''}">
+            <a class="page-link px-3 rounded-pill" href="#" data-page="${i - 1}">${i}</a>
+          </li>`;
+      }
+
+      // Next button
+      paginationHtml += `
+        <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+          <a class="page-link px-3 rounded-pill" href="#" data-page="${currentPage}">
+            Next <i class="bi bi-arrow-right-circle-fill ms-1"></i>
+          </a>
+        </li>`;
+
+      $('#paginationControls').html(paginationHtml);
+    }
+
+    // Handle pagination click
+    $('#paginationControls').on('click', 'a', function (e) {
+      e.preventDefault();
+      const page = $(this).data('page');
+      if (!isNaN(page)) {
+        table.page(page).draw('page');
+      }
+    });
+
+    // Initial render
+    renderCustomPagination(table);
+  });
+</script>
 </script>
 @endsection

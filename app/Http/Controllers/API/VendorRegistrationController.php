@@ -50,19 +50,18 @@ class VendorRegistrationController extends Controller
 
     // ✅ Find nearest available rider within 4 KM of vendor
     // Dump and die BEFORE the query
-
-$nearestRider = DB::table('rider_registration')
-    ->select('id', 'latitude', 'longitude')
+$nearestRider = DB::table('rider_addresses')
+    ->join('rider_registration', 'rider_addresses.rider_id', '=', 'rider_registration.id')
+    ->select('rider_registration.id', 'rider_addresses.latitude', 'rider_addresses.longitude')
     ->selectRaw(
-        "(6371 * acos(cos(radians(?)) * cos(radians(latitude)) * cos(radians(longitude) - radians(?)) + sin(radians(?)) * sin(radians(latitude)))) AS distance",
+        "(6371 * acos(cos(radians(?)) * cos(radians(rider_addresses.latitude)) * cos(radians(rider_addresses.longitude) - radians(?)) + sin(radians(?)) * sin(radians(rider_addresses.latitude)))) AS distance",
         [$latitude, $longitude, $latitude]
     )
-    ->where('status', 'active')
-    ->where('availability', 'available')
-    ->whereNotNull('latitude')
-    ->whereNotNull('longitude')
-    ->having('distance', '<=',40)
-
+    ->where('rider_registration.status', 'active')
+    ->where('rider_registration.availability', 'available')
+    ->whereNotNull('rider_addresses.latitude')
+    ->whereNotNull('rider_addresses.longitude')
+    ->having('distance', '<=', 400)
     ->orderBy('distance')
     ->first();
 
@@ -586,52 +585,48 @@ public function verifyOtp(Request $request)
 }
 
 
+
    public function store(Request $request)
 {
     $validator = Validator::make($request->all(), [
-        'first_name'   => 'required|string|max:100',
-        'last_name'    => 'required|string|max:100',
-        'phone_number' => 'required|string|max:15|unique:vendor_registration,phone_number',
-        'password'     => 'required|string|min:6|confirmed',
-        // optional fields
-        'shop_name'          => 'nullable|string',
-        'owner_name'         => 'nullable|string',
-        'shop_address'       => 'nullable|string',
-        'pin_code'           => 'nullable|string',
-        'fssai_license_number'      => 'nullable|string',
-        // 'food_license'       => 'nullable|string',
-        'pan_number'         => 'nullable|string',
-        'shop_photo'         => 'nullable|string',
-        'food_license_photo' => 'nullable|string',
+        'first_name'             => 'required|string|max:100',
+        'last_name'              => 'required|string|max:100',
+        'phone_number'           => 'required|string|max:15|unique:rider_registration,phone_number',
+        'password'               => 'required|string|min:6|confirmed',
+        'email'                  => 'nullable|email|unique:rider_registration,email',
+        'date_of_birth'          => 'nullable|date',
+        'address'                => 'nullable|string',
+        'pincode'                => 'nullable|string|max:10',
+        'pan_number'             => 'nullable|string|max:20',
+        'driving_licence_number' => 'nullable|string|max:50',
+        'driving_licence_photo'  => 'nullable|string',
+        'profile_photo'          => 'nullable|string',
     ]);
 
     if ($validator->fails()) {
         return response()->json(['errors' => $validator->errors()], 422);
     }
 
-    $otp = rand(1000, 9999); // ✅ Generate 6-digit OTP
-    $lastVendor = VendorRegistration::latest()->first();
-    $lastId = $lastVendor ? $lastVendor->id + 1 : 1;
-    $vendorCode = 'VNDR-' . str_pad($lastId, 5, '0', STR_PAD_LEFT);
-    
     $data = $request->all();
     $data['password'] = Hash::make($request->password);
-    $data['verify_status'] = 'pending'; // ✅ Default status
-    $data['otp'] = $otp; // ✅ Save OTP to DB
-    $data['vendor_code'] = $vendorCode;
+    $data['otp'] = rand(1000, 9999); // ✅ OTP generation
+    $data['verify_status'] = 'pending';
 
-    $vendor = VendorRegistration::create($data);
+    // ✅ Unique rider code
+    do {
+        $data['rider_code'] = 'RIDER-' . strtoupper(Str::random(6));
+    } while (RiderRegistration::where('rider_code', $data['rider_code'])->exists());
 
-    // create token
-    $token = $vendor->createToken('VendorAuthToken')->plainTextToken;
+    $rider = RiderRegistration::create($data);
 
-    // optional: send otp via sms/email here
+    // ✅ Sanctum token
+    $token = $rider->createToken('RiderAuthToken')->plainTextToken;
 
     return response()->json([
-        'message' => 'Vendor registered successfully. Please verify your OTP.',
-        'vendor'  => $vendor,
-        'otp'     => $otp, // ⚠️ Only for testing; remove in production
-        'token'   => $token,
+        'message' => 'Rider registered successfully. Please verify your OTP.',
+        'rider'   => $rider,
+        'otp'     => $data['otp'], // ⚠️ for testing only
+        'token'   => $token
     ], 201);
 }
 
