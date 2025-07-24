@@ -37,9 +37,7 @@ public function addToCart(Request $request, $product_id)
         ->where('product_id', $product_id)
         ->exists();
 
-    if ($exists) {
-        return response()->json(['message' => 'Product already in cart'], 200);
-    }
+   
 
     // 🔥 Get product price
     $product = Products::find($product_id);

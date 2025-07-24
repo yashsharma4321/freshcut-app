@@ -476,6 +476,11 @@
                             <input type="text" class="form-control" name="product_name"
                                 placeholder="Enter product name" required />
                         </div>
+                        
+                         <div class="mb-3">
+    <label class="form-label">Product Description</label>
+    <textarea class="form-control" name="product_description" rows="4" placeholder="Enter Product Description" required></textarea>
+</div>
 
                         <!-- Product Variant Section -->
                         <div class="d-flex justify-content-between align-items-center mb-2">

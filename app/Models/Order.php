@@ -35,6 +35,9 @@ class Order extends Model
         return $this->belongsTo(User_Accounts::class, 'user_id');
     }
 
+    public function products(){
+        return $this->hasOne(Products::class,'id');
+    }
     public function items()
     {
         return $this->hasMany(OrderItem::class);

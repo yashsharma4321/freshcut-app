@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
  // ✅ This should be here — on top, outside class
 use App\Http\Controllers\API\Illuminate\Support\Facades\Storage;
 use App\Models\VendorRegistration;
+use App\Models\VendorInventory;
+
 use App\Models\VendorBank;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Validator;
@@ -272,18 +274,48 @@ public function getcompletedorderscount()
 
 public function index()
 {
+    // Get vendors with bank details and orders
     $vendors = VendorRegistration::with(['vendorBankDetail', 'orders'])
         ->orderBy('created_at', 'desc')
         ->paginate(10);
 
-    $orders = Order::with(['vendor', 'user', 'rider','items'])
+    // Get all orders with related data
+    $orders = Order::with(['vendor', 'user', 'rider', 'items.products'])
         ->orderBy('created_at', 'desc')
         ->get();
 
+    
+    $todayOrders = Order::whereDate('created_at', Carbon::today())
+        ->with('order_items.product')
+        ->latest()
+        ->get();
+    
+    $pendingOrders = Order::where('status','pending')
+        // ->whereDate('created_at', Carbon::today())
+        ->with('order_items.product')
+        ->latest()
+        ->get();
+    $deliverdorders = Order::where('status','delivered')
+        // ->whereDate('created_at', Carbon::today())
+        ->with('order_items.product')
+        ->latest()
+        ->get();
+    
+    $deliverdorderscount = $deliverdorders->count();
+    $pendingcount = $pendingOrders->count();
+    $todayOrderscount = $todayOrders->count();
+    // Count total orders
     $totalOrders = $orders->count();
+    return $orders;
+    // return $totalOrders;
 
-    return view('freshcut.partner', compact('vendors', 'orders', 'totalOrders'));
+    // Get all inventory records for all vendors
+    $inventory = VendorRegistration::with('vendorInventories.product')->get();
+    // return $inventory;
+    // Pass all data to view
+    return view('freshcut.partner', compact('vendors', 'orders', 'totalOrders', 'inventory','todayOrderscount','pendingcount','totalOrders','deliverdorderscount'));
 }
+
 public function updateLocation(Request $request)
 {
     $validator = Validator::make($request->all(), [

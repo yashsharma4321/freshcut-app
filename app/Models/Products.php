@@ -17,6 +17,7 @@ class Products extends Model
     'category_name',
     'product_image',
     'product_name',
+    'product_description',
     'quantity',
     'unit',
     'mrp',

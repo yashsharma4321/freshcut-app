@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 use App\Models\RiderRegistration;
 
 use App\Models\VendorRegistration;
+use App\Models\VendorWallet;
+use App\Models\VendorEarning;
 use Illuminate\Support\Facades\Validator;
 
 use App\Models\Order;
@@ -23,6 +25,7 @@ class OrderApiController extends Controller
 {
     try {
         $user = auth()->user();
+        $userId = $user->id;
         if (!$user) {
             return response()->json(['error' => 'Unauthorized'], 401);
         }
@@ -103,8 +106,34 @@ class OrderApiController extends Controller
         }
 
         $totalAmount += $deliveryCharge;
+
         $vendorAmount = $totalAmount - $adminAmount;
 
+        $vendorId = $nearestVendor->vendor_id;
+
+       
+        $balancevend = VendorWallet::where('vendor_id', $vendorId)->value('balance') ?? 0;
+
+        $balancevend = ($balancevend ?? 0) + $vendorAmount;
+
+
+        
+
+        $vendorwallet = VendorWallet::updateOrCreate(
+    ['vendor_id' => $vendorId], // 🔍 Match condition
+    [
+        'balance'      => $balancevend, // ✅ Updated values
+        'total_earned' => $balancevend
+    ]
+);
+
+
+  
+
+
+
+
+    $order_code =     'ORD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6));
         // ✅ Create order
         $order = \App\Models\Order::create([
             'user_id'         => $user->id,
@@ -117,10 +146,11 @@ class OrderApiController extends Controller
             'location'        => $address->address_line ?? null,
             'latitude'        => $address->latitude,
             'longitude'       => $address->longitude,
-            'order_code'      => 'ORD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6)),
+            'order_code'      => $order_code,
             'payment_status'  => $paymentStatus
         ]);
 
+          
         // ✅ Create order items and reduce inventory
         foreach ($cartItems as $item) {
             \App\Models\OrderItem::create([

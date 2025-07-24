@@ -56,7 +56,7 @@ class VendorAddressController extends Controller
     // 🔴 Delete vendor address
     public function destroy()
     {
-        $vendorId = Auth::id();
+        $vendorId = Auth::id(); 
 
         $deleted = VendorAddress::where('vendor_id', $vendorId)->delete();
 

@@ -27,7 +27,7 @@
                                     </div>
 
                                 </span>
-                                <h2 class="mb-0">6</h2>
+                                <h2 class="mb-0">{{$totalOrders}}</h2>
                             </div>
                         </div>
                     </div>
@@ -56,7 +56,7 @@
 
                                     </div>
                                 </span>
-                                <h2 class="mb-0">6</h2>
+                                <h2 class="mb-0">{{$todayOrderscount}}</h2>
                             </div>
                         </div>
                     </div>
@@ -81,7 +81,7 @@
                                         Pending Orders
                                     </div>
                                 </span>
-                                <h2 class="mb-0">0</h2>
+                                <h2 class="mb-0">{{$pendingcount}}</h2>
                             </div>
                         </div>
                     </div>
@@ -106,7 +106,7 @@
                                         Completed Orders
                                     </div>
                                 </span>
-                                <h2 class="mb-0">5</h2>
+                                <h2 class="mb-0">{{$deliverdorderscount}}</h2>
                             </div>
                         </div>
                     </div>
@@ -246,15 +246,15 @@
 
                                                 <!-- Inventory -->
                                                 <li>
-                                                    <a class="dropdown-item" href="#" data-bs-toggle="modal"
-                                                        data-bs-target="#inventoryModal">
-                                                        <i class="bi bi-box-seam-fill me-2"></i> Inventory
-                                                    </a>
-                                                </li>
+  <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#inventoryModal{{ $vendor->id }}">
+    <i class="bi bi-box-seam-fill me-2"></i> Inventory
+  </a>
+</li>
+
                                                 <!-- Earnings -->
                                                 <li>
                                                     <a class="dropdown-item" href="#" data-bs-toggle="modal"
-                                                        data-bs-target="#earningModal">
+                                                        data-bs-target="#earningModal{{ $vendor->id }}">
                                                         <i class="bi bi-currency-rupee me-2"></i> Earnings
                                                     </a>
                                                 </li>
@@ -564,149 +564,126 @@
 
 
     <!-- Inventory Model  -->
-    <div class="modal fade" id="inventoryModal" tabindex="-1" aria-labelledby="inventoryModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title h4" id="inventoryModalLabel">Inventory</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="gradient-bg text-white text-center">
-                                <tr>
-                                    <th>Sr. No.</th>
-                                    <th>Date</th>
-                                    <th>Product</th>
-                                    <th>Quantity</th>
-                                    <th>Unit</th>
-                                    <th>Price</th>
-                                    <th>Total Value</th>
-                                    <!-- <th>Expiry Date</th> -->
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody style="font-size: 0.85rem" class="text-center">
-                                <!--1 data row-->
-                                <tr>
-                                    <td>1</td>
-                                    <td>
-                                        4 May 2025<br />
-                                        <small class="text-muted">02:41 AM</small>
-                                    </td>
-                                    <td class="text-start">
-                                        <div class="d-flex align-items-center">
-                                            <img src="./assets/images/img2.jpg" class="user-avatar rounded-circle me-3"
-                                                alt="Product Image" width="40" height="40" />
-                                            <div>
-                                                <h6 class="mb-0">Chicken Breast</h6>
-                                                <small class="text-muted"><b>ID:</b> Chicken7774468212</small><br />
-                                                <small class="text-muted"><b>Category:</b> Poultry</small>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>50</td>
-                                    <td>Kg</td>
-                                    <td>₹200</td>
-                                    <td>₹10,000</td>
-                                    <!-- <td>15 Jul 2025</td> -->
-                                    <td>
-                                        <span class="badge rounded-pill bg-success">Available</span>
-                                    </td>
-                                </tr>
-
-                                <!--2 data row-->
-                                <tr>
-                                    <td>1</td>
-                                    <td>
-                                        4 May 2025<br />
-                                        <small class="text-muted">02:41 AM</small>
-                                    </td>
-                                    <td class="text-start">
-                                        <div class="d-flex align-items-center">
-                                            <img src="./assets/images/img2.jpg" class="user-avatar rounded-circle me-3"
-                                                alt="Product Image" width="40" height="40" />
-                                            <div>
-                                                <h6 class="mb-0">Chicken Breast</h6>
-                                                <small class="text-muted"><b>ID:</b> Chicken7774468212</small><br />
-                                                <small class="text-muted"><b>Category:</b> Poultry</small>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>50</td>
-                                    <td>Kg</td>
-                                    <td>₹200</td>
-                                    <td>₹10,000</td>
-                                    <!-- <td>15 Jul 2025</td> -->
-                                    <td>
-                                        <span class="badge rounded-pill bg-success">Available</span>
-                                    </td>
-                                </tr>
-
-                                <!-- Add more rows here -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+    @foreach ($inventory as $vendor)
+  <div class="modal fade" id="inventoryModal{{ $vendor->id }}" tabindex="-1"
+    aria-labelledby="inventoryModalLabel{{ $vendor->id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title h4" id="inventoryModalLabel{{ $vendor->id }}">
+            Inventory - {{ $vendor->shop_name }}
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
+
+        <div class="modal-body">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="gradient-bg text-white text-center">
+                <tr>
+                  <th>#</th>
+                  <th>Date</th>
+                  <th>Product</th>
+                  <th>Qty</th>
+                  <th>Unit</th>
+                  <th>Price</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody style="font-size: 0.85rem" class="text-center">
+                @foreach ($vendor->vendorInventories as $index => $inv)
+                  <tr>
+                    <td>{{ $index + 1 }}</td>
+                    <td>
+                      {{ \Carbon\Carbon::parse($inv->created_at)->format('d M Y') }}<br />
+                      <small class="text-muted">{{ \Carbon\Carbon::parse($inv->created_at)->format('h:i A') }}</small>
+                    </td>
+                    <td class="text-start">
+                      <div class="d-flex align-items-center">
+                        <img src="{{ asset('uploads/products/' . $inv->product->product_image) }}"
+                          class="user-avatar rounded-circle me-3" alt="Product Image" width="40" height="40" />
+                        <div>
+                          <h6 class="mb-0">{{ $inv->product->product_name }}</h6>
+                          <small class="text-muted"><b>ID:</b> {{ $inv->product->product_code }}</small><br />
+                          <small class="text-muted"><b>Category:</b> {{ $inv->product->category_name }}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td>{{ $inv->stock_quantity }}</td>
+                    <td>{{ $inv->product->unit }}</td>
+                    <td>₹{{ number_format($inv->product->selling_price, 2) }}</td>
+                    <td>₹{{ number_format($inv->stock_quantity * $inv->product->selling_price, 2) }}</td>
+                    <td>
+                      <span class="badge rounded-pill bg-success">Available</span>
+                    </td>
+                  </tr>
+                @endforeach
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
     </div>
+  </div>
+@endforeach
+
 
     <!-- Earning Model  -->
-    <div class="modal fade" id="earningModal" tabindex="-1" aria-labelledby="earningModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title h4" id="earningModalLabel">Earning</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="gradient-bg text-white text-center">
+   @foreach ($vendors as $vendor)
+<div class="modal fade" id="earningModal{{ $vendor->id }}" tabindex="-1" aria-labelledby="earningModalLabel{{ $vendor->id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title h4" id="earningModalLabel{{ $vendor->id }}">Earning - {{ $vendor->shop_name }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="gradient-bg text-white text-center">
+                            <tr>
+                                <th>Sr. No.</th>
+                                <th>Date</th>
+                                <th>Product Details</th>
+                                <th>User</th>
+                                <th>Paid Price</th>
+                                <th>Commission</th>
+                                <th>Deposit</th>
+                            </tr>
+                        </thead>
+                        <tbody style="font-size: 0.85rem" class="text-center">
+                            @foreach ($orders->where('vendor_id', $vendor->id) as $index => $earning)
+                                @foreach ($earning->items as $item)
                                 <tr>
-                                    <th>Sr. No.</th>
-                                    <th>Date</th>
-                                    <th>Product Details</th>
-                                    <th>User</th>
-                                    <th>Paid Price</th>
-                                    <th>Commision</th>
-                                    <th>Deposite</th>
-                                    <th>Earning</th>
+                                    <td>{{ $index + 1 }}</td>
+                                    <td>
+                                        {{ $earning->created_at }}<br />
+                                        <small class="text-muted">{{ $earning->created_at }}</small>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted"><b>Product: </b>{{ $item->product->product_name ?? 'N/A' }}</small><br />
+                                        <small class="text-muted"><b>ID: </b>{{ $item->product->product_code}}</small>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted"><b>User: </b>{{ $earning->user->first_name ?? 'N/A' }}</small>
+                                    </td>
+                                    <td>₹{{ number_format($item->price * $item->quantity, 2) }}</td>
+                                    <td>₹{{ number_format(($item->price * $item->quantity) * 0.10, 2) }}</td>
+                                    <td>₹{{ number_format(($item->price * $item->quantity) * 0.90, 2) }}</td>
                                 </tr>
-                            </thead>
-                            <tbody style="font-size: 0.85rem" class="text-center">
-                                <!--1 data row-->
-                                <tr>
-                                    <td>1</td>
-                                    <td>
-                                        4 May 2025<br />
-                                        <small class="text-muted">02:41 AM</small>
-                                    </td>
-                                    <td>
-                                        <small class="text-muted"><b>ProductID: </b>123qwexawe12</small>
-                                    </td>
-                                    <td>
-                                        <small class="text-muted"><b>ProductID: </b>123qwexawe12</small>
-                                    </td>
-                                    <td>₹50000</td>
-                                    <td>₹500</td>
-                                    <td>₹2000</td>
-                                    <td>100000</td>
-                                </tr>
-
-                                <!--2nd item-->
-
-                                <!-- Add more rows here -->
-                            </tbody>
-                        </table>
-                    </div>
+                                @endforeach
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
     </div>
+</div>
+@endforeach
+
 @endsection
 @section('scripts')
 

@@ -138,26 +138,34 @@ public function getcategoryusers()
 
 
 
-
-
 public function getCategoryProducts($id)
 {
-    // Get all categories
-    $categories = Category::with('products')->find($id); 
+    // Get category with products
+    $category = Category::with('products')->find($id); 
+
+    if (!$category) {
+        return response()->json(['error' => 'Category not found'], 404);
+    }
+
+    // Modify product image path for each product
+    foreach ($category->products as $product) {
+        $product->product_image = $product->product_image
+            ? asset('uploads/products/' . $product->product_image)
+            : null;
+    }
 
     // Count of inactive categories
     $inactiveCategories = Category::where('status', 'inactive')->count();
 
     // Total products count
-    $totalProducts = Products::count(); // no need for full namespace
+    $totalProducts = Products::count();
 
     return response()->json([
-        'categories' => $categories,
+        'categories' => $category,
         'inactive_categories' => $inactiveCategories,
         'total_products' => $totalProducts,
     ]);
 }
-
 
 
 

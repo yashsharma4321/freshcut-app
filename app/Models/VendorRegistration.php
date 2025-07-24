@@ -45,6 +45,15 @@ public function address()
 {
     return $this->hasOne(VendorAddress::class, 'vendor_id', 'id');
 }
+
+public function vendorInventories(){
+    return $this->hasMany(VendorInventory::class,'vendor_id','id');
+}
+public function product()
+{
+    return $this->belongsTo(Product::class, 'product_id');
+}
+
 }
 
 

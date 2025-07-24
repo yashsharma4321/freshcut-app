@@ -25,4 +25,8 @@ class OrderItem extends Model
     {
         return $this->belongsTo(Products::class);
     }
+    public function products()
+{
+    return $this->belongsTo(Products::class, 'product_id');
+}
 }

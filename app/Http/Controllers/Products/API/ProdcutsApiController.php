@@ -63,6 +63,7 @@ $totalcategories = $categories->count();
         $validator = Validator::make($request->all(), [
             'category_id'   => 'required|exists:categories,id',
             'product_name'  => 'required|string|max:255',
+            'product_description'=>'required|string|max:500',
             'product_image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'quantity'      => 'required|numeric',
             'unit'          => 'required|string|max:50', // make sure DB column can handle this
@@ -103,6 +104,7 @@ $totalcategories = $categories->count();
             'category_name'  => $category->name,
             'product_image'  => $imageName,
             'product_name'   => $request->product_name,
+            'product_description'=>$request->product_description,
             'quantity'       => $request->quantity,
             'unit'           => $request->unit,
             'piece'          => $request->piece,
@@ -190,5 +192,31 @@ public function destroy($id)
 
     return redirect()->back()->with('success', 'Product deleted successfully.');
 }
+
+
+public function getProduct($id)
+{
+ $product = Products::find($id);    
+
+    // Agar image hai toh full path lagao
+    if (!$product) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Product not found',
+        ], 404);
+    }
+    $product->product_image_url = $product->product_image
+        ? asset('uploads/products/' . $product->product_image)
+        : null;
+
+    return response()->json([
+        'success' => true,
+        'product' => $product,
+    ]);
+}
+
+
+
+
 
 }

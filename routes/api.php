@@ -15,7 +15,7 @@ use App\Http\Controllers\Rider\RiderApiController;
 use App\Http\Controllers\Rider\RiderBankController;
 use App\Http\Controllers\Category\API\CategoryController;
 use App\Http\Controllers\Banner\API\BannerController;
-use App\Http\Controllers\Products\API\ProductsApiController; // ✅ typo fixed
+use App\Http\Controllers\Products\API\ProdcutsApiController; // ✅ typo fixed
 use App\Http\Controllers\Order\API\OrderApiController;
 use App\Http\Controllers\Order\API\OrderItemApiController;
 use App\Http\Controllers\Cart\API\CartApiController;
@@ -73,7 +73,9 @@ Route::post('/user/login', [UserApiController::class, 'login']);
 
 
 // Products (store product - public access for now, consider protecting later)
-Route::post('/products', [ProductsApiController::class, 'store']);
+Route::post('/products', [ProdcutsApiController::class, 'store']);
+
+Route::get('/user/getproduct/{product_id}', [ProdcutsApiController::class, 'getProduct']);
 
 // Order APIs — make these 🔐 protected!
 
@@ -107,7 +109,12 @@ Route::get('/partner/notifications', [NotificationController::class, 'getpartner
 
 
     Route::post('/user/addaddress', [UserAdressController::class, 'storeAddress']);
+    Route::post('/user/activeaddress/{id}',[UserAdressController::class,'activateAddress']);
+    Route::delete('/user/delete/address/{id}',[UserAdressController::class,'deleteAddress']);
+    Route::post('/user/update/address/{id}',[UserAdressController::class,'updateaddress']);
+
     Route::get('/user/get/address',[UserApiController::class,'geruseraddress']);
+
 
     //for password reset
 
@@ -122,6 +129,7 @@ Route::get('/user/profile',[UserApiController::class,'getProfile']);
 Route::post('/user/logout',[UserApiController::class,'logout']);
 Route::post('/user/updateprofile',[UserApiController::class,'updateprofile']);
 Route::post('/user/cart/addcart/{product_id}', [CartApiController::class, 'addToCart']);
+
 
  Route::get('/view/cart', [CartApiController::class, 'viewCart']);
  
