@@ -94,6 +94,8 @@ Route::get('/user/getbanners',[BannerController::class,'getbanners']);
 Route::get('/user/get/category',[CategoryController::class,'getcategoryusers']);
 Route::get('/category/{id}/products', [CategoryController::class, 'getCategoryProducts']);
 
+Route::get('/bestseller/products',[ProdcutsApiController::class,'bestproducts']);
+
 Route::middleware('auth:sanctum')->group(function () {
 
 Route::get('/user/notifications', [NotificationController::class, 'getUserNotifications']);

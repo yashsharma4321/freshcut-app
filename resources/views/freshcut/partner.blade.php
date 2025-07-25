@@ -106,7 +106,7 @@
                                         Completed Orders
                                     </div>
                                 </span>
-                                <h2 class="mb-0">{{$deliverdorderscount}}</h2>
+                                <h2 class="mb-0">5</h2>
                             </div>
                         </div>
                     </div>
@@ -187,7 +187,7 @@
                                         {{ $vendor->phone_number }}
                                     </td>
 
-                                    {{-- 5. Password (hashed, so usually you won’t display it— consider masking or removing) --}}
+                                    {{-- 5. Password (hashed, so usually you wonâ€™t display itâ€” consider masking or removing) --}}
                                     <td class="ps-4">
                                         {{ $vendor->shop_name }}
                                     </td>
@@ -239,7 +239,7 @@
                                                     <a class="dropdown-item" href="#" 
                                                     data-bs-toggle="modal"
                                                     data-bs-target="#orderModal-{{$vendor->id }}"
-                                                    data-id="{{ $vendor->id }}"> <!-- 👈 pass vendor/order ID here -->
+                                                    data-id="{{ $vendor->id }}"> <!-- ðŸ‘ˆ pass vendor/order ID here -->
                                                         <i class="bi bi-receipt me-2"></i> Orders
                                                     </a>
                                                 </li>
@@ -292,8 +292,8 @@
         <!-- Pagination -->
        <div class="d-flex justify-content-between align-items-center mt-4">
     <div class="text-muted">
-        Page <strong>{{ $vendors->currentPage() }}</strong> of <strong>{{ $vendors->lastPage() }}</strong> —
-        Showing <strong>{{ $vendors->firstItem() }}–{{ $vendors->lastItem() }}</strong> of
+        Page <strong>{{ $vendors->currentPage() }}</strong> of <strong>{{ $vendors->lastPage() }}</strong> â€”
+        Showing <strong>{{ $vendors->firstItem() }}â€“{{ $vendors->lastItem() }}</strong> of
         <strong>{{ $vendors->total() }}</strong> entries
     </div>
 
@@ -471,91 +471,66 @@
     <!--Orders Modal -->
     <!-- Order Modal -->
 @foreach ($vendors as $vendor)
-    <div class="modal fade" id="orderModal-{{ $vendor->id }}" tabindex="-1" aria-labelledby="orderModalLabel-{{ $vendor->id }}" aria-hidden="true">
+   <div class="modal fade" id="orderModal-{{ $vendor->id }}" tabindex="-1" aria-labelledby="orderModalLabel-{{ $vendor->id }}" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-centered">
             <div class="modal-content ms-5 me-5">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="orderModalLabel-{{ $vendor->id }}">Orders for Partner #{{ $vendor->id }}</h5>
+                    <h5 class="modal-title" id="orderModalLabel-{{ $vendor->id }}">Orders for {{ $vendor->shop_name }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="table-responsive">
-                        <table class="table table-hover table-body align-middle w-100">
-                            <thead class="gradient-bg text-white">
-                                <tr>
-                                    <th>Sr. No.</th>
-                                    <th>Date</th>
-                                    <th>Order ID</th>
-                                    <th>Amount</th>
-                                    <th>Customer</th>
-                                    <th>Rider</th>
-                                    <th>Location</th>
-                                    <th>Status</th>
-                                    <th>Payment</th>
-                                </tr>
-                            </thead>
-                            <tbody style="font-size: 0.8rem">
-                                @php $sr = 1; @endphp
-                                @foreach($orders as $order)
-                                    @if($order->vendor_id === $vendor->id)
+                    @if ($vendor->orders->count())
+                        <div class="table-responsive">
+                            <table class="table table-hover text-center align-middle w-100">
+                                <thead class="gradient-bg text-white">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Date</th>
+                                        <th>Order Code</th>
+                                        <th>Products</th>
+                                        <th>Total Qty</th>
+                                        <th>Amount</th>
+                                        <th>User</th>
+                                        <th>Rider</th>
+                                        <th>Status</th>
+                                        <th>Payment</th>
+                                    </tr>
+                                </thead>
+                                <tbody style="font-size: 0.85rem">
+                                    @foreach ($vendor->orders as $index => $order)
                                         <tr>
-                                            <td>{{ $sr++ }}</td>
-                                            <td>{{ ($order->created_at) }}<br>
-                                                <small class="text-muted">{{ ($order->created_at) }}</small>
-                                            </td>
-                                           <td>
-    {{-- Order ID --}}
-    <small class="text-muted"><b>ID:</b> ORDER{{ $order->order_code }}</small><br>
-
-    {{-- Total quantity --}}
-    <small class="text-muted">
-        Qty: {{ $order->items->sum('quantity') }}
-    </small><br>
-
-    {{-- Total amount --}}
-    <small class="text-muted">
-        Total: ₹{{ number_format($order->items->sum(fn($item) => $item->quantity * $item->price), 2) }}
-    </small>
-
-    {{-- Optional: List of all products in order --}}
-    @foreach ($order->items as $item)
-        <br>
-        <small class="text-muted">
-            • Product ID: {{ $item->product_id }},
-            Qty: {{ $item->quantity }},
-            ₹{{ $item->quantity * $item->price }}
-        </small>
-    @endforeach
-</td>
-
-                                            <td>₹{{ number_format($order->total_amount, 2) }}</td>
+                                            <td>{{ $index + 1 }}</td>
                                             <td>
-                                                {{ $order->user->first_name ?? 'N/A' }}<br>
-                                                <small class="text-muted">USER{{ $order->user->user_code ?? '' }}</small>
+                                                {{ $order->created_at }}
+                                                <br>
+                                                <small class="text-muted">{{ $order->created_at }}</small>
                                             </td>
+                                            <td>{{ trim($order->order_code) }}</td>
                                             <td>
-                                                {{ $order->rider->first_name ?? 'N/A' }}<br>
-                                                <small class="text-muted">RIDER{{ $order->rider->id ?? 'N/A' }}</small>
+                                                @foreach ($order->items as $item)
+                                                    <small class="text-muted d-block">
+                                                        {{ $item->product->product_name ?? 'N/A' }} Ã— {{ $item->quantity }}
+                                                    </small>
+                                                @endforeach
                                             </td>
-                                            <td>{{ $order->location ?? 'N/A' }}</td>
-                                            <td><span class="badge bg-success">{{ ucfirst($order->status) }}</span></td>
+                                            <td>{{ $order->items->sum('quantity') }}</td>
+                                            <td>â‚¹{{ number_format($order->total_amount, 2) }}</td>
+                                            <td>{{ $order->user->first_name ?? 'N/A' }}</td>
+                                            <td>{{ $order->rider->first_name ?? 'N/A' }}</td>
+                                            <td><span class="badge bg-secondary">{{ ucfirst($order->status) }}</span></td>
                                             <td>
-                                                <span class="badge bg-{{ $order->payment_status === 'cash_on_delivery' ? 'warning' : 'success' }}">
-                                                    {{ $order->payment_status === 'cash_on_delivery' ? 'COD' : ucfirst($order->payment_status) }}
+                                                <span class="badge bg-{{ $order->payment_status == 'cash_on_delivery' ? 'warning' : 'success' }}">
+                                                    {{ $order->payment_status == 'cash_on_delivery' ? 'COD' : ucfirst($order->payment_status) }}
                                                 </span>
                                             </td>
                                         </tr>
-                                    @endif
-                                @endforeach
-
-                                @if ($sr === 1)
-                                    <tr>
-                                        <td colspan="9" class="text-center text-muted">No orders found for this vendor.</td>
-                                    </tr>
-                                @endif
-                            </tbody>
-                        </table>
-                    </div>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @else
+                        <p class="text-center text-muted">No orders found for this vendor.</p>
+                    @endif
                 </div>
             </div>
         </div>
@@ -612,8 +587,8 @@
                     </td>
                     <td>{{ $inv->stock_quantity }}</td>
                     <td>{{ $inv->product->unit }}</td>
-                    <td>₹{{ number_format($inv->product->selling_price, 2) }}</td>
-                    <td>₹{{ number_format($inv->stock_quantity * $inv->product->selling_price, 2) }}</td>
+                    <td>â‚¹{{ number_format($inv->product->selling_price, 2) }}</td>
+                    <td>â‚¹{{ number_format($inv->stock_quantity * $inv->product->selling_price, 2) }}</td>
                     <td>
                       <span class="badge rounded-pill bg-success">Available</span>
                     </td>
@@ -654,27 +629,34 @@
                             </tr>
                         </thead>
                         <tbody style="font-size: 0.85rem" class="text-center">
-                            @foreach ($orders->where('vendor_id', $vendor->id) as $index => $earning)
-                                @foreach ($earning->items as $item)
-                                <tr>
-                                    <td>{{ $index + 1 }}</td>
-                                    <td>
-                                        {{ $earning->created_at }}<br />
-                                        <small class="text-muted">{{ $earning->created_at }}</small>
-                                    </td>
-                                    <td>
-                                        <small class="text-muted"><b>Product: </b>{{ $item->product->product_name ?? 'N/A' }}</small><br />
-                                        <small class="text-muted"><b>ID: </b>{{ $item->product->product_code}}</small>
-                                    </td>
-                                    <td>
-                                        <small class="text-muted"><b>User: </b>{{ $earning->user->first_name ?? 'N/A' }}</small>
-                                    </td>
-                                    <td>₹{{ number_format($item->price * $item->quantity, 2) }}</td>
-                                    <td>₹{{ number_format(($item->price * $item->quantity) * 0.10, 2) }}</td>
-                                    <td>₹{{ number_format(($item->price * $item->quantity) * 0.90, 2) }}</td>
-                                </tr>
+                            @php $sr = 1; @endphp
+                            @foreach ($vendor->orders as $order)
+                                @foreach ($order->items as $item)
+                                    <tr>
+                                        <td>{{ $sr++ }}</td>
+                                        <td>
+                                            {{ $order->created_at }}<br />
+                                            <small class="text-muted">{{ $order->created_at }}</small>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted"><b>Product: </b>{{ $item->products->product_name ?? 'N/A' }}</small><br />
+                                            <small class="text-muted"><b>ID: </b>{{ $item->product_id }}</small>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted"><b>User: </b>{{ $order->user->first_name ?? 'N/A' }}</small>
+                                        </td>
+                                        <td>₹{{ number_format($item->price * $item->quantity, 2) }}</td>
+                                        <td>₹{{ number_format(($item->price * $item->quantity) * 0.10, 2) }}</td>
+                                        <td>₹{{ number_format(($item->price * $item->quantity) * 0.90, 2) }}</td>
+                                    </tr>
                                 @endforeach
                             @endforeach
+
+                            @if ($sr === 1)
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">No earnings found for this vendor.</td>
+                                </tr>
+                            @endif
                         </tbody>
                     </table>
                 </div>

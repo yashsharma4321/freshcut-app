@@ -216,6 +216,31 @@ public function getProduct($id)
 }
 
 
+public function bestproducts(Request $request)
+{
+    $products = Products::all();
+
+    if ($products->isEmpty()) {
+        return response()->json([
+            'success' => false,
+            'message' => 'No products found',
+        ], 404);
+    }
+
+    // Add full image path to each product
+    $products = $products->map(function ($product) {
+        $product->product_image_url = $product->product_image
+            ? asset('uploads/products/' . $product->product_image)
+            : null;
+        return $product;
+    });
+
+    return response()->json([
+        'success' => true,
+        'products' => $products,
+    ]);
+}
+
 
 
 

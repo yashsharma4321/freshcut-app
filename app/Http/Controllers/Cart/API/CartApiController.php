@@ -19,7 +19,9 @@ public function addToCart(Request $request, $product_id)
     if(!$user){
         return "not found";
     }
+
     $data = array_merge($request->all(), ['product_id' => $product_id]);
+
     $validator = Validator::make($data, [
         'product_id' => 'required|exists:products,id',
         'quantity' => 'nullable|integer|min:1',
@@ -32,60 +34,79 @@ public function addToCart(Request $request, $product_id)
     $userId = $user->id;
     $quantity = $request->quantity ?? 1;
 
-    // Check if product already in cart
-    $exists = CartItem::where('user_id', $userId)
-        ->where('product_id', $product_id)
-        ->exists();
-
-   
-
     // 🔥 Get product price
     $product = Products::find($product_id);
     if (!$product || $product->selling_price <= 0) {
         return response()->json(['message' => 'Invalid product or missing price'], 400);
     }
 
-    $totalPrice = $quantity * $product->selling_price;
+    $unitPrice = $product->selling_price;
 
-    // ✅ Save to cart
-    CartItem::create([
-        'user_id'    => $userId,
-        'product_id' => $product_id,
-        'quantity'   => $quantity,
-        'price'      => $totalPrice,
-    ]);
+    // ✅ Check if product already in cart
+    $cartItem = CartItem::where('user_id', $userId)
+        ->where('product_id', $product_id)
+        ->first();
+
+    if ($cartItem) {
+        // Update quantity and price
+        $cartItem->quantity += $quantity;
+        $cartItem->price = $cartItem->quantity * $unitPrice;
+        $cartItem->save();
+
+        $message = 'Cart updated successfully';
+    } else {
+        // Insert new cart item
+        CartItem::create([
+            'user_id'    => $userId,
+            'product_id' => $product_id,
+            'quantity'   => $quantity,
+            'price'      => $quantity * $unitPrice,
+        ]);
+
+        $message = 'Product added to cart successfully';
+    }
 
     return response()->json([
-        'message'      => 'Product added to cart successfully',
+        'message'      => $message,
         'product_id'   => $product_id,
-        'quantity'     => $quantity,
-        'unit_price'   => $product->selling_price,
-        'total_price'  => $totalPrice,
+        'quantity'     => $cartItem ? $cartItem->quantity : $quantity,
+        'unit_price'   => $unitPrice,
+        'total_price'  => $cartItem ? $cartItem->price : $quantity * $unitPrice,
     ], 201);
 }
+
 
 public function viewCart(Request $request)
 {
     $user = auth()->user();
-    
-    if(!$user){
-        return "no found";
+
+    if (!$user) {
+        return response()->json(['error' => 'User not authenticated'], 401);
     }
-    
+
     $userId = $user->id;
-   
 
-    $cartItems = CartItem::with('product')
-        ->where('user_id', $userId)
-        ->get();
+    $cartItems = \App\Models\CartItem::with('product')->where('user_id', $userId)->get();
 
-    $totalAmount = $cartItems->sum('price');
+    // ✅ Attach asset URL to product image
+    $cartItems->each(function ($item) {
+        if ($item->product && $item->product->product_image) {
+            $item->product->product_image_url = asset('uploads/products/' . $item->product->product_image);
+        } else {
+            $item->product->product_image_url = null;
+        }
+    });
+
+    $totalAmount = $cartItems->sum(function ($item) {
+        return $item->price * $item->quantity;
+    });
 
     return response()->json([
-        'cart_items' => $cartItems,
+        'cart_items'   => $cartItems,
         'total_amount' => $totalAmount,
     ]);
 }
+
 
 public function updateCart(Request $request, $product_id)
 {

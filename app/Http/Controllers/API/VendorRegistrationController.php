@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\API\Illuminate\Support\Facades\Storage;
 use App\Models\VendorRegistration;
 use App\Models\VendorInventory;
-
 use App\Models\VendorBank;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Validator;
@@ -272,15 +271,16 @@ public function getcompletedorderscount()
     ]);
 }
 
+
 public function index()
 {
     // Get vendors with bank details and orders
-    $vendors = VendorRegistration::with(['vendorBankDetail', 'orders'])
+    $vendors = VendorRegistration::with(['vendorBankDetail', 'orders.items'])
         ->orderBy('created_at', 'desc')
         ->paginate(10);
 
     // Get all orders with related data
-    $orders = Order::with(['vendor', 'user', 'rider', 'items.products'])
+    $orders = VendorRegistration::with(['orders'])
         ->orderBy('created_at', 'desc')
         ->get();
 
@@ -306,11 +306,14 @@ public function index()
     $todayOrderscount = $todayOrders->count();
     // Count total orders
     $totalOrders = $orders->count();
-    return $orders;
+    // return $orders;
     // return $totalOrders;
 
     // Get all inventory records for all vendors
-    $inventory = VendorRegistration::with('vendorInventories.product')->get();
+    $inventory = VendorRegistration::with('vendorInventories.product')
+    ->orderBy('created_at', 'desc')
+    ->get();
+
     // return $inventory;
     // Pass all data to view
     return view('freshcut.partner', compact('vendors', 'orders', 'totalOrders', 'inventory','todayOrderscount','pendingcount','totalOrders','deliverdorderscount'));

@@ -226,7 +226,11 @@
                                 </td>
                                 <td>
                                     <div class="d-flex flex-column">
-                                        <span>{{ $user->address->address_line ?? 'No Address Found' }}</span>
+                                        @foreach ($user->address as $address)
+                                        
+                                       
+                                        <span>{{$address->address_line}}</span></br>
+                                        @endforeach
                                     </div>
                                 </td>
                                 <td>
@@ -247,7 +251,7 @@
                                             <!-- View Details -->
                                             <li>
                                                 <a class="dropdown-item" href="#" data-bs-toggle="modal"
-                                                    data-bs-target="#viewModal">
+                                                    data-bs-target="#viewModal-{{$user->id}}">
                                                     <i class="bi bi-eye-fill me-2"></i> View
                                                 </a>
                                             </li>
@@ -255,7 +259,7 @@
                                             <!-- Orders -->
                                             <li>
                                                 <a class="dropdown-item" href="#" data-bs-toggle="modal"
-                                                    data-bs-target="#orderModal">
+                                                    data-bs-target="#orderModal-{{$user->id}}">
                                                     <i class="bi bi-bag-fill me-2"></i> Orders
                                                 </a>
                                             </li>
@@ -361,11 +365,13 @@
     </main>
 
     <!-- View Modal -->
-    <div class="modal fade" id="viewModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+                            @foreach ($users as $index => $user)
+
+    <div class="modal fade" id="viewModal-{{$user->id}}" tabindex="-1" aria-labelledby="detailsModalLabel-{{$user->id}}" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title h4" id="detailsModalLabel">User Details</h5>
+                    <h5 class="modal-title h4" id="detailsModalLabel-{{$user->id}}">User Details {{$user->first_name}}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" style="font-size: 0.8rem">
@@ -373,11 +379,11 @@
                     <div class="row g-3">
                         <div class="col-md-3">
                             <h6><small>First Name:</small></h6>
-                            <p class="border rounded px-3 py-2 m-0">Neeraj</p>
+                            <p class="border rounded px-3 py-2 m-0">{{$user->first_name}}</p>
                         </div>
                         <div class="col-md-3">
                             <h6><small>Last Name:</small></h6>
-                            <p class="border rounded px-3 py-2 m-0">Singh</p>
+                            <p class="border rounded px-3 py-2 m-0">{{$user->last_name}}</p>
                         </div>
                     </div>
                     <br />
@@ -396,17 +402,22 @@
                                         <th>Reciver's Phone Number</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>1</td>
-                                        <td>B41</td>
-                                        <td>2</td>
-                                        <td>B,BLOCK</td>
-                                        <td>Work</td>
-                                        <td>Noida Sector 63</td>
-                                        <td>7584785767</td>
-                                    </tr>
-                                </tbody>
+                             <tbody>
+@foreach ($user->address as $address)
+        <tr>
+            <td>1</td>
+            <td>{{$address->house_no ?? 'N/A' }}</td>
+            <td>{{ $address->floor ?? 'N/A' }}</td>
+            <td>{{ $address->landmark ?? 'N/A' }}</td>
+            <td>{{ ucfirst($address->label ?? 'N/A') }}</td>
+            <td>{{ $address->address_line ?? 'N/A' }}</td>
+            <td>{{ $address->receiver_phone_number ?? 'N/A' }}</td>
+        </tr>
+   
+@endforeach
+</tbody>
+
+
                             </table>
                         </div>
                     </div>
@@ -414,12 +425,14 @@
             </div>
         </div>
     </div>
+    @endforeach
     <!-- Order Modal -->
-    <div class="modal fade" id="orderModal" tabindex="-1" aria-labelledby="orderModalLabel" aria-hidden="true">
+    @foreach ($users as $index => $user)
+    <div class="modal fade" id="orderModal-{{$user->id}}" tabindex="-1" aria-labelledby="orderModalLabel-{{$user->id}}" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title h4" id="orderModalLabel">Order Service</h5>
+                    <h5 class="modal-title h4" id="orderModalLabel-{{$user->id}}">Order Service</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -437,53 +450,63 @@
                                     <th>Status</th>
                                 </tr>
                             </thead>
-                            <tbody style="font-size: 0.8rem">
-                                <tr>
-                                    <td>1</td>
-                                    <td>
-                                        30 Apr 2025<br />
-                                        <small class="text-muted">02:41 AM</small>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <img src="./assets/images/img5.jpg" class="avatar me-3 doctor-img"
-                                                alt="food" />
-                                            <div>
-                                                <small class="text-muted"><b>ID:</b> ORDER7774468212</small><br />
-                                                <small class="text-muted"><b>quantity: </b>3kg | 4 pieces</small>
-                                                <br />
-                                            </div>
-                                        </div>
-                                    </td>
+                           <tbody style="font-size: 0.8rem">
+    @forelse ($user->myorder as $index => $myorder)
+        @foreach ($myorder->order_items as $itemIndex => $item)
+            <tr>
+                <td>{{ $index + 1 }}</td>
+                <td>
+                    {{ $myorder->created_at }}<br />
+                    <small class="text-muted">{{ $myorder->created_at }}</small>
+                </td>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <img src="{{ asset('uploads/products/' . ($item->product->product_image ?? 'default.jpg')) }}"
+                             class="avatar me-3 doctor-img" alt="food" />
+                        <div>
+                            <small class="text-muted"><b>ID:</b> {{ $myorder->order_code ?? 'N/A' }}</small><br />
+                            <small class="text-muted">
+                                <b>Quantity:</b> {{ $item->quantity ?? 'N/A' }}
+                            </small>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <small class="text-muted"><b>Vendor: </b>{{ $myorder->vendor->shop_name ?? 'N/A' }}</small><br />
+                    <small class="text-muted"><b>ID:</b> {{ $myorder->vendor->vendor_code ?? 'N/A' }}</small>
+                </td>
+                <td>
+                    <small class="text-muted"><b>Amount: </b> ₹{{ number_format($item->price, 2) }}</small><br />
+                    <small class="text-muted"><b>Payment: </b>{{ ucfirst($myorder->payment_status ?? 'N/A') }}</small>
+                </td>
+                <td>
+                    <small class="text-muted"><b>User: </b>{{ $myorder->user->first_name ?? 'N/A' }}</small><br />
+                    <small class="text-muted"><b>ID:</b> {{ $myorder->user->user_code ?? 'N/A' }}</small>
+                </td>
+                <td>
+                    <span class="badge rounded-pill {{ $myorder->status == 'complete' ? 'bg-success' : 'bg-warning' }}">
+                        <i class="fas {{ $myorder->status == 'complete' ? 'fa-check-circle' : 'fa-clock' }} me-1"></i>
+                        {{ ucfirst($myorder->status) }}
+                    </span>
+                </td>
+            </tr>
+        @endforeach
+    @empty
+        <tr>
+            <td colspan="7" class="text-center text-muted">No orders found.</td>
+        </tr>
+    @endforelse
+</tbody>
 
-                                    <td>
-                                        <small class="text-muted"><b>Vendor's: </b>abcd </small><br />
-                                        <small class="text-muted"><b>ID:</b> ABC7774468212</small>
-                                    </td>
-                                    <td>
-                                        <small class="text-muted"><b>amount: </b> ₹150.00</small><br />
-                                        <small class="text-muted"><b>payment-status: </b>online </small><br />
-                                    </td>
 
-                                    <td>
-                                        <small class="text-muted"><b>Name: </b>abcd </small><br />
-                                        <small class="text-muted"><b>ID:</b> ABC7774468212</small>
-                                    </td>
-                                    <td>
-                                        <span class="badge rounded-pill bg-success">
-                                            <i class="fas fa-check-circle me-1"></i>Complete
-                                        </span>
-                                    </td>
-                                </tr>
-
-                                <!-- You can add more rows as needed -->
-                            </tbody>
                         </table>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+        @endforeach
+
     <!-- Cart Model  -->
     <div class="modal fade" id="bookingModal" tabindex="-1" aria-labelledby="bookingModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">

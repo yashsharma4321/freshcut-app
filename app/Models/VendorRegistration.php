@@ -31,6 +31,9 @@ public function orders()
 return $this->hasMany(Order::class, 'vendor_id', 'id');
 }
 
+public function items(){
+    return $this->hasMany(OrderItem::class,'order_id','id');
+}
 public function vendorBankDetail()
 {
     return $this->hasOne(VendorBank::class, 'vendor_id', 'id');

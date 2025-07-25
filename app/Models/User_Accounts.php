@@ -44,9 +44,15 @@ public function myorder()
 {
     return $this->hasMany(Order::class, 'user_id', 'id'); // Adjust foreign keys if needed
 }
+public function orderitem(){
+    return $this->hasMany(orderitem::class,'order_id','id');
+}
+public function mycart(){
+    return $this->hasMany(CartItem::class,'user_id','id');
+}
 public function address()
 {
-    return $this->hasOne(User_address::class, 'user_id', 'id');
+    return $this->hasMany(User_address::class, 'user_id', 'id');
 }
 
 public function addressuser(){

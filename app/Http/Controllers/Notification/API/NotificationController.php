@@ -78,23 +78,29 @@ public function showNotifications()
 
 
 public function getUserNotifications()
-{   
-     $user = auth()->user();
-    $userId = $user->id; // or auth('web')->id() if needed
+{
+    $user = auth()->user();
+    $userId = (string) $user->id;
 
     $notifications = \App\Models\Notification::latest()->get()->filter(function ($notification) use ($userId) {
         $selectedPersons = json_decode($notification->selected_persons, true);
 
-        if (!isset($selectedPersons['user'])) {
-            return false;
+        $users = $selectedPersons['user'] ?? null;
+
+        if ($users === 'all') {
+            return true;
         }
 
-        // "all" users OR this user's ID is included
-        return $selectedPersons['user'] === 'all' || in_array((string) $userId, $selectedPersons['user']);
+        if (is_array($users) && in_array($userId, $users)) {
+            return true;
+        }
+
+        return false;
     });
 
     return response()->json($notifications->values());
 }
+
 
 
 public function getpartnerNotifications()
