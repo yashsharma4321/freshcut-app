@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\RiderRegistration;
 use App\Models\Order;
+use App\Models\RiderWallet;
+use App\Models\RiderWalletTransaction;
 
 use App\Models\order_status_log;
 use Illuminate\Support\Facades\Validator;
@@ -31,36 +33,51 @@ class RiderApiController extends Controller
 //for accepting order
 public function acceptOrder($orderId)
 {
-    $rider = auth()->user(); // rider logged in
+    $rider = auth()->user(); // logged-in rider
 
     if (!$rider) {
         return response()->json(['error' => 'Unauthorized'], 401);
     }
 
-    // Find the order assigned to this rider
-    
+    // ✅ Fetch the order assigned to this rider
     $order = Order::where('id', $orderId)
         ->where('rider_id', $rider->id)
-        // ->where('status', 'vendor_accepted')
+        ->where('status', 'vendor_accepted')
         ->first();
 
     if (!$order) {
         return response()->json(['error' => 'Order not found or not assigned to you'], 404);
     }
 
-    // Update order status
-    $order->status = 'rider_accepted'; // or 'in_transit'
-    $order->save();
-    
+    $paymentStatus = $order->payment_status ?? 'cash_on_delivery';
 
-   
-   
+    if ($paymentStatus === 'cash_on_delivery') {
+        // ✅ Check rider wallet
+        $riderWallet = \App\Models\RiderWallet::where('rider_id', $rider->id)->first();
+
+        $walletBalance = $riderWallet->balance ?? 0;
+        $requiredAmount = $order->total_amount;
+
+        if ($walletBalance < $requiredAmount) {
+            return response()->json([
+                'error' => 'Insufficient wallet balance to accept cash on delivery order',
+                'wallet_balance' => $walletBalance,
+                'required_amount' => $requiredAmount
+            ], 403);
+        }
+    }
+
+    // ✅ Update order status
+    $order->status = 'rider_accepted';
+    $order->save();
+
     return response()->json([
         'message' => 'Order accepted by rider',
         'order_id' => $order->id,
+        'payment_status' => $paymentStatus,
+        'transaction_id' => $order->transaction->transaction_id ?? null,
     ]);
 }
-
 //for order pick 
 
 public function pickupOrder($orderId)
@@ -122,6 +139,7 @@ public function deliverOrder($orderId)
     $rider->availability = 'available';
 
     $rider->save();
+
     return response()->json([
         'message' => 'Order marked as delivered successfully.',
         'order_id' => $order->id
@@ -131,9 +149,13 @@ public function deliverOrder($orderId)
 
    public function index()
 {
-    $rider = RiderRegistration::with('riderBankDetail')
-                ->orderBy('created_at', 'desc') // 🔽 latest riders first
-                ->paginate(10);
+     $rider = RiderRegistration::with([
+        'riderBankDetail',
+        'order.order_items.product',
+        'wallet.transaction'
+    ])
+    ->orderBy('created_at', 'desc')
+    ->paginate(50); // ✅ // Paginate at the DB level
 
     $totalRiders = RiderRegistration::count();
 
@@ -150,7 +172,7 @@ public function deliverOrder($orderId)
     $deliveredOrders = Order::where('status', 'delivered')
         ->whereNotNull('rider_id')
         ->count();
-
+// return $rider;
 // return response()->json($rider, 200, [], JSON_PRETTY_PRINT);
     return view('freshcut.rider', compact(
         'rider',

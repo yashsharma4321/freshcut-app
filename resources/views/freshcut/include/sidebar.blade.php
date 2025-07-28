@@ -45,7 +45,7 @@
                     </li>
                 @endif
 
-                @if ($isSuperAdmin || in_array('user', $userPermissions))
+                @if ($isSuperAdmin || in_array('users', $userPermissions))
                     <li class="navLink {{ Request::is('users*') ? 'active' : '' }}">
                         <a href="{{ route('user') }}" class="w-100">
                             <span style="margin-right: 8px"><i class="fa-solid fa-user"></i></span>
@@ -81,7 +81,7 @@
                                 </li>
                             @endif
 
-                            @if ($isSuperAdmin || in_array('addproduct', $userPermissions))
+                            @if ($isSuperAdmin || in_array('addProduct', $userPermissions))
                                 <li class="navLink {{ Request::is('addproduct') ? 'active' : '' }}">
                                     <a href="{{ route('addproduct') }}" class="w-100">
                                         <span style="margin-right: 8px"><i class="fa-solid fa-cart-plus"></i></span>

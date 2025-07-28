@@ -47,6 +47,16 @@ public function walletTransactions()
 {
     return $this->hasMany(RiderWalletTransaction::class, 'rider_id');
 }
+public function wallet(){
+    return $this->hasOne(RiderWallet::class,'rider_id','id');
+}
+public function transaction(){
+        return $this->hasOne(RiderWallet::class,'rider_id','id');
+
+}
+public function order(){
+    return $this->hasMany(Order::class,'rider_id','id');
+}
 
 public function address()
 {

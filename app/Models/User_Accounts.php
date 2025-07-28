@@ -39,7 +39,9 @@ public function allusers()
     return $this->hastomany(Role::class, 'id');
 }
 
-
+public function transaction(){
+    return $this->hasMany(Transaction::class,'user_id','id');
+}
 public function myorder()
 {
     return $this->hasMany(Order::class, 'user_id', 'id'); // Adjust foreign keys if needed
@@ -60,7 +62,10 @@ public function addressuser(){
     return $this->hasMany(User_address::class,'user_id','id');
     
 }
-
+public function transactions()
+{
+    return $this->hasMany(\App\Models\Transaction::class);
+}
 
 }
 }

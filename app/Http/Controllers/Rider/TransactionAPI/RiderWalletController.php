@@ -1,13 +1,14 @@
 <?php
 
 namespace App\Http\Controllers\Rider\TransactionAPI;
+//  namespace App\Http\Controllers\Rider\API;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
- namespace App\Http\Controllers\Rider\API;
+use App\Models\RiderWalletTransaction;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+// use App\Http\Controllers\Controller;
+// use Illuminate\Http\Request;
 use App\Models\RiderWallet;
 use Illuminate\Support\Facades\Auth;
 
@@ -64,5 +65,59 @@ class RiderWalletController extends Controller
             'new_balance' => $wallet->balance
         ]);
     }
+public function addwallet(Request $request)
+{
+    // ✅ Validate input
+    $request->validate([
+        'amount' => 'required|numeric|min:1',
+        'action' => 'required|in:credit,debit',
+    ]);
+
+    // ✅ Get authenticated rider
+    $rider = Auth::user();
+    if (!$rider) {
+        return response()->json(['message' => 'Unauthorized'], 401);
+    }
+
+    // ✅ Get or create wallet
+    $wallet = RiderWallet::firstOrCreate(
+        ['rider_id' => $rider->id],
+        ['balance' => 0]
+    );
+
+    $amount = $request->amount;
+
+    // ✅ Handle debit/credit
+    if ($request->action === 'debit') {
+        if ($wallet->balance < $amount) {
+            return response()->json([
+                'message' => 'Insufficient balance',
+                'current_balance' => $wallet->balance
+            ], 400);
+        }
+        $wallet->balance -= $amount;
+    } else {
+        $wallet->balance += $amount;
+    }
+
+    $wallet->save();
+
+    // ✅ Store transaction record
+    RiderWalletTransaction::create([
+        'rider_id'     => $rider->id,
+        'amount'       => $amount,
+        'action_type'  => $request->action,
+        'payment_mode' => $request->payment_mode ?? 'manual', // optional
+        'status'       => 'success',
+        'description'  => $request->description ?? ucfirst($request->action) . ' via app',
+        'transacted_at'=> now(),
+    ]);
+
+    return response()->json([
+        'message' => 'Wallet ' . ($request->action === 'credit' ? 'credited' : 'debited') . ' successfully',
+        'new_balance' => $wallet->balance
+    ]);
+}
+
 }
 

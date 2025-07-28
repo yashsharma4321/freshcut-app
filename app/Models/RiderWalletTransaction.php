@@ -25,5 +25,8 @@ class RiderWalletTransaction extends Model
     {
         return $this->belongsTo(RiderRegistration::class, 'rider_id');
     }
+    // public function transaction(){
+    //     return $this->hasMany(RiderWallet::class,'rider_id','id');
+    // }
     
 }

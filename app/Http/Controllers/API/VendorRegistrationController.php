@@ -10,6 +10,8 @@ use App\Http\Controllers\API\Illuminate\Support\Facades\Storage;
 use App\Models\VendorRegistration;
 use App\Models\VendorInventory;
 use App\Models\VendorBank;
+use App\Models\VendorAddress;
+
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
@@ -30,6 +32,13 @@ class VendorRegistrationController extends Controller
     if (!$vendor) {
         return response()->json(['error' => 'Unauthorized'], 401);
     }
+   $vendorid = $vendor->id;
+$vendoradd = VendorAddress::where('vendor_id', $vendorid)->first();
+
+if (!$vendoradd) {
+    return response()->json(['error' => 'Vendor address not found'], 404);
+}
+
 
     $order = Order::where('id', $orderId)
         ->where('vendor_id', $vendor->id)
@@ -46,9 +55,11 @@ class VendorRegistrationController extends Controller
         ->where('vendor_id', $vendor->id)
         ->first();
     // ✅ Use vendor's shop coordinates
-    $latitude = $vendor->latitude;
-    $longitude = $vendor->longitude;
 
+    $latitude = $vendoradd->latitude;
+    $longitude = $vendoradd->longitude;
+
+    
     // ✅ Find nearest available rider within 4 KM of vendor
     // Dump and die BEFORE the query
 $nearestRider = DB::table('rider_addresses')
@@ -62,12 +73,12 @@ $nearestRider = DB::table('rider_addresses')
     ->where('rider_registration.availability', 'available')
     ->whereNotNull('rider_addresses.latitude')
     ->whereNotNull('rider_addresses.longitude')
-    ->having('distance', '<=', 400)
+    ->having('distance', '<=', 40)
     ->orderBy('distance')
     ->first();
 
          // Check karo yeh values proper hain
-
+        // return $nearestRider;
     if (!$nearestRider) {
         return response()->json(['message' => 'No available rider found nearby'], 404);
     }
@@ -79,6 +90,9 @@ $nearestRider = DB::table('rider_addresses')
     // ✅ Mark rider as unavailable
     \App\Models\RiderRegistration::where('id', $nearestRider->id)->update([
         'availability' => 'unavailable'
+    ]);
+    Order::where('id',$orderId)->update([
+        'rider_id' => $nearestRider->id
     ]);
 
     return response()->json([

@@ -267,7 +267,7 @@
                                             <!-- Cart -->
                                             <li>
                                                 <a class="dropdown-item" href="#" data-bs-toggle="modal"
-                                                    data-bs-target="#bookingModal">
+                                                    data-bs-target="#bookingModal-{{$user->id}}">
                                                     <i class="bi bi-cart-fill me-2"></i> Cart
                                                 </a>
                                             </li>
@@ -275,7 +275,7 @@
                                             <!-- Payment -->
                                             <li>
                                                 <a class="dropdown-item" href="#" data-bs-toggle="modal"
-                                                    data-bs-target="#walletModal">
+                                                    data-bs-target="#walletModal-{{$user->id}}">
                                                     <i class="bi bi-cash-stack me-2"></i> Payment
                                                 </a>
                                             </li>
@@ -508,11 +508,12 @@
         @endforeach
 
     <!-- Cart Model  -->
-    <div class="modal fade" id="bookingModal" tabindex="-1" aria-labelledby="bookingModalLabel" aria-hidden="true">
+@foreach ($users as $userIndex => $user)
+    <div class="modal fade" id="bookingModal-{{$user->id}}" tabindex="-1" aria-labelledby="bookingModalLabel-{{$user->id}}" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title h4" id="bookingModalLabel">User Cart</h5>
+                    <h5 class="modal-title h4" id="bookingModalLabel-{{$user->id}}">User Cart</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -525,57 +526,66 @@
                                 <th>Product</th>
                                 <th>Quantity</th>
                                 <th>Amount</th>
-                                <th>Status</th>
+                                {{-- <th>Status</th> --}}
                             </tr>
                         </thead>
                         <tbody style="font-size: 0.8rem">
-                            <!--row 1-->
-                            <tr>
-                                <td>1</td>
-                                <td>
-                                    4 may 2025<br />
-                                    <small class="text-muted">02:41 AM</small>
-                                </td>
-                                <td class="ps-4">
-                                    <div class="d-flex align-items-center">
-                                        <img src="./assets/images/img5.jpg" class="avatar me-3 doctor-img"
-                                            alt="food" />
-                                        <div>
-                                            <h6 class="mb-0">Product Name:</h6>
-                                            <small class="text-muted"><b>ID:</b> BOOKING7774468212</small><br />
-                                            <small class="text-muted"><b>Unit:</b> 4Kg</small><br />
+                            @forelse ($user->mycart ?? [] as $cartIndex => $cart)
+                                <tr>
+                                    <td>{{ $cartIndex + 1 }}</td>
+                                    <td>
+                                        {{ \Carbon\Carbon::parse($cart->created_at)->format('d M Y') }}<br />
+                                        <small class="text-muted">{{ \Carbon\Carbon::parse($cart->created_at)->format('h:i A') }}</small>
+                                    </td>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center">
+                                            <img src="{{ asset('uploads/products/' . ($cart->product->product_image ?? 'default.jpg')) }}" class="avatar me-3 doctor-img" alt="food" />
+                                            <div>
+                                                <h6 class="mb-0">{{ $cart->product->product_name ?? 'N/A' }}</h6>
+                                                <small class="text-muted"><b>ID:</b> {{ $cart->product->product_code ?? 'N/A' }}</small><br />
+                                                <small class="text-muted"><b>Unit:</b> {{ $cart->product->quantity ?? '' }}{{ $cart->product->unit ?? '' }}
+                                                    @if (!empty($cart->product->piece))
+                                                        | {{ $cart->product->piece }}
+                                                    @endif
+                                                </small>
+                                            </div>
                                         </div>
-                                    </div>
-                                </td>
-                                <td class="text-center">
-                                    <p>1</p>
-                                </td>
-
-                                <td>₹150.00</td>
-                                <td>
-                                    <span class="badge rounded-pill bg-danger">
-                                        <i class="fas fa-hourglass-half me-1"></i>Pending
-                                    </span>
-                                </td>
-                            </tr>
-                            <!--add more cart rows here-->
+                                    </td>
+                                    <td class="text-center">
+                                        {{ $cart->quantity ?? 0 }}
+                                    </td>
+                                    <td>₹{{ number_format($cart->price ?? 0, 2) }}</td>
+                                    {{-- <td>
+                                        <span class="badge rounded-pill bg-danger">
+                                            <i class="fas fa-hourglass-half me-1"></i>Pending
+                                        </span>
+                                    </td> --}}
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">No cart items found.</td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
             </div>
         </div>
     </div>
+@endforeach
+
     <!-- Payment Model  -->
-    <div class="modal fade" id="walletModal" tabindex="-1" aria-labelledby="walletModalLabel" aria-hidden="true">
+    @foreach ($users as $userIndex => $user)
+    <div class="modal fade" id="walletModal-{{ $user->id }}" tabindex="-1" aria-labelledby="walletModalLabel-{{ $user->id }}" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title h4" id="bookingModalLabel">User Payments</h5>
+                    <h5 class="modal-title h4" id="walletModalLabel-{{ $user->id }}">User Payments</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row">
-                        <!-- Table -->
+                        <!-- Transaction Table -->
                         <table class="table table-hover table-body align-middle mb-0">
                             <thead class="gradient-bg text-white">
                                 <tr>
@@ -588,57 +598,58 @@
                                 </tr>
                             </thead>
                             <tbody style="font-size: 0.8rem">
-                                <!--table row 1-->
-                                <tr>
-                                    <td>1</td>
-                                    <td>
-                                        4 May 2025<br />
-                                        <small class="text-muted">02:41 AM</small>
-                                    </td>
-                                    <td>
-                                        <small class="text-muted"><b>ID: </b>CAP2345654</small><br />
-                                        <small class="text-muted">
-                                            <b>Name: </b>Chicken Beast</small><br />
-                                    </td>
-                                    <td class="ps-4">
-                                        <small class="text-muted"><b>ID: </b>TRAN2345654</small><br />
-                                        <small class="text-muted"><b>Method: </b>UPI</small>
-                                    </td>
-                                    <td>
-                                        <span class="badge rounded-pill text-success">+₹1000</span>
-                                    </td>
-                                    <td>
-                                        <span class="badge rounded-pill bg-success">
-                                            <i class="fas fa-check-circle me-1"></i>Success
-                                        </span>
-                                    </td>
-                                </tr>
-                                <!--table row 2-->
-                                <tr>
-                                    <td>1</td>
-                                    <td>
-                                        4 May 2025<br />
-                                        <small class="text-muted">02:41 AM</small>
-                                    </td>
-                                    <td>
-                                        <small class="text-muted"><b>ID: </b>CAP2345654</small><br />
-                                        <small class="text-muted">
-                                            <b>Name: </b>Chicken Beast</small><br />
-                                    </td>
-                                    <td class="ps-4">
-                                        <small class="text-muted"><b>ID: </b>TRAN2345655</small><br />
-                                        <small class="text-muted"><b>Method: </b>UPI</small>
-                                    </td>
-                                    <td>
-                                        <span class="badge rounded-pill text-danger">₹1000</span>
-                                    </td>
-                                    <td>
-                                        <span class="badge rounded-pill bg-danger">
-                                            <i class="fas fa-check-circle me-1"></i>Failed
-                                        </span>
-                                    </td>
-                                </tr>
-                                <!--Add more tables here-->
+                                {{-- @if (!empty($user->transactions)) --}}
+                                  @forelse ($user->transaction ?? [] as $index => $transaction)
+                                    {{-- @forelse ($user->transactions as $index => $transaction) --}}
+                                        <tr>
+                                            <td>{{ $index + 1 }}</td>
+                                            <td>
+                                                {{ \Carbon\Carbon::parse($transaction->created_at)->format('d M Y') }}<br />
+                                                <small class="text-muted">
+                                                    {{ \Carbon\Carbon::parse($transaction->created_at)->format('h:i A') }}
+                                                </small>
+                                            </td>
+                                            <td>
+                                                <small class="text-muted"><b>ID: </b>{{ $transaction->order->order_code ?? 'N/A' }}</small><br />
+@foreach ($transaction->order->order_items as $item)
+    <small class="text-muted">
+        <b>Product:</b> {{ $item->product->product_name ?? 'N/A' }}
+    </small><br />
+@endforeach
+
+                                                {{-- <small class="text-muted"><b>Name: </b>
+                                                    @php
+                                                        $firstItem = $transaction->order->orderItems->first() ?? null;
+                                                    @endphp
+                                                    {{ $firstItem->product->product_name ?? 'N/A' }}
+                                                </small> --}}
+                                            </td>
+                                            <td>
+                                                <small class="text-muted"><b>ID: </b>{{ $transaction->transaction_id ?? 'N/A' }}</small><br />
+                                                <small class="text-muted"><b>Method: </b>{{ strtoupper($transaction->payment_method ?? 'N/A') }}</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge rounded-pill text-{{ $transaction->status == 'success' ? 'success' : 'danger' }}">
+                                                    ₹{{ number_format($transaction->amount, 2) }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge rounded-pill bg-{{ $transaction->status == 'success' ? 'success' : 'danger' }}">
+                                                    <i class="fas fa-{{ $transaction->status == 'success' ? 'check-circle' : 'times-circle' }} me-1"></i>
+                                                    {{ ucfirst($transaction->status) }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="6" class="text-center text-muted">No transactions found.</td>
+                                        </tr>
+                                    @endforelse
+                                {{-- @else
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">No transactions available.</td>
+                                    </tr> --}}
+                                {{-- @endif --}}
                             </tbody>
                         </table>
                     </div>
@@ -646,6 +657,8 @@
             </div>
         </div>
     </div>
+@endforeach
+
 @endsection
 @section('scripts')
     <script>

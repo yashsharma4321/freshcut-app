@@ -8,7 +8,7 @@ use Carbon\Carbon;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\RiderRegistration;
-
+use App\Models\Transaction;
 use App\Models\VendorRegistration;
 use App\Models\VendorWallet;
 use App\Models\VendorEarning;
@@ -25,25 +25,24 @@ class OrderApiController extends Controller
 {
     try {
         $user = auth()->user();
-        $userId = $user->id;
         if (!$user) {
             return response()->json(['error' => 'Unauthorized'], 401);
         }
 
-        // ✅ Validate payment status
+        // ✅ Validate input
         $validator = Validator::make($request->all(), [
-            'payment_status' => 'nullable|in:online,cash_on_delivery'
+            'payment_status' => 'required|in:online,cash_on_delivery',
+            'payment_method' => 'required|string|max:50', // e.g., upi, card, etc.
+            'transaction_id' => 'nullable|string|max:100',
         ]);
 
         if ($validator->fails()) {
-            return response()->json([
-                'error' => 'Validation failed',
-                'messages' => $validator->errors()
-            ], 422);
+            return response()->json(['error' => 'Validation failed', 'messages' => $validator->errors()], 422);
         }
 
-        $validated = $validator->validated();
-        $paymentStatus = $validated['payment_status'] ?? 'cash_on_delivery';
+        $paymentStatus = $request->payment_status;
+        $paymentMethod = $request->payment_method;
+        $transactionId = $request->transaction_id;
 
         // ✅ Get user's address
         $address = \App\Models\User_address::where('user_id', $user->id)->first();
@@ -74,11 +73,9 @@ class OrderApiController extends Controller
 
         // ✅ Calculate delivery charge
         $distance = $nearestVendor->distance;
-        $perKmCharge = 5;
-        $rawDeliveryCharge = ceil($distance) * $perKmCharge;
-        $deliveryCharge = max(20, min($rawDeliveryCharge, 200));
+        $deliveryCharge = max(20, min(ceil($distance) * 5, 200));
 
-        // ✅ Inventory check before placing order
+        // ✅ Inventory check
         foreach ($cartItems as $item) {
             $inventory = \App\Models\VendorInventory::where('vendor_id', $nearestVendor->vendor_id)
                 ->where('product_id', $item->product_id)
@@ -93,65 +90,50 @@ class OrderApiController extends Controller
             }
         }
 
-        // ✅ Calculate total, admin, and vendor amounts
+        // ✅ Calculate amounts
         $totalAmount = 0;
         $adminAmount = 0;
-
         foreach ($cartItems as $item) {
-            $price = $item->product->selling_price;
-            $qty = $item->quantity;
-
-            $totalAmount += $price * $qty;
-            $adminAmount += ($price * 0.10) * $qty; // 10% of each product × quantity
+            $subtotal = $item->quantity * $item->product->selling_price;
+            $totalAmount += $subtotal;
+            $adminAmount += $subtotal * 0.10;
         }
-
         $totalAmount += $deliveryCharge;
-
         $vendorAmount = $totalAmount - $adminAmount;
 
+        // ✅ Payment check
+        if ($paymentStatus === 'online' && !$transactionId) {
+            return response()->json(['error' => 'Online payment must have transaction ID'], 422);
+        }
+
+        DB::beginTransaction();
+
+        // ✅ Wallet update
         $vendorId = $nearestVendor->vendor_id;
+        $newVendorBalance = ($vendorAmount + (\App\Models\VendorWallet::where('vendor_id', $vendorId)->value('balance') ?? 0));
 
-       
-        $balancevend = VendorWallet::where('vendor_id', $vendorId)->value('balance') ?? 0;
+        \App\Models\VendorWallet::updateOrCreate(
+            ['vendor_id' => $vendorId],
+            ['balance' => $newVendorBalance, 'total_earned' => $newVendorBalance]
+        );
 
-        $balancevend = ($balancevend ?? 0) + $vendorAmount;
-
-
-        
-
-        $vendorwallet = VendorWallet::updateOrCreate(
-    ['vendor_id' => $vendorId], // 🔍 Match condition
-    [
-        'balance'      => $balancevend, // ✅ Updated values
-        'total_earned' => $balancevend
-    ]
-);
-
-
-  
-
-
-
-
-    $order_code =     'ORD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6));
-        // ✅ Create order
+        // ✅ Order creation
         $order = \App\Models\Order::create([
             'user_id'         => $user->id,
-            'vendor_id'       => $nearestVendor->vendor_id,
+            'vendor_id'       => $vendorId,
             'total_amount'    => $totalAmount,
             'delivery_charge' => $deliveryCharge,
             'admin_amount'    => $adminAmount,
             'vendor_amount'   => $vendorAmount,
             'status'          => 'pending',
-            'location'        => $address->address_line ?? null,
+            'location'        => $address->address_line,
             'latitude'        => $address->latitude,
             'longitude'       => $address->longitude,
-            'order_code'      => $order_code,
-            'payment_status'  => $paymentStatus
+            'order_code'      => 'ORD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6)),
+            'payment_status'  => $paymentStatus,
         ]);
 
-          
-        // ✅ Create order items and reduce inventory
+        // ✅ Order items
         foreach ($cartItems as $item) {
             \App\Models\OrderItem::create([
                 'order_id'   => $order->id,
@@ -160,42 +142,53 @@ class OrderApiController extends Controller
                 'price'      => $item->product->selling_price,
             ]);
 
-            $inventory = \App\Models\VendorInventory::where('vendor_id', $order->vendor_id)
+            $inventory = \App\Models\VendorInventory::where('vendor_id', $vendorId)
                 ->where('product_id', $item->product_id)
                 ->first();
 
             if ($inventory) {
-                $inventory->stock_quantity -= $item->quantity;
-                $inventory->stock_quantity = max(0, $inventory->stock_quantity);
+                $inventory->stock_quantity = max(0, $inventory->stock_quantity - $item->quantity);
                 $inventory->save();
             }
         }
 
-        // ✅ Clear user's cart
+        // ✅ Transaction record
+        \App\Models\Transaction::create([
+            'order_id'        => $order->id,
+            'user_id'         => $user->id,
+            'payment_method'  => $paymentMethod,
+            'payment_status'  => $paymentStatus,
+            'transaction_id'  => $transactionId,
+            'amount'          => $totalAmount,
+            'status'          => $paymentStatus === 'cash_on_delivery' ? 'pending' : 'success',
+        ]);
+
+        // ✅ Clear cart
         \App\Models\CartItem::where('user_id', $user->id)->delete();
 
-        // ✅ Response
+        DB::commit();
+
         return response()->json([
             'message'         => 'Order placed successfully!',
             'order_id'        => $order->id,
-            'vendor_id'       => $nearestVendor->vendor_id,
+            'vendor_id'       => $vendorId,
             'user_id'         => $user->id,
-            'delivery_charge' => $deliveryCharge,
             'distance_km'     => round($distance, 2),
+            'delivery_charge' => $deliveryCharge,
             'admin_amount'    => $adminAmount,
             'vendor_amount'   => $vendorAmount,
             'total_amount'    => $totalAmount,
         ], 201);
 
     } catch (\Throwable $e) {
+        DB::rollBack();
         \Log::error('Order Store Error: ' . $e->getMessage());
         return response()->json([
-            'error'   => 'Something went wrong.',
+            'error' => 'Something went wrong.',
             'details' => $e->getMessage(),
         ], 500);
     }
 }
-
 
 public function showAllOrders()
 {

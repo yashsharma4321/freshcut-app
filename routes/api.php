@@ -13,6 +13,8 @@ use App\Http\Controllers\User\API\UserApiController;
 use App\Http\Controllers\User\API\UserAdressController;
 use App\Http\Controllers\Rider\RiderApiController;
 use App\Http\Controllers\Rider\RiderBankController;
+use App\Http\Controllers\Rider\TransactionAPI\RiderWalletController;
+
 use App\Http\Controllers\Category\API\CategoryController;
 use App\Http\Controllers\Banner\API\BannerController;
 use App\Http\Controllers\Products\API\ProdcutsApiController; // ✅ typo fixed
@@ -60,8 +62,11 @@ Route::post('/admin-login', [UserController::class, 'login']);
 // Rider
 Route::post('/rider/signup', [RiderApiController::class, 'store']);
 
-Route::post('/rider-login', [RiderApiController::class, 'login']);
-Route::middleware('auth:sanctum')->post('/rider/update-location', [RiderApiController::class, 'updateLocation']);
+Route::post('/rider/login', [RiderApiController::class, 'login']);
+
+Route::middleware('auth:sanctum')->post('/rider/update/location', [RiderApiController::class, 'updateLocation']);
+Route::middleware('auth:sanctum')->post('/rider/addwallet', [RiderWalletController::class, 'addwallet']);
+
 Route::middleware('auth:sanctum')->post('/rider/order/accept/{orderId}', [RiderApiController::class, 'acceptOrder']);
 Route::middleware('auth:sanctum')->post('/rider/order/picked/{orderId}', [RiderApiController::class, 'pickupOrder']);
 Route::middleware('auth:sanctum')->post('/rider/order/deliver/{orderId}', [RiderApiController::class, 'deliverOrder']);

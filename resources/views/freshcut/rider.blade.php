@@ -255,7 +255,7 @@
             </li>
                                                 <li>
                                                     <a class="dropdown-item" href="#" data-bs-toggle="modal"
-                                                        data-bs-target="#orderHistory">
+                                                        data-bs-target="#orderHistory{{ $user->id }}">
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="16"
                                                             height="16" fill="currentColor"
                                                             class="bi bi-bag-fill me-2" viewBox="0 0 16 16">
@@ -267,7 +267,7 @@
                                                 </li>
                                                 <li>
                                                     <a class="dropdown-item" href="#" data-bs-toggle="modal"
-                                                        data-bs-target="#walletModal"><svg
+                                                        data-bs-target="#walletModal{{ $user->id }}"><svg
                                                             xmlns="http://www.w3.org/2000/svg" width="16"
                                                             height="16" fill="currentColor"
                                                             class="bi bi-wallet-fill me-2" viewBox="0 0 16 16">
@@ -465,73 +465,74 @@
     @endforeach
 
     <!-- Order Model  -->
-    <div class="modal fade" id="orderHistory" tabindex="-1" aria-labelledby="orderHistory" aria-hidden="true">
+{{-- @foreach ($rider as $user) --}}
+    @foreach ($rider as $index => $rider)
+
+    <div class="modal fade" id="orderHistory{{ $user->id }}" tabindex="-1" aria-labelledby="orderHistoryLabel" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width: 100vw">
             <div class="modal-content ms-5 me-5" style="width: 100vw">
                 <div class="modal-header">
-                    <h5 class="modal-title h4" id="orderModalLabel">Order Service</h5>
+                    <h5 class="modal-title h4">Order History -</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="table-responsive" style="overflow-x: unset">
-                        <table class="table table-hover table-body align-middle mb-0 w-100">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 w-100">
                             <thead class="gradient-bg text-white">
                                 <tr>
                                     <th>Sr. No.</th>
-                                    <th>OrderDate/Time</th>
-                                    <th>Order ID</th>
-                                    <th>User Name</th>
+                                    <th>Date/Time</th>
+                                    <th>Order Code</th>
+                                    <th>Product(s)</th>
+                                    <th>User</th>
                                     <th>Location</th>
                                     <th>Amount</th>
-                                    <th>Payment Method</th>
+                                    <th>Payment</th>
                                     <th>Order Status</th>
-                                    <th>Delivery Status</th>
                                 </tr>
                             </thead>
-                            <tbody style="font-size: 0.8rem">
-                                <tr>
-                                    <td>1</td>
-                                    <td>
-                                        4 may 2025<br />
-                                        <small class="text-muted">02:41 AM</small>
-                                    </td>
-                                    <td class="ps-4">
-                                        <div class="d-flex align-items-center">
-                                            <img src="./assets/images/img1.jpg" class="user-avatar rounded-circle me-3"
-                                                alt="User Avatar" />
-                                            <div>
-                                                <h6 class="mb-0">Order Name:</h6>
-                                                <small class="text-muted"><b>ID: </b> BOOKING7774468212</small><br />
-                                                <small class="text-muted"><b>order-type: </b>eg chicken, fish
-                                                </small><br />
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <small class="text-muted"><b>User ID: </b>7548515</small><br />
-                                        <small class="text-muted"><b>User Name: </b>goku</small>
-                                    </td>
-                                    <td>
-                                        <small class="text-muted"><b>PickUp Location: </b> b41, bmdu greater noida
-                                            202001</small><br />
-                                        <small class="text-muted"><b>delivery Location: </b>b41, bmdu greater noida
-                                            202001</small><br />
-                                        <small class="text-muted"><b>Distance: </b>1km</small>
-                                    </td>
+                            <tbody style="font-size: 0.85rem">
+                                @forelse ($user->order ?? [] as $orderIndex => $order)
+                                    <tr>
+                                        <td>{{ $orderIndex + 1 }}</td>
+                                        <td>
+                                            {{ $order->created_at}}<br />
+                                            <small class="text-muted">{{ $order->created_at }}</small>
+                                        </td>
+                                        <td>
+                                            <b>{{ $order->order_code }}</b>
+                                        </td>
+                                        <td>
+                                            @foreach ($order->order_items ?? [] as $item)
+                                                <small class="text-muted">• {{ $item->product->product_name ?? 'N/A' }} (x{{ $item->quantity }})</small><br />
+                                            @endforeach
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">ID: {{ $user->user_code }}</small>
+                                    <small class="text-muted">Name: {{ $user->first_name }}</small>
 
-                                    <td>₹150.00</td>
-                                    <td>
-                                        <small>Cash</small>
-                                    </td>
-                                    <td>
-                                        <span class="badge rounded-pill bg-success">
-                                            Completed
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="badge rounded-pill bg-warning">ontheway</span>
-                                    </td>
-                                </tr>
+                                        </td>
+                                        <td>
+                                            <small>{{ $order->location }}</small><br />
+                                            <small class="text-muted">Lat: {{ $order->latitude }} | Lng: {{ $order->longitude }}</small>
+                                        </td>
+                                        <td>
+                                            ₹{{ $order->total_amount }}
+                                        </td>
+                                        <td>
+                                            <small>{{ ucfirst(str_replace('_', ' ', $order->payment_status)) }}</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge rounded-pill bg-{{ $order->status == 'delivered' ? 'success' : 'warning' }}">
+                                                {{ ucfirst($order->status) }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="9" class="text-center text-muted">No orders found.</td>
+                                    </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
@@ -540,8 +541,11 @@
         </div>
     </div>
 
+
     <!-- Wallet Model  -->
-    <div class="modal fade" id="walletModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+    <div class="modal fade" id="walletModal{{ $user->id }}" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+
+    {{-- <div class="modal fade" id="walletModal{{}}" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true"> --}}
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
@@ -561,50 +565,51 @@
                         </h6>
                         <div class="col-md-3">
                             <h6><small>Wallet Balance:</small></h6>
-                            <p class="border rounded px-3 py-2 m-0">₹350.00</p>
+                            <p class="border rounded px-3 py-2 m-0">{{$user->wallet->balance}}</p>
                         </div>
                         <div class="col-md-3">
                             <h6><small>Last Credited Amount:</small></h6>
-                            <p class="border rounded px-3 py-2 m-0">₹200.00</p>
+                            <p class="border rounded px-3 py-2 m-0">{{$user->wallet->last_credited_amount}}</p>
                         </div>
                         <div class="col-md-3">
                             <h6><small>Last Debited Amount:</small></h6>
-                            <p class="border rounded px-3 py-2 m-0">₹50.00</p>
+                            <p class="border rounded px-3 py-2 m-0">{{$user->wallet->last_debited_amount}}</p>
                         </div>
                         <div class="col-md-3">
                             <h6><small>Last Updated:</small></h6>
                             <p class="border rounded px-3 py-2 m-0">
-                                22 Jun 2025, 11:00 AM
+                                {{$user->wallet->updated_at}}
                             </p>
                         </div>
                         <div class="col-md-3">
                             <h6><small>Action Type:</small></h6>
                             <p class="border rounded px-3 py-2 m-0 text-success">
-                                Credit (Incentive)
-                            </p>
+                                {{$user->wallet->transaction->action_type}}
+                                </p>
                         </div>
                         <div class="col-md-3">
                             <h6><small>Amount:</small></h6>
-                            <p class="border rounded px-3 py-2 m-0">₹200.00</p>
+                            <p class="border rounded px-3 py-2 m-0">{{$user->wallet->transaction->amount}}
+</p>
                         </div>
                         <div class="col-md-3">
                             <h6><small>Payment Mode:</small></h6>
-                            <p class="border rounded px-3 py-2 m-0">Wallet</p>
+                            <p class="border rounded px-3 py-2 m-0">{{$user->wallet->transaction->payment_mode}}</p>
                         </div>
                         <div class="col-md-3">
                             <h6><small>Status:</small></h6>
-                            <p class="border rounded px-3 py-2 m-0 text-success">Success</p>
+                            <p class="border rounded px-3 py-2 m-0 text-success">{{$user->wallet->transaction->status}}</p>
                         </div>
                         <div class="col-md-6">
                             <h6><small>Description:</small></h6>
                             <p class="border rounded px-3 py-2 m-0">
-                                Weekly performance incentive added by admin
+                              {{$user->wallet->transaction->description}}
                             </p>
                         </div>
                         <div class="col-md-3">
                             <h6><small>Date & Time:</small></h6>
                             <p class="border rounded px-3 py-2 m-0">
-                                22 Jun 2025, 11:00 AM
+                              {{$user->wallet->transaction->created_at}}
                             </p>
                         </div>
                     </div>
@@ -612,6 +617,7 @@
             </div>
         </div>
     </div>
+@endforeach
 
 @endsection
 

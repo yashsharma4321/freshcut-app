@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Models\User_Accounts;
 use App\Models\User_address;
 use App\Models\Order;
+use App\Models\Transaction;
+
 use App\Models\OrderItem;
 use Illuminate\Support\Str;
 
@@ -55,7 +57,7 @@ public function toggleStatus(Request $request)
 
 public function index()
 {   
-    $users = User_Accounts::with('address','myorder.order_items','mycart')
+    $users = User_Accounts::with('address','myorder.order_items','mycart.product','transaction.order.order_items.product')
     ->orderBy('created_at', 'desc')
     ->paginate(30);
  // ðŸ”½ latest first
@@ -65,7 +67,7 @@ public function index()
     $activeUsers = User_Accounts::where('status', 'active')->count();
     $inactiveUsers = User_Accounts::where('status', 'inactive')->count();
     // return $users;
-    return $users;
+    // return $users;
     return view('freshcut.users', compact('users', 'totalUsers', 'activeUsers', 'inactiveUsers'));
 }
 
