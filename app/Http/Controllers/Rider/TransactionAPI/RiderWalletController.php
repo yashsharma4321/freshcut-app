@@ -65,7 +65,7 @@ class RiderWalletController extends Controller
             'new_balance' => $wallet->balance
         ]);
     }
-public function addwallet(Request $request)
+    public function addwallet(Request $request)
 {
     // ✅ Validate input
     $request->validate([
@@ -96,21 +96,24 @@ public function addwallet(Request $request)
             ], 400);
         }
         $wallet->balance -= $amount;
+        $wallet->last_debited_amount = $amount;
     } else {
         $wallet->balance += $amount;
+        $wallet->last_credited_amount = $amount;
     }
 
+    $wallet->last_updated_at = now();
     $wallet->save();
 
     // ✅ Store transaction record
     RiderWalletTransaction::create([
-        'rider_id'     => $rider->id,
-        'amount'       => $amount,
-        'action_type'  => $request->action,
-        'payment_mode' => $request->payment_mode ?? 'manual', // optional
-        'status'       => 'success',
-        'description'  => $request->description ?? ucfirst($request->action) . ' via app',
-        'transacted_at'=> now(),
+        'rider_id'      => $rider->id,
+        'amount'        => $amount,
+        'action_type'   => $request->action,
+        'payment_mode'  => $request->payment_mode ?? 'manual', // optional
+        'status'        => 'success',
+        'description'   => $request->description ?? ucfirst($request->action) . ' via app',
+        'transacted_at' => now(),
     ]);
 
     return response()->json([

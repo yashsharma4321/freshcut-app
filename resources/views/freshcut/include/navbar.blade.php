@@ -61,7 +61,7 @@
     <i class="bi bi-box-arrow-right me-2"></i>Logout
   </a>
 
-  <form id="logout-form" action="/logout" method="POST" style="display: none;">
+  <form id="logout-form" action="{{route('logout')}}" method="POST" style="display: none;">
     @csrf
   </form>
 </li>

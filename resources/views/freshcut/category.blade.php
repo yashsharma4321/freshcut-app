@@ -244,26 +244,24 @@
                                             <ul class="dropdown-menu dropdown-menu-end">
                                                 <li>
                                                     <a class="dropdown-item" href="#" data-bs-toggle="modal"
-                                                        data-bs-target="#editModal">
+                                                        data-bs-target="#editModal{{ $category->id }}">
                                                         <i class="bi bi-pencil-square me-2"></i> Edit
                                                     </a>
                                                 </li>
                                                 <li>
-                                                    <a class="dropdown-item text-danger" href="#"
-                                                        data-bs-toggle="modal" data-bs-target="#deleteModal">
-                                                        <i class="bi bi-trash3-fill me-2 text-danger"></i> Delete
-                                                    </a>
-                                                </li>
-                                                <li>
-                                                    <form action="" method="POST">
-                                                        @csrf
-                                                        <button type="submit" class="dropdown-item">
-                                                            <i
-                                                                class="fas fa-toggle-{{ $category->status === 'active' ? 'off' : 'on' }} me-2"></i>
-                                                            {{ $category->status === 'active' ? 'Deactivate' : 'Activate' }}
-                                                        </button>
-                                                    </form>
-                                                </li>
+    <a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal{{ $category->id }}">
+        <i class="bi bi-trash3-fill me-2 text-danger"></i> Delete
+    </a>
+</li>
+                                              <li>
+    <form action="{{ route('category.toggleStatus', $category->id) }}" method="POST">
+        @csrf
+        <button type="submit" class="dropdown-item">
+            <i class="fas fa-toggle-{{ $category->status === 'active' ? 'off' : 'on' }} me-2"></i>
+            {{ $category->status === 'active' ? 'Deactivate' : 'Activate' }}
+        </button>
+    </form>
+</li>
                                             </ul>
                                         </div>
                                     </td>
@@ -349,60 +347,98 @@
     </main>
 
     <!-- Edit Modal-->
-    <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editLabel" aria-hidden="true">
+    @foreach ($categories as $index => $category)
+    <div class="modal fade" id="editModal{{ $category->id }}" tabindex="-1" aria-labelledby="editLabel{{ $category->id }}" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="editLabel">Edit Admin</h5>
+                    <h5 class="modal-title" id="editLabel{{ $category->id }}">Edit Category</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body">
-                    <form class="d-flex gap-4">
+                <form
+                    action="{{ route('category.update', $category->id) }}"
+                    method="POST"
+                    enctype="multipart/form-data"
+                >
+                    @csrf
+                    <div class="modal-body">
                         <div class="mb-2">
                             <label class="form-label">Name</label>
-                            <input type="text" class="form-control" value="Product Name" />
+                            <input
+                                type="text"
+                                name="name"
+                                class="form-control"
+                                value="{{ $category->name }}"
+                                required
+                            />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Description</label>
+                            <textarea
+                                name="description"
+                                class="form-control"
+                                rows="2"
+                            >{{ $category->description }}</textarea>
                         </div>
                         <div class="mb-2">
                             <label class="form-label">Image</label>
-                            <input type="file" class="form-control" value="image" />
+                            <input type="file" name="image" class="form-control" />
+                            @if ($category->image)
+                                <img src="{{ asset('storage/' . $category->image) }}" alt="Current Image" class="img-thumbnail mt-2" width="100">
+                            @endif
                         </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-primary">Save Changes</button>
-                    <button class="btn btn-secondary" data-bs-dismiss="modal">
-                        Cancel
-                    </button>
-                </div>
+                        <div class="mb-2">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-control">
+                                <option value="active" {{ $category->status === 'active' ? 'selected' : '' }}>Active</option>
+                                <option value="inactive" {{ $category->status === 'inactive' ? 'selected' : '' }}>Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
+@endforeach
+
+
 
     <!-- Delete Modal -->
-    <div class="modal fade" id="delete" tabindex="-1" aria-labelledby="deleteLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0">
-                <div class="modal-header text-white">
-                    <h5 class="modal-title" id="deleteLabel">Confirm Delete</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body text-start">
-                    <p>
-                        Are you sure you want to <strong>permanently delete</strong>
-                        <span class="text-warning">Chciken Breast</span> from Category
-                        list?
-                    </p>
-                    <p class="small text-muted">This action cannot be undone.</p>
-                </div>
+     @foreach ($categories as $index => $category)
+<div class="modal fade" id="deleteModal{{ $category->id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ $category->id }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0">
+            <div class="modal-header text-white bg-danger">
+                <h5 class="modal-title" id="deleteModalLabel{{ $category->id }}">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-start">
+                <p>
+                    Are you sure you want to <strong>permanently delete</strong>
+                    <span class="text-warning">{{ $category->name }}</span> from Category list?
+                </p>
+                <p class="small text-muted">This action cannot be undone.</p>
+            </div>
+            <form action="{{ route('category.destroy', $category->id) }}" method="POST">
+                @csrf
+                @method('DELETE')
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-danger">Yes, Delete</button>
+                    <button type="submit" class="btn btn-danger">Yes, Delete</button>
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                         Cancel
                     </button>
                 </div>
-            </div>
+            </form>
         </div>
     </div>
+</div>
+                            @endforeach
 
     <!--Category modal-->
     <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-labelledby="addCategoryModalLabel"

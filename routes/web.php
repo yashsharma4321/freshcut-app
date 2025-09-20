@@ -42,6 +42,8 @@ Route::middleware('auth')->group(function () {
     // Admin Management
     Route::get('/mangeadmin', [UserController::class, 'showall'])->name('manageradmin');
     Route::post('/mangeadmin', [UserController::class, 'createUser'])->name('users.createUser');
+Route::post('/vendors/toggle-status', [VendorRegistrationController::class, 'toggleStatus'])->name('vendors.toggleStatus');
+    Route::post('/vendors/update-status', [VendorController::class, 'updateStatus'])->name('vendors.updateStatus');
 
     // Products
     // Route::get('/addproduct', fn() => view('freshcut.addProduct'))->middleware('permission:product');
@@ -95,6 +97,9 @@ Route::get('/order', [OrderApiController::class, 'showAllOrders'])->name('order'
     // Categories
     Route::get('/category', [CategoryController::class, 'index'])->name('categories')->middleware('permission:category');
     Route::post('/categories/store', [CategoryController::class, 'store'])->name('categories.store');
+    Route::post('/category/{id}/toggle-status', [CategoryController::class, 'toggleStatus'])->name('category.toggleStatus');
+    Route::delete('/category/{id}', [CategoryController::class, 'destroy'])->name('category.destroy');
+    Route::post('/category/update/{id}', [CategoryController::class, 'updatecategory'])->name('category.update');
 
     // Transactions
     Route::get('/transaction', fn() => view('freshcut.transaction'))->name('transaction')->middleware('permission:transaction');

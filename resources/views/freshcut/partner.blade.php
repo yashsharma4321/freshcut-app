@@ -176,7 +176,7 @@
                                     <td class="ps-4">
                                         <div class="d-flex align-items-center">
                                             <div>
-                                                <span>{{ $vendor->id }}</span><br>
+                                                <span>{{ $vendor->first_name }}{{ $vendor->last_name }}</span><br>
                                                 <small class="text-muted">ID: PARTNER{{ $vendor->id }}</small>
                                             </div>
                                         </div>
@@ -587,8 +587,8 @@
                     </td>
                     <td>{{ $inv->stock_quantity }}</td>
                     <td>{{ $inv->product->unit }}</td>
-                    <td>â‚¹{{ number_format($inv->product->selling_price, 2) }}</td>
-                    <td>â‚¹{{ number_format($inv->stock_quantity * $inv->product->selling_price, 2) }}</td>
+                    <td>{{ number_format($inv->product->selling_price, 2) }}</td>
+                    <td>{{ number_format($inv->stock_quantity * $inv->product->selling_price, 2) }}</td>
                     <td>
                       <span class="badge rounded-pill bg-success">Available</span>
                     </td>

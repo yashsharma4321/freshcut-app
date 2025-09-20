@@ -170,6 +170,7 @@ Route::post('/order-items', [OrderItemApiController::class, 'store']);
     Route::post('/vendor/verify/reset/otp',[VendorRegistrationController::class,'verifyResetOtp']);
     Route::post('/vendor/reset-password', [VendorRegistrationController::class, 'resetPassword']);
     Route::post('/vendors/update-status', [VendorRegistrationController::class, 'updateStatus'])->name('vendors.updateStatus');
+
     Route::post('/vendors/toggle-status', [VendorRegistrationController::class, 'toggleStatus'])->name('vendors.toggleStatus');
     Route::get('/vendor/getprofile', [VendorRegistrationController::class, 'getprofile']);
     Route::get('/vendor/showorders', [VendorRegistrationController::class, 'showorders']);
